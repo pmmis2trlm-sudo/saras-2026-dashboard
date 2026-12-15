@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>21st Regional SARAS Fair 2026 Dashboard | TRLM</title>
+<meta name="description" content="Live dashboard of the 21st Regional SARAS Fair 2026, 18–29 December 2026, Hapania International Fair Ground, Agartala. Organised by Tripura Rural Livelihood Mission.">
+<link rel="icon" href="assets/saras_logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+/* ======= SETTINGS ======= */
+/* Paste the Apps Script web app URL (ends with /exec) between the quotes. */
+const API_URL = "";
+const REFRESH_SECONDS = 60;
+const REG_CLOSE = new Date("2026-12-16T14:00:00+05:30");
+const MELA_START = new Date("2026-12-18T10:00:00+05:30");
+const MELA_END = new Date("2026-12-29T22:00:00+05:30");
+</script>
+<style>
+:root{
+  --magenta:#B0156A; --magenta-d:#7E0E4B; --rose:#F7D6E6; --blue:#1E3A8A; --blue-d:#14275E; --purple:#7E22CE;
+  --marigold:#F6A21A; --saffron:#E8621A; --teal:#0E8F86; --leaf:#2E8B3E;
+  --cream:#FFF7EC; --paper:#FFFFFF; --ink:#2B1530; --mute:#6E5A70; --line:#EEDCE6;
+  --shadow:0 6px 22px rgba(126,14,75,.10);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font:400 16px/1.55 Hind,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.baloo{font-family:"Baloo 2",Hind,sans-serif;line-height:1.1;margin:0}
+p{margin:0}
+a{color:var(--magenta)}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 18px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* ---- festive bits ---- */
+.bunting{height:34px;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='34'%3E%3Cpath d='M0 3 Q120 14 240 3' stroke='%23FFE3B0' stroke-width='2' fill='none'/%3E%3Cpath d='M6 5 L30 6 L18 30Z' fill='%23F6A21A'/%3E%3Cpath d='M36 7 L60 8 L48 32Z' fill='%236D28D9'/%3E%3Cpath d='M66 9 L90 10 L78 33Z' fill='%230E8F86'/%3E%3Cpath d='M96 10 L120 10 L108 33Z' fill='%23E8621A'/%3E%3Cpath d='M126 10 L150 10 L138 33Z' fill='%231E3A8A'/%3E%3Cpath d='M156 10 L180 9 L168 33Z' fill='%23F6A21A'/%3E%3Cpath d='M186 8 L210 7 L198 32Z' fill='%236D28D9'/%3E%3Cpath d='M216 6 L240 4 L228 30Z' fill='%232E8B3E'/%3E%3C/svg%3E") repeat-x;}
+.toran{height:14px;background:radial-gradient(circle at 7px 7px,#F6A21A 5px,#E8621A 6px,transparent 7px) 0 0/14px 14px repeat-x}
+.mandala{position:absolute;pointer-events:none;opacity:.13}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes flicker{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.08,1.15) translateY(-1px)}}
+</style>
+</head>
+<body>
+
+<!-- ================= HERO ================= -->
+<style>
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(120deg,#7E0E4B 0%,#B0156A 42%,#C2185B 58%,#1E3A8A 100%)}
+.hero .bunting{position:relative;z-index:2}
+.hero-in{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center;padding-top:18px;padding-bottom:34px}
+@media(max-width:880px){.hero-in{grid-template-columns:1fr;text-align:center}}
+.strip{display:inline-flex;background:#fff;border-radius:14px;padding:6px 12px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+.strip img{height:52px;width:auto;display:block}
+.hero h1{font-size:clamp(34px,5.4vw,64px);font-weight:800;margin-top:16px;letter-spacing:-.01em;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+.hero h1 span{color:var(--marigold)}
+.hero .bn{color:#FFE3B0}
+.hero .bn{font-size:clamp(18px,2.2vw,26px);color:#FFE3B0;margin-top:6px;font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px;font-size:17px;font-weight:600}
+@media(max-width:880px){.meta{justify-content:center}}
+.meta span{display:flex;gap:8px;align-items:center}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+@media(max-width:880px){.cta{justify-content:center}}
+.btn{min-height:46px;display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;border:0;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.gold{background:var(--marigold);color:#3B1500;box-shadow:0 4px 0 #B86E00}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+.logo-stage{position:relative;display:grid;place-items:center;min-height:340px}
+.flip{width:min(330px,72vw);aspect-ratio:1;perspective:1200px;cursor:pointer;background:none;border:0;padding:0}
+.flip-in{position:relative;width:100%;height:100%;transition:transform 1s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.flip img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;backface-visibility:hidden;background:#fff;object-fit:contain;box-shadow:0 0 0 8px rgba(255,255,255,.25),0 0 0 16px rgba(246,162,26,.35),0 18px 50px rgba(0,0,0,.35)}
+.flip img.back{transform:rotateY(180deg)}
+.ring{position:absolute;width:min(420px,92vw);aspect-ratio:1;border-radius:50%;border:3px dashed rgba(255,227,176,.55);animation:spin 60s linear infinite}
+.diya{position:absolute;bottom:6px;display:flex;gap:min(60px,8vw)}
+.diya i{width:34px;height:16px;background:#C2571A;border-radius:0 0 20px 20px;position:relative;display:block}
+.diya i::before{content:"";position:absolute;left:12px;top:-16px;width:10px;height:16px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#FFF6B0,#FFB300 55%,#FF6A00);animation:flicker 1.6s ease-in-out infinite}
+.diya i:nth-child(2)::before{animation-delay:.5s}.diya i:nth-child(3)::before{animation-delay:1s}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;background:rgba(0,0,0,.22);border-radius:999px;padding:5px 12px;margin-top:14px}
+.live b{width:9px;height:9px;border-radius:50%;background:#7CFC9A;box-shadow:0 0 0 0 rgba(124,252,154,.7);animation:pulse 2s infinite}
+.live.off b{background:#FFC107;animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(124,252,154,0)}100%{box-shadow:0 0 0 0 rgba(124,252,154,0)}}
+</style>
+<header class="hero" id="top">
+  <div class="bunting" aria-hidden="true"></div>
+  <svg class="mandala" id="m1" style="right:-160px;top:-120px;width:620px;height:620px;animation:spin 120s linear infinite" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+  <svg class="mandala" id="m2" style="left:-200px;bottom:-240px;width:520px;height:520px" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+  <div class="wrap hero-in">
+    <div>
+      <div class="strip"><img src="assets/logostrip.png" alt="Saras Aajeevika, Tripura Rural Livelihood Mission and DAY-NRLM logos"></div>
+      <h1>21<sup style="font-size:.5em">st</sup> Regional <span>SARAS Fair</span> 2026</h1>
+      <p class="bn">২১তম আঞ্চলিক সরস মেলা · A festival of rural women's enterprise</p>
+      <div class="meta">
+        <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>18–29 December 2026</span>
+        <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s7-7.5 7-13a7 7 0 1 0-14 0c0 5.5 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/></svg>Hapania International Fair Ground, Agartala</span>
+      </div>
+      <div class="cta">
+        <a class="btn gold" href="#overview">Open Dashboard ↓</a>
+        <a class="btn ghost" href="#find">Find a Participant</a>
+        <button class="btn ghost" id="misBtn" type="button">🔐 MIS Entry</button>
+      </div>
+      <div class="live off" id="live"><b></b><span id="liveTxt">Connecting to the registration sheet…</span></div>
+    </div>
+    <div class="logo-stage">
+      <div class="ring" aria-hidden="true"></div>
+      <button class="flip" id="flip" aria-label="Turn the logo between English and Bengali">
+        <div class="flip-in"><img src="assets/saras_logo.jpg" alt="21st Regional SARAS Fair logo"><img class="back" src="assets/bn_logo.png" alt="২১তম আঞ্চলিক সরস মেলা logo"></div>
+      </button>
+      <div class="diya" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+  </div>
+  <div class="toran" aria-hidden="true"></div>
+</header>
+
+<!-- ================= NAV ================= -->
+<style>
+nav.pills{position:sticky;top:0;z-index:20;background:rgba(255,247,236,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.pills .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.pills a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:6px 16px;border-radius:999px;background:#fff;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+nav.pills a:hover,nav.pills a.on{background:var(--magenta);border-color:var(--magenta);color:#fff}
+</style>
+<nav class="pills" aria-label="Sections"><div class="wrap">
+  <a href="#overview">Overview</a><a href="#districts">Districts</a><a href="#map">Stall Map</a><a href="#stay">Accommodation</a><a href="#transport">Bus &amp; Food</a><a href="#products">Products</a><a href="#depts">Departments</a><a href="#find">Find a Participant</a><a href="#sales">Mela Sales</a><a href="#mis" id="misNav">🔐 MIS Entry</a>
+</div></nav>
+
+<!-- ================= SECTIONS (common) ================= -->
+<style>
+section.blk{padding:34px 0 8px;scroll-margin-top:64px}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.sh h2{font-size:clamp(28px,3.4vw,40px);font-weight:800;color:var(--magenta-d);display:flex;align-items:center;gap:10px}
+.sh h2::before{content:"";width:28px;height:28px;flex:none;background:radial-gradient(circle,var(--marigold) 30%,transparent 32%),conic-gradient(from 0deg,var(--saffron) 0 25%,var(--marigold) 0 50%,var(--saffron) 0 75%,var(--marigold) 0);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 62%,transparent 64%);mask:radial-gradient(circle,#000 62%,transparent 64%)}
+.sh p{color:var(--mute);font-size:15px;max-width:60ch}
+.card{background:var(--paper);border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.grid{display:grid;gap:14px}
+.note{font-size:14px;color:var(--mute)}
+</style>
+
+<main>
+<!-- ---------- OVERVIEW ---------- -->
+<style>
+.count{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:16px 20px;background:linear-gradient(90deg,#FFF1D6,#FFE0EE);border:1px solid #F6C8DB;border-radius:18px;margin-bottom:16px}
+@media(max-width:640px){.count{grid-template-columns:1fr;text-align:center}}
+.count h3{font-size:22px;font-weight:800;color:var(--magenta-d)}
+.count .clock{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:640px){.count .clock{justify-content:center}}
+.count .clock div{background:#fff;border-radius:12px;padding:6px 12px;min-width:74px;text-align:center;box-shadow:0 2px 0 #F2C3D8}
+.count .clock b{display:block;font:800 30px/1.05 "Baloo 2";color:var(--magenta)}
+.count .clock span{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(178px,1fr))}
+.kpi{padding:16px 18px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-18px;top:-18px;width:76px;height:76px;border-radius:50%;background:var(--c);opacity:.14}
+.kpi small{font-size:14px;font-weight:600;color:var(--mute);display:block}
+.kpi b{display:block;font:800 38px/1.1 "Baloo 2";color:var(--c)}
+.kpi span{font-size:13.5px;color:var(--mute)}
+.bar{height:8px;border-radius:5px;background:#F4E7EE;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--c);border-radius:5px;transition:width .8s}
+.charts{grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));margin-top:14px}
+.chart{padding:16px 18px}
+.chart h3{font-size:21px;font-weight:700;color:var(--blue-d)}
+.chart p{font-size:14px;color:var(--mute);margin-bottom:6px}
+.cv{position:relative;height:300px}
+</style>
+<section class="blk" id="overview"><div class="wrap">
+  <div class="sh"><h2>Live Mela Snapshot</h2><p>Every figure comes from the district registration sheets and updates on its own every minute.</p></div>
+  <div class="count" id="count"><h3 id="cTitle">Registration closes in</h3><div class="clock" id="clock"></div></div>
+  <div class="grid kpis" id="kpis"></div>
+  <div class="grid charts">
+    <div class="card chart"><h3>Stalls booked by district</h3><p>Booked and vacant stalls, general and food court together. Tap a bar to open the district.</p><div class="cv"><canvas id="chStalls"></canvas></div></div>
+    <div class="card chart"><h3>Participants by district</h3><p>SHG members registered, and how many need accommodation.</p><div class="cv"><canvas id="chMembers"></canvas></div></div>
+    <div class="card chart"><h3>Product value by district (₹ lakh)</h3><p>Value of products the SHGs are bringing to the mela.</p><div class="cv"><canvas id="chValue"></canvas></div></div>
+    <div class="card chart"><h3>Product category mix</h3><p>Number of participants in each product category.</p><div class="cv"><canvas id="chCat"></canvas></div></div>
+  </div>
+</div></section>
+
+<!-- ---------- DISTRICTS ---------- -->
+<style>
+.dgrid{grid-template-columns:repeat(auto-fill,minmax(232px,1fr))}
+.dc{padding:16px;cursor:pointer;text-align:left;border:1px solid var(--line);font:inherit;color:inherit;position:relative;overflow:hidden;transition:transform .15s, box-shadow .15s}
+.dc:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(126,14,75,.16)}
+.dc::before{content:"";position:absolute;left:0;top:0;right:0;height:6px;background:var(--c)}
+.dc h3{font-size:22px;font-weight:800;color:var(--ink);margin-top:4px}
+.dtop{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.donut{width:64px;height:64px;flex:none;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#F4E7EE 0);display:grid;place-items:center}
+.donut span{width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;font:800 15px "Baloo 2";color:var(--c)}
+.dstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;text-align:center}
+.dstats b{display:block;font:800 22px/1.1 "Baloo 2"}
+.dstats small{font-size:12px;color:var(--mute);font-weight:600}
+.dc .more{font-size:13px;font-weight:700;color:var(--c);margin-top:10px;display:block}
+</style>
+<section class="blk" id="districts"><div class="wrap">
+  <div class="sh"><h2>District-wise Participation</h2><p>Tap a district to see its blocks, SHGs, members, stalls and mela coordinators.</p></div>
+  <div class="grid dgrid" id="dgrid"></div>
+</div></section>
+
+<!-- ---------- STALL MAP ---------- -->
+<style>
+.maplay{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#mleg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+#mleg .lr{margin:0}
+.mapcard{padding:12px;overflow-x:auto;background:#FFFDF8}
+.mapsz{position:relative}
+#ground{position:absolute;left:0;top:0;width:1420px;transform-origin:0 0}
+#ground>*{position:absolute;margin:0}
+.fac{display:flex;align-items:center;justify-content:center;text-align:center;background:#FBE9F1;border:1.5px dashed #E7A9C6;border-radius:8px;font:700 14px Hind;color:var(--magenta-d)}
+.walk{background:repeating-linear-gradient(180deg,#FFF0D2 0 18px,#FFE6B8 18px 36px);border-radius:6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:30px}
+.walk span{writing-mode:vertical-rl;transform:rotate(180deg);font:800 15px "Baloo 2";color:#B86E00;letter-spacing:.14em}
+.gate{display:flex;align-items:center;justify-content:center;background:var(--saffron);border-radius:8px;font:800 16px "Baloo 2";color:#fff;box-shadow:0 3px 0 #A8420C}
+.st{border:1px solid color-mix(in srgb,var(--c) 75%,#000);background:var(--c);border-radius:3px;text-align:center;font:700 11px Hind;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.st.v{background:#fff;border:2px solid var(--c);color:color-mix(in srgb,var(--c) 70%,#555)}
+.st.dim{opacity:.12}
+.st.hit{outline:3px solid var(--marigold);outline-offset:2px;z-index:3}
+.blab{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font:800 15px "Baloo 2";display:flex;align-items:center;justify-content:center}
+.run{font:700 12.5px/16px Hind;text-align:center;white-space:nowrap;overflow:hidden}
+.run.up{border-bottom:3px solid}.run.dn{border-top:3px solid;padding-top:1px}
+.cap{font:800 15px/1.2 "Baloo 2";color:var(--magenta-d)}
+.fcbox{border:2px dashed var(--saffron);border-radius:8px;background:#FFF3E6}
+.mtools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+select,input[type=search]{min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:6px 12px;background:#fff;color:var(--ink)}
+.legend{padding:14px}
+.legend h3{font-size:22px;font-weight:800;color:var(--magenta-d);margin-bottom:8px}
+.lr{display:block;width:100%;text-align:left;border:2px solid transparent;border-radius:10px;padding:7px 10px;margin-bottom:6px;background:color-mix(in srgb,var(--c) 12%,#fff);cursor:pointer;color:var(--ink)}
+.lr[aria-pressed=true]{border-color:var(--c)}
+.lr b{font-size:16px;color:color-mix(in srgb,var(--c) 70%,#000)}
+.lr small{display:block;font-size:12.5px;color:var(--mute);line-height:1.3}
+.lr .bar{height:6px;margin-top:5px}
+.key{display:flex;gap:14px;font-size:14px;color:var(--mute);align-items:center;margin-left:auto}
+.key i{display:inline-block;width:20px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+</style>
+<section class="blk" id="map"><div class="wrap">
+  <div class="sh"><h2>Stall Allocation · Ground Plan</h2><p>Stalls are numbered from the central walkway. Filled stalls are booked, white stalls are vacant. Tap a stall for details.</p></div>
+  <div class="maplay">
+    <div>
+      <div class="mtools">
+        <select id="mWho" aria-label="Show allotment"><option value="">All districts &amp; groups</option></select>
+        <select id="mShow" aria-label="Show status"><option value="all">Booked + vacant</option><option value="bk">Booked only</option><option value="vac">Vacant only</option><option value="sales">Sales heat (★ top 10)</option></select>
+        <input id="mQ" type="search" placeholder="Find stall, e.g. Q-5" aria-label="Find a stall">
+        <span class="key"><span><i style="background:#B0156A"></i>Booked</span><span><i style="border:2px solid #B0156A;background:#fff"></i>Vacant</span></span>
+      </div>
+      <div class="card mapcard" id="mapcard"><div class="mapsz" id="mapsz"><div id="ground" role="img" aria-label="Fair ground plan with stall blocks A to V and the food court"></div></div></div>
+    </div>
+    <aside class="card legend"><h3>Allotment &amp; occupancy · tap to highlight on the plan</h3><div id="mleg"></div></aside>
+  </div>
+</div></section>
+
+<!-- ---------- ACCOMMODATION ---------- -->
+<style>
+.vgrid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.venue{padding:16px}
+.venue h3{font-size:20px;font-weight:800;color:var(--blue-d)}
+.venue .big{font:800 34px/1.1 "Baloo 2";color:var(--teal)}
+.stay-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:14px}
+.ss{padding:16px 18px;border-radius:18px;color:#fff}
+.ss b{display:block;font:800 38px/1.1 "Baloo 2"}
+.ss span{font-size:14px;opacity:.9}
+</style>
+<section class="blk" id="stay"><div class="wrap">
+  <div class="sh"><h2>Accommodation Venues</h2><p>Beds booked at each venue, beds already allotted to participants, and participants who asked for a stay.</p></div>
+  <div class="stay-sum" id="staySum"></div>
+  <div class="grid vgrid" id="venues"></div>
+</div></section>
+
+<!-- ---------- TRANSPORT ---------- -->
+<style>
+.tgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.tc{padding:20px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center}
+.tc .ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:#FFF1D6}
+.tc h3{font-size:22px;font-weight:800;color:var(--blue-d)}
+.badge{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:#FFF1D6;color:#9A5B00}
+.badge.ok{background:#DDF5E4;color:#1D6B33}
+</style>
+<section class="blk" id="transport"><div class="wrap">
+  <div class="sh"><h2>Bus Service &amp; Catering</h2><p>Shuttles from the stay venues to the fair ground, and the food vendors for participants.</p></div>
+  <div class="grid tgrid">
+    <div class="card tc"><div class="ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#E8621A" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v2M16 18v2"/><circle cx="8" cy="14.5" r="1"/><circle cx="16" cy="14.5" r="1"/></svg></div><div><h3>Bus allotment &amp; routes</h3><p class="note" id="busTxt">Routes and vehicles will be shown here once TRLM updates them.</p><span class="badge" id="busB">Not yet updated</span></div></div>
+    <div class="card tc"><div class="ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B0156A" stroke-width="2" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M12 3v4M8 5v2M16 5v2M2 19h20"/></svg></div><div><h3>Catering / food vendors</h3><p class="note" id="foodTxt">Food vendor details will be shown here once TRLM updates them.</p><span class="badge" id="foodB">Not yet updated</span></div></div>
+  </div>
+</div></section>
+
+<!-- ---------- PRODUCTS ---------- -->
+<style>
+.pgrid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+@media(max-width:960px){.pgrid{grid-template-columns:1fr}}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th{text-align:left;font-weight:700;color:var(--mute);font-size:13px;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
+.tbl td{padding:8px;border-bottom:1px solid #F5EAF0}
+#catTbl td:first-child{white-space:nowrap;font-weight:600}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tr.tot td{font-weight:800;border-top:2px solid var(--line)}
+.heat{border-radius:6px;text-align:center!important;font-weight:700}
+.scroll{overflow-x:auto}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin-top:16px}
+.gal figure{margin:0;text-align:center}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:5px solid #fff;box-shadow:0 0 0 3px var(--marigold),var(--shadow);animation:sway 6s ease-in-out infinite}
+.gal figure:nth-child(even) img{animation-delay:-3s}
+.gal figcaption{font-size:13.5px;font-weight:600;color:var(--mute);margin-top:6px}
+.top10 li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #F5EAF0}
+.top10{list-style:none;margin:0;padding:0}
+.top10 em{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--marigold);color:#3B1500;font-weight:800;font-size:13px}
+.top10 small{display:block;color:var(--mute);font-size:12.5px}
+</style>
+<section class="blk" id="products"><div class="wrap">
+  <div class="sh"><h2>Products on Show</h2><p>Participants by product category in each district, and the SHGs bringing the highest product value.</p></div>
+  <div class="grid pgrid">
+    <div class="card chart"><h3>Category × district</h3><p>Number of participants. Darker cells mean more.</p><div class="scroll"><table class="tbl" id="catTbl"></table></div></div>
+    <div class="card chart"><h3>Top 10 SHGs by product value</h3><p>Value of products declared at registration.</p><ol class="top10" id="top10"></ol></div>
+  </div>
+  <div class="gal" id="gal"></div>
+</div></section>
+
+<!-- ---------- DEPARTMENTS ---------- -->
+<section class="blk" id="depts"><div class="wrap">
+  <div class="sh"><h2>Line Department &amp; Bank Stalls</h2><p>Government departments, banks and partners with stalls at the fair.</p></div>
+  <div class="card chart"><div class="scroll"><table class="tbl" id="deptTbl"></table></div></div>
+</div></section>
+
+<!-- ---------- FIND ---------- -->
+<style>
+.ftools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.ftools input{flex:1 1 260px}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:14px;color:var(--mute)}
+.pager button{min-height:40px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,#fff);color:color-mix(in srgb,var(--c) 75%,#000);white-space:nowrap}
+</style>
+<section class="blk" id="find"><div class="wrap">
+  <div class="sh"><h2>Find a Participant</h2><p>Search by member, SHG, block or stall number.</p></div>
+  <div class="card chart">
+    <div class="ftools">
+      <input id="fq" type="search" placeholder="Type a name, SHG, block or stall…" aria-label="Search participants">
+      <select id="fd" aria-label="District"><option value="">All districts</option></select>
+      <select id="fc" aria-label="Category"><option value="">All categories</option></select>
+      <select id="fs" aria-label="Stay"><option value="">Stay: all</option><option value="Yes">Needs stay</option><option value="No">No stay</option></select>
+    </div>
+    <div class="scroll"><table class="tbl" id="fTbl"></table></div>
+    <div class="pager"><span id="fInfo"></span><button id="fPrev">‹ Prev</button><button id="fNext">Next ›</button></div>
+  </div>
+</div></section>
+
+<!-- ---------- SALES ---------- -->
+<style>
+.salescard{padding:26px;text-align:center;background:linear-gradient(120deg,#FFF1D6,#FFE0EE);border:1px solid #F6C8DB}
+.salescard h3{font-size:28px;font-weight:800;color:var(--magenta-d)}
+.salescard p{color:var(--mute);margin-top:6px}
+.acc{margin-top:14px}
+.acc details{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.acc summary{cursor:pointer;list-style:none;padding:14px 18px;font:800 21px "Baloo 2";color:var(--blue-d);display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"＋";color:var(--magenta)}
+.acc details[open] summary::after{content:"－"}
+.acc .in{padding:0 18px 18px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px}
+.ver{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#DDF5E4;color:#1D6B33}
+.ver.p{background:#FFF1D6;color:#9A5B00}
+.ver.n{background:#EEE;color:#555}
+</style>
+<section class="blk" id="sales"><div class="wrap">
+  <div class="sh"><h2>Mela Sales</h2><p>Sales entered by the MIS team each day. Only sales marked <span class="ver">Verified</span> count in the totals; the rest show as awaiting verification.</p></div>
+  <div id="salesEmpty" class="card salescard"><h3 id="salesH">Sales tracking opens on 18 December</h3><p>Day-wise, district-wise and stall-wise sales will appear here as soon as the MIS team enters the first day's figures.</p></div>
+  <div id="salesBody" hidden>
+    <div class="grid kpis" id="sKpis"></div>
+    <div class="acc">
+      <details open><summary>Day-wise &amp; district-wise sales</summary><div class="in two">
+        <div><p class="note">Verified sales per day (₹ lakh), with amounts awaiting verification.</p><div class="cv"><canvas id="chDay"></canvas></div></div>
+        <div><p class="note">Verified sales by district (₹ lakh). Tap a bar to open the district.</p><div class="cv"><canvas id="chSDist"></canvas></div></div>
+      </div></details>
+      <details><summary>Category &amp; block-wise sales</summary><div class="in two">
+        <div><p class="note">Share of verified sales by product category.</p><div class="cv"><canvas id="chSCat"></canvas></div></div>
+        <div><p class="note">Top 10 blocks by verified sales (₹ lakh).</p><div class="cv"><canvas id="chSBlock"></canvas></div></div>
+      </div></details>
+      <details><summary>Day-wise district sales table</summary><div class="in scroll"><table class="tbl" id="dayTbl"></table></div></details>
+      <details><summary>High &amp; low selling stalls</summary><div class="in two">
+        <div><h3 class="baloo" style="font-size:19px;color:var(--leaf)">Top 10 stalls</h3><ol class="top10" id="sTop"></ol></div>
+        <div><h3 class="baloo" style="font-size:19px;color:var(--saffron)">Bottom 10 stalls (with sales entered)</h3><ol class="top10" id="sLow"></ol></div>
+      </div><p class="note" style="padding:0 18px 16px">See the ground plan above and choose <b>Sales heat</b> to see where the high-selling stalls are. ★ marks the top 10.</p></details>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<style>
+footer{margin-top:40px;background:var(--blue-d);color:#D8E0FF;padding:0 0 26px}
+footer .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding-top:22px}
+footer img{width:72px;height:72px;border-radius:50%;background:#fff}
+footer b{color:#fff}
+footer p{font-size:14.5px}
+</style>
+<footer>
+  <div class="toran" aria-hidden="true"></div>
+  <div class="wrap">
+    <img src="assets/trlm_logo.jpg" alt="Tripura Rural Livelihood Mission logo">
+    <div><p><b>Tripura Rural Livelihood Mission</b> · Rural Development Department, Government of Tripura</p>
+    <p>Data source: 21st Regional SARAS 2026 participant registration &amp; stall allocation sheet. <span id="upd"></span></p>
+    <p>Designed by: Debashish Datta</p></div>
+  </div>
+</footer>
+
+<!-- ================= MODAL ================= -->
+<style>
+dialog{border:0;border-radius:20px;padding:0;width:min(760px,calc(100% - 24px));max-height:88vh;background:#fff;color:var(--ink);box-shadow:0 20px 70px rgba(43,21,48,.4)}
+dialog::backdrop{background:rgba(43,21,48,.5)}
+.mh{padding:18px 22px;color:#fff;background:linear-gradient(110deg,var(--c),color-mix(in srgb,var(--c) 60%,#000));display:flex;justify-content:space-between;gap:12px;align-items:center;position:sticky;top:0}
+.mh h3{font-size:28px;font-weight:800}
+.mh button{min-width:44px;min-height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:22px;cursor:pointer}
+.mb{padding:16px 22px 22px}
+.mb h4{font:700 17px "Baloo 2";color:var(--blue-d);margin:14px 0 6px}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.mini div{background:#FFF7EC;border-radius:12px;padding:10px;text-align:center}
+.mini b{display:block;font:800 26px/1.1 "Baloo 2";color:var(--c)}
+.mini small{font-size:12.5px;color:var(--mute);font-weight:600}
+</style>
+<style>
+#mis{width:min(1180px,calc(100% - 16px));max-height:94vh;border:0;border-radius:20px;padding:0;box-shadow:0 20px 70px rgba(43,21,48,.4)}
+#mis::backdrop{background:rgba(43,21,48,.55)}
+.mish{padding:16px 22px;background:linear-gradient(110deg,var(--blue-d),var(--magenta));color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:2}
+.mish h3{font-size:26px;font-weight:800}
+.mish button{min-width:44px;min-height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:22px;cursor:pointer}
+.misb{padding:16px 22px 22px}
+.login{max-width:380px;margin:10px auto;display:grid;gap:10px}
+.login input{min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px}
+.login .err{color:#B3261E;font-weight:600;font-size:14px;min-height:20px}
+.mtool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{min-height:38px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-weight:600;font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.etbl{width:100%;border-collapse:collapse;font-size:14px}
+.etbl th{position:sticky;top:0;background:#FFF7EC;text-align:left;font-size:12.5px;color:var(--mute);padding:6px;border-bottom:2px solid var(--line);white-space:nowrap}
+.etbl td{padding:4px 6px;border-bottom:1px solid #F5EAF0;vertical-align:middle}
+.etbl input,.etbl select{min-height:36px;width:100%;border:1.5px solid var(--line);border-radius:8px;padding:4px 8px;font-size:14px;background:#fff}
+.etbl input.amt{width:104px;text-align:right}
+.etbl tr.dirty td{background:#FFFBEA}
+.etbl .shg{font-size:12.5px;color:var(--mute);max-width:220px}
+.mfoot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:12px;position:sticky;bottom:0;background:#fff;padding-top:10px;border-top:1px solid var(--line)}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.line{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.btn[disabled]{opacity:.5;cursor:default}
+#misMsg{font-weight:600;font-size:14px}
+.crore{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(43,21,48,.55)}
+.crore div{background:#fff;border-radius:24px;padding:30px 34px;text-align:center;max-width:420px;animation:pop .5s;box-shadow:0 0 0 8px var(--marigold)}
+.crore b{display:block;font:800 52px/1 "Baloo 2";color:var(--magenta)}
+</style>
+<dialog id="mis" aria-label="MIS Entry"><div class="mish"><h3>🔐 MIS Entry · Daily Sales</h3><button id="misX" aria-label="Close">×</button></div>
+<div class="misb">
+  <form class="login" id="misLogin">
+    <p class="note">For the TRLM MIS team only. Enter your name and the MIS passcode.</p>
+    <input id="misUser" placeholder="Your name" autocomplete="name" required>
+    <input id="misPass" type="password" placeholder="MIS passcode" autocomplete="current-password" required>
+    <button class="btn blue" type="submit">Log in</button>
+    <p class="err" id="misErr"></p>
+  </form>
+  <div id="misWork" hidden>
+    <div class="mtool">
+      <select id="eDate" aria-label="Sales date"></select>
+      <select id="eDist" aria-label="District"><option value="">All districts &amp; groups</option></select>
+      <input id="eQ" type="search" placeholder="Stall or SHG…" aria-label="Find stall or SHG" style="min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:6px 12px">
+      <div class="tabs" id="eTabs"><button data-s="" aria-pressed="true">All</button><button data-s="Pending" aria-pressed="false">Pending</button><button data-s="Verified" aria-pressed="false">Verified</button><button data-s="No LokOS data" aria-pressed="false">No LokOS data</button><button data-s="none" aria-pressed="false">Not entered</button></div>
+    </div>
+    <div class="scroll" style="max-height:58vh"><table class="etbl" id="eTbl"></table></div>
+    <div class="mfoot"><span id="misMsg" class="note">Change any row, then save. Changed rows are highlighted.</span>
+      <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line" id="eDraft" disabled>Save as Draft</button><button class="btn blue" id="eSave" disabled>Save</button></span></div>
+  </div>
+</div></dialog>
+<dialog id="dlg"><div class="mh" id="mh"><h3 id="mt"></h3><button id="mx" aria-label="Close">×</button></div><div class="mb" id="mb"></div></dialog>
+
+<script>
+(function(){
+"use strict";
+/* ---------------- constants ---------------- */
+const DIST=["West Tripura","Gomati","South Tripura","North Tripura","Dhalai","Khowai","Unakoti","Sepahijala"];
+const COL={"West Tripura":"#1F6FD1","Gomati":"#8E3CC8","South Tripura":"#E8621A","North Tripura":"#0E8F86","Dhalai":"#D81B7A","Khowai":"#C08A00","Unakoti":"#1196B8","Sepahijala":"#8A4B2A",
+  "I Row":"#E23D3D","Out side States":"#4B3FB0","TULM":"#2E8B3E","Bandhan":"#0E7490","Department Stall":"#6B7280"};
+const LAB={"I Row":"I Row (any district)","Out side States":"Other States","TULM":"TULM","Bandhan":"Bandhan","Department Stall":"Line Dept / Bank"};
+const GROUPS=[...DIST,"I Row","Out side States","TULM","Bandhan","Department Stall"];
+const CATS=["Food Items","Non-Food Items","Mixed Items","Handloom & Handicrafts","Dress, Cloths & Accessories","Vegetable Items & Fertilizer","Nursery Items","Spices & Packaged Items","Others"];
+const PHOTOS=[["p1_0","Bamboo & tribal jewellery"],["p1_1","Tripura Tropics fruit products"],["p1_2","Festive candles"],["p1_3","Pickles & preserves"],["p2_0","Street food & roasted corn"],["p2_1","Handloom weaves"],["p2_2","Jute bag unit"],["p2_3","Terracotta & diyas"]];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const N=s=>{const v=parseFloat(String(s??"").replace(/[^0-9.\-]/g,""));return isNaN(v)?0:v};
+const fmt=n=>Math.round(n).toLocaleString("en-IN");
+const lakh=n=>(n/1e5).toLocaleString("en-IN",{maximumFractionDigits:2});
+const lbl=g=>LAB[g]||g;
+let D=null, charts={};
+
+/* ---------------- mandala decoration ---------------- */
+function mandala(id){const s=document.getElementById(id);if(!s)return;let h="";
+  [[18,90,"#FFE3B0"],[14,62,"#fff"],[10,38,"#FFE3B0"]].forEach(([n,r,c],k)=>{for(let i=0;i<n;i++){const a=i*360/n;h+=`<ellipse cx="0" cy="${-r+12}" rx="${7-k}" ry="${16-k*3}" fill="none" stroke="${c}" stroke-width="1.6" transform="rotate(${a})"/>`}});
+  h+=`<circle r="96" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 5"/><circle r="22" fill="none" stroke="#fff" stroke-width="2"/>`;s.innerHTML=h}
+mandala("m1");mandala("m2");
+const flip=document.getElementById("flip");
+flip.addEventListener("click",()=>flip.classList.toggle("on"));
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(()=>flip.classList.toggle("on"),5000);
+
+/* ---------------- countdown ---------------- */
+function tick(){
+  const now=new Date(); let t,title;
+  if(now<REG_CLOSE){t=REG_CLOSE;title="Registration closes in"}
+  else if(now<MELA_START){t=MELA_START;title="The mela begins in"}
+  else if(now<MELA_END){const day=Math.floor((now-new Date("2026-12-18T00:00:00+05:30"))/864e5)+1;
+    document.getElementById("cTitle").textContent=`Mela is on! Day ${day} of 12`;document.getElementById("clock").innerHTML="";return}
+  else{document.getElementById("cTitle").textContent="Thank you, Agartala! The 21st Regional SARAS Fair has concluded.";document.getElementById("clock").innerHTML="";return}
+  let s=Math.max(0,Math.floor((t-now)/1000));const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;
+  document.getElementById("cTitle").textContent=title;
+  document.getElementById("clock").innerHTML=[[d,"days"],[h,"hours"],[m,"min"],[s,"sec"]].map(([v,l])=>`<div><b class="num">${String(v).padStart(2,"0")}</b><span>${l}</span></div>`).join("");
+}
+tick();setInterval(tick,1000);
+
+/* ---------------- data loading ---------------- */
+async function load(){
+  const live=document.getElementById("live"), txt=document.getElementById("liveTxt");
+  const test=new URLSearchParams(location.search).get("data");
+  const url=test||API_URL;
+  if(!url){txt.textContent="Add the Apps Script URL in index.html to show live data";return}
+  try{
+    const r=await fetch(url+(url.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});
+    if(!r.ok) throw new Error(r.status);
+    const j=await r.json(); D=prep(j); render();
+    live.classList.remove("off");
+    const t=new Date(j.updated||Date.now());
+    txt.textContent="Live from the registration sheet · updated "+t.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+    document.getElementById("upd").textContent="Last updated "+t.toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+".";
+  }catch(e){live.classList.add("off");txt.textContent=D?"Couldn't refresh just now · showing the last data, retrying…":"Couldn't reach the registration sheet · retrying…"}
+}
+
+/* ---------------- preparation ---------------- */
+function prep(j){
+  const people=[]; let last={};
+  (j.rows||[]).forEach(r=>{
+    const [g,size,stall,block,shg,member,cat,det,qty,val,stay,coord,acc,bed,veh,food]=r.map(x=>String(x??"").trim());
+    if(g!==last.g) last={g};
+    // a row without an SHG name continues the SHG above it (repeat-row convention)
+    const cont=!shg&&member&&last.shg;
+    const rec={g,size:size||(cont?last.size:""),stall:stall||(cont?last.stall:""),block:block||(cont?last.block:""),shg:shg||(cont?last.shg:""),member,cat:cat||(cont?last.cat:""),det,
+      qty:N(qty),val:N(val),stay:/^y/i.test(stay)?"Yes":(/^n/i.test(stay)?"No":""),coord:coord||(cont?last.coord:""),acc,bed,veh,food};
+    if(shg){last={g,size:rec.size,stall:rec.stall,block:rec.block,shg:rec.shg,cat:rec.cat,coord:rec.coord}}
+    people.push(rec);
+  });
+  const stalls=(j.stalls||[]).map(r=>({own:r[0],blk:r[1],size:r[2],no:r[3],type:r[4],n:N(r[5])})).filter(s=>s.no);
+  const sales=(j.sales||[]).map(r=>({date:String(r[0]).slice(0,10),stall:String(r[1]).trim().toUpperCase(),g:r[2],block:r[3],shg:r[4],cat:r[5],lokosId:r[6],lokos:N(r[7]),reported:N(r[8]),verified:N(r[9]),online:N(r[10]),status:r[11]||"Pending",remarks:r[12]||""})).filter(x=>x.date&&x.stall);
+  return {people,members:people.filter(p=>p.member),stalls,depts:j.depts||[],venues:j.venues||[],coords:j.coords||[],sales};
+}
+const grp=s=>s.own==="Department Stall"&&/bandhan/i.test(s.type)?"Bandhan":s.own;
+function distStats(g){
+  const st=D.stalls.filter(s=>s.own===g), ps=D.people.filter(p=>p.g===g), ms=ps.filter(p=>p.member);
+  const shgs=new Set(ps.filter(p=>p.shg).map(p=>p.shg.toLowerCase().replace(/\s+/g," ")));
+  return {total:st.length,booked:st.filter(s=>s.n>0).length,food:st.filter(s=>s.type==="Food").length,foodB:st.filter(s=>s.type==="Food"&&s.n>0).length,
+    shgs:shgs.size,members:ms.length,stay:ms.filter(p=>p.stay==="Yes").length,value:ps.reduce((a,p)=>a+p.val,0),ps,ms};
+}
+
+/* ---------------- render ---------------- */
+function render(){kpis();chartsDraw();districts();ground();stay();transport();products();depts();findInit();salesView();if(misReady)eRender()}
+
+function kpis(){
+  const st=D.stalls, b=st.filter(s=>s.n>0).length;
+  const shg=new Set(D.people.filter(p=>p.shg).map(p=>p.g+"|"+p.shg.toLowerCase().replace(/\s+/g," "))).size;
+  const ms=D.members.length, stay=D.members.filter(p=>p.stay==="Yes").length;
+  const beds=D.venues.reduce((a,v)=>a+N(v[1]),0);
+  const val=D.people.reduce((a,p)=>a+p.val,0);
+  const fc=st.filter(s=>s.type==="Food");
+  const items=[
+    ["Stalls booked",`${fmt(b)}<small style="font-size:.5em;color:var(--mute)"> / ${fmt(st.length)}</small>`,`${Math.round(b/Math.max(1,st.length)*100)}% of the ground filled`,"#B0156A",b/Math.max(1,st.length)],
+    ["SHGs registered",fmt(shg),"across 8 districts, other states & TULM","#E8621A"],
+    ["Participants",fmt(ms),"SHG members coming to the mela","#1E3A8A"],
+    ["Need a stay",fmt(stay),`${fmt(beds)} beds booked at ${D.venues.length} venues`,"#0E8F86",beds?stay/beds:0],
+    ["Product value",`₹${lakh(val)}<small style="font-size:.5em;color:var(--mute)"> lakh</small>`,"declared at registration","#2E8B3E"],
+    ["Food court",`${fc.filter(s=>s.n>0).length}<small style="font-size:.5em;color:var(--mute)"> / ${fc.length}</small>`,"food stalls booked","#C08A00",fc.filter(s=>s.n>0).length/Math.max(1,fc.length)]];
+  document.getElementById("kpis").innerHTML=items.map(([t,v,s,c,p])=>`<div class="card kpi" style="--c:${c}"><small>${t}</small><b class="num">${v}</b><span>${s}</span>${p!=null?`<div class="bar"><i style="width:${Math.min(100,p*100)}%"></i></div>`:""}</div>`).join("");
+}
+
+function chart(id,cfg){if(charts[id]){charts[id].data=cfg.data;charts[id].update("none");return}charts[id]=new Chart(document.getElementById(id),cfg)}
+function chartsDraw(){
+  if(!window.Chart) return;
+  Chart.defaults.font.family="Hind, sans-serif";Chart.defaults.font.size=13;Chart.defaults.color="#6E5A70";
+  const S=DIST.map(distStats);
+  const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{boxWidth:12,usePointStyle:true}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:"#F4E7EE"}}}};
+  chart("chStalls",{type:"bar",data:{labels:DIST,datasets:[{label:"Booked",data:S.map(s=>s.booked),backgroundColor:DIST.map(d=>COL[d]),borderRadius:6,stack:"s"},{label:"Vacant",data:S.map(s=>s.total-s.booked),backgroundColor:"#F4E1EA",borderRadius:6,stack:"s"}]},
+    options:{...base,indexAxis:"y",scales:{x:{stacked:true,beginAtZero:true,grid:{color:"#F4E7EE"}},y:{stacked:true,grid:{display:false}}},onClick:(e,el)=>{if(el[0])openDist(DIST[el[0].index])}}});
+  chart("chMembers",{type:"bar",data:{labels:DIST,datasets:[{label:"Participants",data:S.map(s=>s.members),backgroundColor:"#B0156A",borderRadius:6},{label:"Need a stay",data:S.map(s=>s.stay),backgroundColor:"#F6A21A",borderRadius:6}]},options:{...base,onClick:(e,el)=>{if(el[0])openDist(DIST[el[0].index])}}});
+  chart("chValue",{type:"bar",data:{labels:DIST,datasets:[{label:"₹ lakh",data:S.map(s=>+(s.value/1e5).toFixed(2)),backgroundColor:DIST.map(d=>COL[d]),borderRadius:8}]},options:{...base,plugins:{legend:{display:false}},onClick:(e,el)=>{if(el[0])openDist(DIST[el[0].index])}}});
+  const cc=CATS.map(c=>D.members.filter(p=>p.cat===c).length);
+  const pal=["#E8621A","#1E3A8A","#B0156A","#F6A21A","#8E3CC8","#2E8B3E","#0E8F86","#C2185B","#9CA3AF"];
+  chart("chCat",{type:"doughnut",data:{labels:CATS,datasets:[{data:cc,backgroundColor:pal,borderColor:"#fff",borderWidth:3}]},options:{responsive:true,maintainAspectRatio:false,cutout:"58%",plugins:{legend:{position:"right",labels:{boxWidth:12,usePointStyle:true}}}}});
+}
+
+function districts(){
+  const list=[...DIST,"Out side States","TULM"];
+  document.getElementById("dgrid").innerHTML=list.map(g=>{const s=distStats(g);const p=s.total?Math.round(s.booked/s.total*100):0;
+    return `<button class="card dc" data-g="${esc(g)}" style="--c:${COL[g]};--p:${p}"><div class="dtop"><div><small class="note">${s.booked} of ${s.total} stalls booked</small><h3>${esc(lbl(g))}</h3></div><div class="donut"><span>${p}%</span></div></div>
+    <div class="dstats"><div><b class="num">${s.shgs}</b><small>SHGs</small></div><div><b class="num">${s.members}</b><small>Members</small></div><div><b class="num">${s.stay}</b><small>Need stay</small></div></div>
+    <span class="more">${s.value?`₹${lakh(s.value)} lakh products · `:""}View details →</span></button>`}).join("");
+}
+document.getElementById("dgrid").addEventListener("click",e=>{const b=e.target.closest(".dc");if(b)openDist(b.dataset.g)});
+
+/* ---------------- modal ---------------- */
+const dlg=document.getElementById("dlg");
+function openModal(title,color,html){document.getElementById("mh").style.setProperty("--c",color);dlg.style.setProperty("--c",color);
+  document.getElementById("mt").textContent=title;document.getElementById("mb").innerHTML=html;try{dlg.showModal()}catch(_){dlg.setAttribute("open","")}}
+document.getElementById("mx").addEventListener("click",()=>{try{dlg.close()}catch(_){dlg.removeAttribute("open")}});
+dlg.addEventListener("click",e=>{if(e.target===dlg)try{dlg.close()}catch(_){}})
+function openDist(g){
+  const s=distStats(g);const st=D.stalls.filter(x=>x.own===g);
+  const blocks={};s.ps.forEach(p=>{const k=p.block||"—";const b=blocks[k]||(blocks[k]={shg:new Set(),m:0,stay:0,val:0,stalls:new Set()});
+    if(p.shg)b.shg.add(p.shg.toLowerCase());if(p.member)b.m++;if(p.member&&p.stay==="Yes")b.stay++;b.val+=p.val;if(p.stall)p.stall.split(/[,;/]/).map(x=>x.trim()).filter(Boolean).forEach(x=>b.stalls.add(x))});
+  const rows=Object.entries(blocks).sort((a,b)=>b[1].m-a[1].m);
+  const co=D.coords.filter(c=>c[0]===g);
+  const ranges=rangeText(st);
+  openModal(lbl(g),COL[g],`<div class="mini"><div><b>${s.booked}/${s.total}</b><small>Stalls booked</small></div><div><b>${s.foodB}/${s.food}</b><small>Food stalls</small></div><div><b>${s.shgs}</b><small>SHGs</small></div><div><b>${s.members}</b><small>Members</small></div><div><b>${s.stay}</b><small>Need stay</small></div><div><b>₹${lakh(s.value)}L</b><small>Products</small></div></div>
+  ${ranges?`<h4>Allotted stalls</h4><p class="note">${esc(ranges)}</p>`:""}
+  <h4>Block-wise</h4>${rows.length?`<div class="scroll"><table class="tbl"><tr><th>Block</th><th class="n">SHGs</th><th class="n">Members</th><th class="n">Need stay</th><th class="n">₹ lakh</th><th>Stalls</th></tr>${rows.map(([k,b])=>`<tr><td>${esc(k)}</td><td class="n">${b.shg.size}</td><td class="n">${b.m}</td><td class="n">${b.stay}</td><td class="n">${lakh(b.val)}</td><td>${esc([...b.stalls].join(", "))}</td></tr>`).join("")}</table></div>`:`<p class="note">No registrations yet.</p>`}
+  <h4>Mela coordinators</h4>${co.length?`<table class="tbl">${co.map(c=>`<tr><td>${esc(c[2])}</td><td>${esc(c[1])}</td><td>${c[3]?`<a href="tel:${esc(c[3].replace(/\s/g,""))}">${esc(c[3])}</a>`:""}</td></tr>`).join("")}</table>`:`<p class="note">Not added yet.</p>`}`);
+}
+function rangeText(rs){
+  const by={};rs.forEach(r=>{const n=parseInt(r.no.split("-").pop());const p=r.no.split("-")[0];(by[p]=by[p]||[]).push(n)});
+  return Object.keys(by).sort((a,b)=>a==="FS"?1:b==="FS"?-1:a.localeCompare(b)).map(p=>{const ns=by[p].sort((x,y)=>x-y),o=[];let s=ns[0],e=ns[0];
+    for(let i=1;i<=ns.length;i++){if(ns[i]===e+1){e=ns[i];continue}o.push(s===e?`${p}${s}`:`${p}${s}–${p}${e}`);s=e=ns[i]}return o.join(", ")}).join(", ");
+}
+
+/* ---------------- ground plan ---------------- */
+const PX=3.3,RH=34,W=1420,W0=752,W1=822;let GH=0,mWho="",mShow="all",mQ="";
+const num=s=>parseInt(String(s).split("-").pop())||0, ftw=r=>parseFloat(r.size)||5;
+const el=(c,x,y,w,h,inner,ex)=>`<div class="${c}" style="left:${x}px;top:${y}px;width:${w}px;${h!=null?`height:${h}px;`:""}${ex||""}">${inner||""}</div>`;
+function stEl(r,x,y,w,h,label){const c=COL[grp(r)]||"#999";return `<button class="st${r.n>0?"":" v"}" data-no="${esc(r.no)}" data-l="${esc(label??num(r.no))}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;--c:${c}" title="${esc(r.no)} · ${esc(r.size)} ft · ${esc(lbl(grp(r)))} · ${r.n>0?"Booked":"Vacant"}">${esc(label??num(r.no))}</button>`}
+function row(b,y,left,pos){
+  const rs=D.stalls.filter(r=>r.blk===b).sort((a,c)=>num(a.no)-num(c.no));let o="",x=left?W0-6:W1+6;const seg=[];
+  rs.forEach(r=>{const w=ftw(r)*PX,x0=left?x-w:x;o+=stEl(r,x0+1,y,w-2,RH);const g=grp(r),s=seg[seg.length-1];
+    if(s&&s.g===g){s.a=Math.min(s.a,x0);s.b=Math.max(s.b,x0+w);s.n++}else seg.push({g,a:x0,b:x0+w,n:1});x=left?x-w:x+w});
+  o+=el("blab",left?W0+4:W1-32,y+3,28,28,esc(b));
+  seg.forEach(s=>{const c=COL[s.g]||"#999";o+=el("run "+pos,s.a,pos==="up"?y-20:y+RH+2,s.b-s.a,null,`${esc(lbl(s.g).replace(/ \(.*\)$/,""))} · ${s.n}`,`color:${c};border-color:${c};`)});
+  return o;
+}
+function ground(){
+  let h="";const top=10;
+  h+=el("fac",W0-260,top,240,54,"TRLM PAVILION &amp; ADMIN")+el("fac",W1+20,top,240,54,"TRLM PAVILION &amp; ADMIN");
+  let y=top+96;
+  h+=`<p class="cap" style="left:${W0-560}px;top:${y-42}px;width:220px">LINE DEPT · K &amp; L</p>`;
+  let x=W0-6;["L","K"].forEach(b=>{D.stalls.filter(r=>r.blk===b).sort((a,c)=>num(a.no)-num(c.no)).forEach(r=>{const w=ftw(r)*PX;h+=stEl(r,x-w+1,y,w-2,RH,r.no);x-=w});x-=14});
+  h+=el("blab",W0+4,y+3,28,28,"K·L","font-size:10px;")+row("I",y,false,"up");
+  y+=RH+60;
+  const pairs=(P,left)=>{let yy=y,o="";P.forEach(([a,b])=>{o+=row(a,yy,left,"up")+row(b,yy+RH+2,left,"dn");yy+=RH*2+60});return [o,yy]};
+  const [lo,ly]=pairs([["M","N"],["O","P"],["Q","R"],["S","T"]],true),[ro,ry]=pairs([["H","G"],["F","E"],["D","C"],["B","A"]],false);h+=lo+ro;
+  const vs=D.stalls.filter(r=>r.blk==="V").sort((a,b)=>num(a.no)-num(b.no));
+  h+=`<p class="cap" style="left:8px;top:${y-70}px;width:110px">BLOCK V<br><span style="font:600 11px Hind;color:#6E5A70">diagonal row</span></p>`;
+  vs.forEach((r,i)=>{h+=stEl(r,8,y-30+i*28,46,26)});
+  const fx=150,fy=Math.max(ly,ry)+6,cw=50,ch=26,bw=30,bh=50;const fc=D.stalls.filter(r=>r.blk==="Food Court").sort((a,b)=>num(a.no)-num(b.no));
+  h+=el("fcbox",fx-10,fy-10,cw*2+10*bw+20,6*ch+bh+24);
+  fc.forEach((r,i)=>{const k=i+1;let X,Y,w,hh;if(k<=6){X=fx;Y=fy+(k-1)*ch;w=cw;hh=ch}else if(k<=16){X=fx+cw+(k-7)*bw;Y=fy+6*ch-bh+ch;w=bw;hh=bh}else{X=fx+cw+10*bw;Y=fy+(6-(k-16))*ch;w=cw;hh=ch}h+=stEl(r,X+1,Y+1,w-2,hh-2,"FS"+k)});
+  const fb=fc.filter(r=>r.n>0).length;
+  h+=`<p class="cap" style="left:${fx+cw+8}px;top:${fy+8}px;width:${10*bw-16}px;text-align:center">FOOD COURT<br><span style="font:600 13px/1.3 Hind;color:#6E5A70">20 stalls · 7.5 × 15 ft<br>${fb} booked · ${fc.length-fb} vacant</span></p>`;
+  GH=fy+7*ch+70;
+  h=el("walk",W0,top,W1-W0,GH-top-56,"<span>CENTRAL WALKWAY</span>")+h+el("gate",W0-40,GH-46,W1-W0+80,36,"▲ ENTRY");
+  const g=document.getElementById("ground");g.style.height=GH+"px";g.innerHTML=h;fitMap();mLegend();mApply();
+}
+function fitMap(){const c=document.getElementById("mapcard"),sz=document.getElementById("mapsz"),g=document.getElementById("ground");if(!GH)return;
+  const s=Math.max(.6,Math.min(1.2,(c.clientWidth-26)/W));g.style.transform=`scale(${s})`;sz.style.width=W*s+"px";sz.style.height=GH*s+"px"}
+addEventListener("resize",fitMap);
+function mLegend(){
+  document.getElementById("mleg").innerHTML=GROUPS.map(g=>{const rs=D.stalls.filter(r=>grp(r)===g);if(!rs.length)return"";const b=rs.filter(r=>r.n>0).length;
+    return `<button class="lr" data-g="${esc(g)}" aria-pressed="${mWho===g}" style="--c:${COL[g]}"><b>${rs.length} · ${esc(lbl(g))}</b><small>${esc(rangeText(rs))}</small><small>${b} booked · ${rs.length-b} vacant</small><div class="bar"><i style="width:${b/rs.length*100}%"></i></div></button>`}).join("");
+}
+function mApply(){
+  const heat=mShow==="sales", tot=heat?stallSales():{}, mx=Math.max(1,...Object.values(tot)), top=heat?Object.entries(tot).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x[0]):[];
+  document.querySelectorAll("#ground .st").forEach(e=>{const r=D.stalls.find(x=>x.no===e.dataset.no);if(!r)return;
+  const ok=(!mWho||grp(r)===mWho)&&(heat?true:(mShow==="all"||(mShow==="bk")===(r.n>0)));
+  e.classList.toggle("dim",!ok||(heat&&!tot[r.no]));e.classList.toggle("hit",!!mQ&&r.no===mQ);
+  if(heat&&tot[r.no]){e.style.background=`rgba(176,21,106,${.18+.82*tot[r.no]/mx})`;e.style.color=tot[r.no]/mx>.4?"#fff":"#5a0c37";e.textContent=(top.includes(r.no)?"★":"")+e.dataset.l;e.title=`${r.no} · ₹${fmt(tot[r.no])} verified sales`}
+  else{e.style.background="";e.style.color="";e.textContent=e.dataset.l}});
+  document.querySelectorAll("#mleg .lr").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===mWho))}
+const mWhoSel=document.getElementById("mWho");GROUPS.forEach(g=>{const o=document.createElement("option");o.value=g;o.textContent=lbl(g);mWhoSel.append(o)});
+mWhoSel.addEventListener("change",e=>{mWho=e.target.value;mApply()});
+document.getElementById("mleg").addEventListener("click",e=>{const b=e.target.closest(".lr");if(!b)return;mWho=mWho===b.dataset.g?"":b.dataset.g;mWhoSel.value=mWho;mApply()});
+document.getElementById("mShow").addEventListener("change",e=>{mShow=e.target.value;mApply()});
+document.getElementById("mQ").addEventListener("input",e=>{const v=e.target.value.trim().toUpperCase().replace(/\s+/g,"");let m=v.match(/^FS?-?(\d{1,2})$/);
+  if(m&&v.startsWith("FS"))mQ=`FS-${m[1].padStart(2,"0")}`;else{m=v.match(/^([A-Z])-?(\d{1,2})$/);mQ=m?`${m[1]}-${m[2].padStart(2,"0")}`:""}
+  mApply();const h=document.querySelector("#ground .st.hit");if(h)h.scrollIntoView({block:"center",inline:"center",behavior:"smooth"})});
+document.getElementById("ground").addEventListener("click",e=>{const b=e.target.closest(".st");if(!b)return;const r=D.stalls.find(x=>x.no===b.dataset.no);if(!r)return;
+  const who=D.people.filter(p=>p.stall&&p.stall.split(/[,;/]/).map(x=>x.trim()).includes(r.no));const shgs=[...new Set(who.map(p=>p.shg).filter(Boolean))];
+  const dept=D.depts.filter(d=>String(d[2]).split(/[,;/]/).map(x=>x.trim()).includes(r.no)).map(d=>d[0]);
+  openModal(`Stall ${r.no}`,COL[grp(r)],`<div class="mini"><div><b>${esc(r.size)}</b><small>Size (ft)</small></div><div><b>${esc(r.blk)}</b><small>Block</small></div><div><b>${r.n>0?"Booked":"Vacant"}</b><small>Status</small></div></div>
+  <h4>Allotted to</h4><p>${esc(lbl(grp(r)))} · ${esc(r.type)}</p>${shgs.length||dept.length?`<h4>${dept.length?"Department":"SHGs in this stall"}</h4><p>${esc([...dept,...shgs].join(", "))}</p>`:""}
+  ${who.filter(p=>p.member).length?`<h4>Members</h4><p class="note">${esc(who.filter(p=>p.member).map(p=>p.member).join(", "))}</p>`:""}`)});
+
+/* ---------------- stay / transport ---------------- */
+function stay(){
+  const ms=D.members, need=ms.filter(p=>p.stay==="Yes").length, allot=ms.filter(p=>p.acc).length, beds=D.venues.reduce((a,v)=>a+N(v[1]),0);
+  document.getElementById("staySum").innerHTML=[["#B0156A",need,"participants need a stay"],["#0E8F86",allot,"beds allotted so far"],["#1E3A8A",beds,"beds booked at venues"],["#E8621A",Math.max(0,need-allot),"still waiting for a bed"]]
+    .map(([c,v,t])=>`<div class="ss" style="background:${c}"><b class="num">${fmt(v)}</b><span>${t}</span></div>`).join("");
+  document.getElementById("venues").innerHTML=D.venues.map(v=>{const seats=N(v[1]);const used=ms.filter(p=>p.acc&&p.acc.toLowerCase()===String(v[0]).toLowerCase()).length;
+    return `<div class="card venue" style="--c:#0E8F86"><h3>${esc(v[0])}</h3><p class="big num">${used}<small style="font-size:.5em;color:var(--mute)"> / ${fmt(seats)} beds</small></p><div class="bar"><i style="width:${seats?used/seats*100:0}%"></i></div><p class="note" style="margin-top:6px">${fmt(seats-used)} beds free</p></div>`}).join("");
+}
+function transport(){
+  const veh=new Set(D.members.map(p=>p.veh).filter(Boolean)), food=new Set(D.members.map(p=>p.food).filter(Boolean));
+  if(veh.size){document.getElementById("busB").textContent=`${veh.size} vehicles assigned`;document.getElementById("busB").classList.add("ok");document.getElementById("busTxt").textContent=[...veh].slice(0,6).join(" · ")}
+  if(food.size){document.getElementById("foodB").textContent=`${food.size} vendors assigned`;document.getElementById("foodB").classList.add("ok");document.getElementById("foodTxt").textContent=[...food].slice(0,6).join(" · ")}
+}
+
+/* ---------------- products ---------------- */
+function products(){
+  const cols=[...DIST,"Out side States","TULM"];
+  const m=CATS.map(c=>cols.map(g=>D.members.filter(p=>p.g===g&&p.cat===c).length));const mx=Math.max(1,...m.flat());
+  let h=`<tr><th>Category</th>${cols.map(g=>`<th class="n" title="${esc(lbl(g))}">${esc(lbl(g).replace(" Tripura","").replace("Other States","Oth. St."))}</th>`).join("")}<th class="n">Total</th></tr>`;
+  h+=CATS.map((c,i)=>`<tr><td>${esc(c)}</td>${m[i].map(v=>`<td class="heat num" style="background:${v?`rgba(67,56,202,${.08+.6*v/mx})`:"transparent"};color:${v/mx>.55?"#fff":"inherit"}">${v||"·"}</td>`).join("")}<td class="n"><b>${m[i].reduce((a,b)=>a+b,0)}</b></td></tr>`).join("");
+  h+=`<tr class="tot"><td>Total</td>${cols.map((g,j)=>`<td class="n">${m.reduce((a,r)=>a+r[j],0)}</td>`).join("")}<td class="n">${m.flat().reduce((a,b)=>a+b,0)}</td></tr>`;
+  document.getElementById("catTbl").innerHTML=h;
+  const sh={};D.people.forEach(p=>{if(!p.shg||!p.val)return;const k=p.g+"|"+p.shg;const o=sh[k]||(sh[k]={g:p.g,shg:p.shg,block:p.block,cat:p.cat,val:0});o.val+=p.val});
+  const top=Object.values(sh).sort((a,b)=>b.val-a.val).slice(0,10);
+  document.getElementById("top10").innerHTML=top.length?top.map((s,i)=>`<li><em>${i+1}</em><div><b>${esc(s.shg)}</b><small>${esc(s.block)} · ${esc(lbl(s.g))} · ${esc(s.cat)}</small></div><b class="num">₹${lakh(s.val)}L</b></li>`).join(""):`<li class="note">No product values entered yet.</li>`;
+  document.getElementById("gal").innerHTML=PHOTOS.map(([f,c])=>`<figure><img src="assets/${f}.jpg" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join("");
+}
+function depts(){
+  const rows=D.depts.filter(d=>d[0]);
+  document.getElementById("deptTbl").innerHTML=`<tr><th>#</th><th>Department / partner</th><th>Stall size</th><th>Stall number</th></tr>`+(rows.length?rows.map((d,i)=>`<tr><td>${i+1}</td><td><b>${esc(d[0])}</b></td><td>${esc(d[1])} ft</td><td>${esc(d[2])}</td></tr>`).join(""):`<tr><td colspan="4" class="note">No departments added yet.</td></tr>`);
+}
+/* ---------------- sales ---------------- */
+const amt=x=>x.verified||(x.lokos+x.reported);
+const isV=x=>x.status==="Verified";
+const dayLabel=d=>new Date(d+"T00:00:00+05:30").toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+function stallSales(){const t={};D.sales.filter(isV).forEach(x=>{t[x.stall]=(t[x.stall]||0)+amt(x)});return t}
+function ownerOf(no){const st=D.stalls.find(x=>x.no===no);return st?grp(st):""}
+function salesView(){
+  const S=D.sales, V=S.filter(isV);
+  document.getElementById("salesEmpty").hidden=!!S.length;document.getElementById("salesBody").hidden=!S.length;
+  if(!S.length){document.getElementById("salesH").textContent=new Date()>=MELA_START?"Waiting for the first day's sales from the MIS team":"Sales tracking opens on 18 December";return}
+  const tv=V.reduce((a,x)=>a+amt(x),0), tp=S.filter(x=>!isV(x)).reduce((a,x)=>a+amt(x),0), on=V.reduce((a,x)=>a+x.online,0);
+  const dates=[...new Set(S.map(x=>x.date))].sort(), lastD=dates[dates.length-1];
+  const today=V.filter(x=>x.date===lastD).reduce((a,x)=>a+amt(x),0);
+  const booked=D.stalls.filter(x=>x.n>0&&x.own!=="Department Stall").length, rep=new Set(S.filter(x=>x.date===lastD).map(x=>x.stall)).size;
+  const byG={};V.forEach(x=>{const g=ownerOf(x.stall)||x.g;byG[g]=(byG[g]||0)+amt(x)});const best=Object.entries(byG).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById("sKpis").innerHTML=[
+    ["Verified sales",`₹${lakh(tv)}<small style="font-size:.5em;color:var(--mute)"> lakh</small>`,`over ${dates.length} day${dates.length>1?"s":""}`,"#2E8B3E"],
+    ["Awaiting verification",`₹${lakh(tp)}<small style="font-size:.5em;color:var(--mute)"> lakh</small>`,"entered, not yet verified","#C08A00"],
+    [`Sales on ${dayLabel(lastD)}`,`₹${lakh(today)}<small style="font-size:.5em;color:var(--mute)"> lakh</small>`,"verified, latest day","#B0156A"],
+    ["Online payments",`₹${lakh(on)}<small style="font-size:.5em;color:var(--mute)"> lakh</small>`,`${tv?Math.round(on/tv*100):0}% of verified sales`,"#1E3A8A"],
+    ["Stalls reporting",`${rep}<small style="font-size:.5em;color:var(--mute)"> / ${booked}</small>`,`on ${dayLabel(lastD)}`,"#0E8F86",rep/Math.max(1,booked)],
+    ["Top district",best?esc(lbl(best[0])):"—",best?`₹${lakh(best[1])} lakh verified`:"","#E8621A"]]
+    .map(([t,v,sub,c,pp])=>`<div class="card kpi" style="--c:${c}"><small>${t}</small><b class="num" style="font-size:${String(v).length>18?"26px":""}">${v}</b><span>${sub}</span>${pp!=null?`<div class="bar"><i style="width:${Math.min(100,pp*100)}%"></i></div>`:""}</div>`).join("");
+  if(window.Chart){
+    const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{boxWidth:12,usePointStyle:true}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:"#F4E7EE"}}}};
+    chart("chDay",{type:"bar",data:{labels:dates.map(dayLabel),datasets:[{label:"Verified",data:dates.map(d=>+(V.filter(x=>x.date===d).reduce((a,x)=>a+amt(x),0)/1e5).toFixed(2)),backgroundColor:"#2E8B3E",borderRadius:6,stack:"a"},{label:"Awaiting verification",data:dates.map(d=>+(S.filter(x=>x.date===d&&!isV(x)).reduce((a,x)=>a+amt(x),0)/1e5).toFixed(2)),backgroundColor:"#F6A21A",borderRadius:6,stack:"a"}]},options:{...base,scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,grid:{color:"#F4E7EE"}}}}});
+    const gs=GROUPS.filter(g=>byG[g]);
+    chart("chSDist",{type:"bar",data:{labels:gs.map(lbl),datasets:[{label:"₹ lakh",data:gs.map(g=>+(byG[g]/1e5).toFixed(2)),backgroundColor:gs.map(g=>COL[g]),borderRadius:8}]},options:{...base,plugins:{legend:{display:false}},onClick:(e,el)=>{if(el[0]&&DIST.includes(gs[el[0].index]))openDist(gs[el[0].index])}}});
+    const cat={};V.forEach(x=>{const c=x.cat||"Others";cat[c]=(cat[c]||0)+amt(x)});const ck=Object.keys(cat);
+    chart("chSCat",{type:"doughnut",data:{labels:ck,datasets:[{data:ck.map(c=>+(cat[c]/1e5).toFixed(2)),backgroundColor:["#E8621A","#1E3A8A","#B0156A","#F6A21A","#8E3CC8","#2E8B3E","#0E8F86","#C2185B","#9CA3AF"],borderColor:"#fff",borderWidth:3}]},options:{responsive:true,maintainAspectRatio:false,cutout:"58%",plugins:{legend:{position:"right",labels:{boxWidth:12,usePointStyle:true}}}}});
+    const bl={};V.forEach(x=>{if(!x.block)return;const k=x.block+" · "+lbl(ownerOf(x.stall)||x.g);bl[k]=(bl[k]||0)+amt(x)});const bt=Object.entries(bl).sort((a,b)=>b[1]-a[1]).slice(0,10);
+    chart("chSBlock",{type:"bar",data:{labels:bt.map(x=>x[0]),datasets:[{label:"₹ lakh",data:bt.map(x=>+(x[1]/1e5).toFixed(2)),backgroundColor:"#B0156A",borderRadius:6}]},options:{...base,indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,grid:{color:"#F4E7EE"}},y:{grid:{display:false}}}}});
+  }
+  const gl=GROUPS.filter(g=>g!=="Department Stall"&&g!=="Bandhan");
+  document.getElementById("dayTbl").innerHTML=`<tr><th>District / group</th>${dates.map(d=>`<th class="n">${dayLabel(d)}</th>`).join("")}<th class="n">Total (₹)</th></tr>`+
+    gl.map(g=>{const v=dates.map(d=>V.filter(x=>x.date===d&&(ownerOf(x.stall)||x.g)===g).reduce((a,x)=>a+amt(x),0));const t=v.reduce((a,b)=>a+b,0);
+      return `<tr><td><span class="pill" style="--c:${COL[g]}">${esc(lbl(g))}</span></td>${v.map(x=>`<td class="n">${x?fmt(x):"·"}</td>`).join("")}<td class="n"><b>${fmt(t)}</b></td></tr>`}).join("")+
+    `<tr class="tot"><td>Total</td>${dates.map(d=>`<td class="n">${fmt(V.filter(x=>x.date===d).reduce((a,x)=>a+amt(x),0))}</td>`).join("")}<td class="n">${fmt(tv)}</td></tr>`;
+  const ts=Object.entries(stallSales()).sort((a,b)=>b[1]-a[1]);
+  const li=([no,v],i)=>{const r=S.find(x=>x.stall===no)||{};return `<li><em>${i+1}</em><div><b>${esc(no)} · ${esc(r.shg||"")}</b><small>${esc(r.block||"")} · ${esc(lbl(ownerOf(no)||r.g))}</small></div><b class="num">₹${fmt(v)}</b></li>`};
+  document.getElementById("sTop").innerHTML=ts.slice(0,10).map(li).join("")||`<li class="note">No verified sales yet.</li>`;
+  document.getElementById("sLow").innerHTML=ts.slice(-10).reverse().map(li).join("")||`<li class="note">No verified sales yet.</li>`;
+  if(tv>=1e7){let seen=false;try{seen=localStorage.getItem("saras21_crore")==="1"}catch(_){}
+    if(!seen){const c=document.createElement("div");c.className="crore";c.innerHTML=`<div><p style="font-size:44px">🎉🪔🎉</p><b>₹1 Crore!</b><p style="margin:10px 0 16px;font-size:17px">The 21st Regional SARAS Fair has crossed ₹1 crore in verified sales. Congratulations to every SHG didi!</p><button class="btn gold">Celebrate 🎊</button></div>`;
+      c.addEventListener("click",()=>c.remove());document.body.append(c);try{localStorage.setItem("saras21_crore","1")}catch(_){}}}
+}
+
+/* ---------------- MIS entry ---------------- */
+const mis=document.getElementById("mis");let misPass="",misUser="",misReady=false,eStat="",edits={};
+const TEST=!!new URLSearchParams(location.search).get("data");
+async function post(obj){
+  if(TEST){await new Promise(r=>setTimeout(r,300));if(obj.pass!=="test")return{ok:false,error:"Wrong passcode."};return{ok:true,added:(obj.rows||[]).length,updated:0}}
+  if(!API_URL) return {ok:false,error:"The Apps Script URL is not set in index.html."};
+  const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(obj)});return r.json();
+}
+function openMis(){try{mis.showModal()}catch(_){mis.setAttribute("open","")}if(misReady)eRender();else document.getElementById("misUser").focus()}
+document.getElementById("misBtn").addEventListener("click",openMis);
+document.getElementById("misNav").addEventListener("click",e=>{e.preventDefault();openMis()});
+document.getElementById("misX").addEventListener("click",()=>{if(Object.keys(edits).length&&!confirmClose())return;try{mis.close()}catch(_){mis.removeAttribute("open")}});
+function confirmClose(){const m=document.getElementById("misMsg");if(m.dataset.warn==="1"){m.dataset.warn="";return true}m.dataset.warn="1";m.textContent="You have unsaved rows. Press × again to close without saving.";m.style.color="#B3261E";return false}
+document.getElementById("misLogin").addEventListener("submit",async e=>{e.preventDefault();const err=document.getElementById("misErr");err.textContent="Checking…";
+  const u=document.getElementById("misUser").value.trim(),p=document.getElementById("misPass").value;
+  try{const r=await post({action:"login",pass:p});if(!r.ok){err.textContent=r.error||"Could not log in.";return}}catch(_){err.textContent="Could not reach the sheet. Check the internet connection.";return}
+  misPass=p;misUser=u;misReady=true;err.textContent="";document.getElementById("misLogin").hidden=true;document.getElementById("misWork").hidden=false;eInit();eRender()});
+function eInit(){
+  const ds=document.getElementById("eDate");ds.innerHTML="";const now=new Date();let def="2026-12-18";
+  for(let d=18;d<=29;d++){const v=`2026-12-${d}`;const o=document.createElement("option");o.value=v;o.textContent=`Day ${d-17} · ${dayLabel(v)}`;ds.append(o);
+    const t=new Date(v+"T00:00:00+05:30");if(now>=t)def=v}
+  ds.value=def;
+  const dd=document.getElementById("eDist");if(dd.options.length<2)GROUPS.filter(g=>g!=="Department Stall"&&g!=="Bandhan").forEach(g=>{const o=document.createElement("option");o.value=g;o.textContent=lbl(g);dd.append(o)});
+  ["eDate","eDist","eQ"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{if(id==="eDate"&&Object.keys(edits).length){document.getElementById("misMsg").textContent="Save or clear changed rows before changing the date.";return}eRender()}));
+  document.getElementById("eTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;eStat=b.dataset.s;document.querySelectorAll("#eTabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));eRender()});
+  document.getElementById("eDraft").addEventListener("click",()=>eSave(true));
+  document.getElementById("eSave").addEventListener("click",()=>eSave(false));
+}
+function eRows(){
+  const date=document.getElementById("eDate").value,dist=document.getElementById("eDist").value,q=document.getElementById("eQ").value.trim().toLowerCase();
+  return D.stalls.filter(x=>x.n>0&&x.own!=="Department Stall").map(st=>{
+    const ps=D.people.filter(p=>p.stall&&p.stall.split(/[,;/]/).map(z=>z.trim().toUpperCase()).includes(st.no));
+    const shg=[...new Set(ps.map(p=>p.shg).filter(Boolean))].join(", "),block=[...new Set(ps.map(p=>p.block).filter(Boolean))].join(", "),cat=(ps.find(p=>p.cat)||{}).cat||"";
+    const ex=D.sales.find(x=>x.date===date&&x.stall===st.no);
+    return {st,g:grp(st),shg,block,cat,ex,ed:edits[st.no]}}).filter(r=>(!dist||r.g===dist)&&(!q||(r.st.no+" "+r.shg+" "+r.block).toLowerCase().includes(q))&&
+     (eStat===""||(eStat==="none"?!r.ex&&!r.ed:((r.ed||r.ex||{}).status===eStat))))
+   .sort((a,b)=>GROUPS.indexOf(a.g)-GROUPS.indexOf(b.g)||a.st.no.localeCompare(b.st.no,undefined,{numeric:true}));
+}
+function eRender(){
+  const rows=eRows();const v=(r,k)=>{const o=r.ed||r.ex;return o&&o[k]!==undefined&&o[k]!==0?o[k]:""};
+  document.getElementById("eTbl").innerHTML=`<tr><th>Stall</th><th>District</th><th>SHG / block</th><th>LokOS stall/ID</th><th>LokOS sales ₹</th><th>Reported ₹<br><small>without LokOS</small></th><th>Verified ₹</th><th>Online ₹</th><th>Status</th><th>Remarks</th></tr>`+
+   (rows.length?rows.map(r=>{const st=(r.ed||r.ex||{}).status||"Pending";return `<tr data-no="${esc(r.st.no)}" class="${r.ed?"dirty":""}"><td><b>${esc(r.st.no)}</b></td><td><span class="pill" style="--c:${COL[r.g]}">${esc(lbl(r.g))}</span></td><td class="shg">${esc(r.shg||"—")}<br>${esc(r.block)}</td>
+    <td><input data-k="lokosId" value="${esc(v(r,"lokosId"))}" style="width:110px"></td><td><input class="amt" data-k="lokos" inputmode="numeric" value="${esc(v(r,"lokos"))}"></td><td><input class="amt" data-k="reported" inputmode="numeric" value="${esc(v(r,"reported"))}"></td>
+    <td><input class="amt" data-k="verified" inputmode="numeric" value="${esc(v(r,"verified"))}"></td><td><input class="amt" data-k="online" inputmode="numeric" value="${esc(v(r,"online"))}"></td>
+    <td><select data-k="status">${["Pending","Verified","No LokOS data"].map(o=>`<option${o===st?" selected":""}>${o}</option>`).join("")}</select></td><td><input data-k="remarks" value="${esc(v(r,"remarks"))}" style="width:140px"></td></tr>`}).join(""):`<tr><td colspan="10" class="note">No booked stalls match.</td></tr>`);
+  eButtons();
+}
+document.getElementById("eTbl").addEventListener("input",e=>{const i=e.target.closest("[data-k]");if(!i)return;const tr=i.closest("tr"),no=tr.dataset.no;
+  const date=document.getElementById("eDate").value;const base=edits[no]||{...(D.sales.find(x=>x.date===date&&x.stall===no)||{status:"Pending"})};
+  const k=i.dataset.k;base[k]=["lokos","reported","verified","online"].includes(k)?N(i.value):i.value;edits[no]=base;tr.classList.add("dirty");eButtons()});
+function eButtons(){const n=Object.keys(edits).length;document.getElementById("eSave").disabled=!n;document.getElementById("eDraft").disabled=!n;
+  const m=document.getElementById("misMsg");m.style.color="";m.textContent=n?`${n} changed row${n>1?"s":""} not saved yet. "Save" marks rows with a verified amount as Verified; "Save as Draft" keeps them Pending.`:`Logged in as ${misUser}. Change any row, then save.`}
+async function eSave(draft){
+  const date=document.getElementById("eDate").value,m=document.getElementById("misMsg");
+  const rows=Object.entries(edits).map(([no,x])=>{const st=D.stalls.find(s=>s.no===no);const ps=D.people.filter(p=>p.stall&&p.stall.toUpperCase().includes(no));
+    let status=draft?"Pending":(x.status||"Pending");if(!draft&&status==="Pending"&&x.verified>0)status="Verified";
+    return {date,stall:no,district:lbl(grp(st)),block:[...new Set(ps.map(p=>p.block).filter(Boolean))].join(", "),shg:[...new Set(ps.map(p=>p.shg).filter(Boolean))].join(", "),cat:(ps.find(p=>p.cat)||{}).cat||"",
+      lokosId:x.lokosId||"",lokos:x.lokos||"",reported:x.reported||"",verified:x.verified||"",online:x.online||"",status,remarks:x.remarks||""}});
+  m.textContent="Saving…";document.getElementById("eSave").disabled=document.getElementById("eDraft").disabled=true;
+  try{const r=await post({action:"save",pass:misPass,user:misUser,rows});if(!r.ok)throw new Error(r.error||"Save failed");
+    rows.forEach(x=>{const o={date:x.date,stall:x.stall,g:x.district,block:x.block,shg:x.shg,cat:x.cat,lokosId:x.lokosId,lokos:N(x.lokos),reported:N(x.reported),verified:N(x.verified),online:N(x.online),status:x.status,remarks:x.remarks};
+      const i=D.sales.findIndex(y=>y.date===o.date&&y.stall===o.stall);if(i>=0)D.sales[i]=o;else D.sales.push(o)});
+    edits={};eRender();salesView();if(mShow==="sales")mApply();m.textContent=`Saved ${rows.length} row${rows.length>1?"s":""} ${draft?"as draft":""} at ${new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})}.`;m.style.color="#1D6B33";
+    if(!TEST)setTimeout(load,1500);
+  }catch(err){m.textContent="Not saved: "+err.message;m.style.color="#B3261E";eButtons()}
+}
+
+/* ---------------- find a participant ---------------- */
+let fPage=0;const PER=25;let fInit=false;
+function findInit(){
+  if(!fInit){fInit=true;const fd=document.getElementById("fd"),fc=document.getElementById("fc");
+    [...DIST,"Out side States","TULM"].forEach(g=>{const o=document.createElement("option");o.value=g;o.textContent=lbl(g);fd.append(o)});
+    CATS.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;fc.append(o)});
+    ["fq","fd","fc","fs"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{fPage=0;find()}));
+    document.getElementById("fPrev").addEventListener("click",()=>{fPage=Math.max(0,fPage-1);find()});
+    document.getElementById("fNext").addEventListener("click",()=>{fPage++;find()});}
+  find();
+}
+function find(){
+  const q=document.getElementById("fq").value.trim().toLowerCase(),d=document.getElementById("fd").value,c=document.getElementById("fc").value,s=document.getElementById("fs").value;
+  const list=D.members.filter(p=>(!d||p.g===d)&&(!c||p.cat===c)&&(!s||p.stay===s)&&(!q||[p.member,p.shg,p.block,p.stall,p.g].join(" ").toLowerCase().includes(q)));
+  const pages=Math.max(1,Math.ceil(list.length/PER));fPage=Math.min(fPage,pages-1);const part=list.slice(fPage*PER,fPage*PER+PER);
+  document.getElementById("fTbl").innerHTML=`<tr><th>#</th><th>Member</th><th>SHG</th><th>District</th><th>Block</th><th>Stall</th><th>Category</th><th>Stay</th><th>Bed</th><th>Bus</th></tr>`+
+   (part.length?part.map((p,i)=>`<tr><td>${fPage*PER+i+1}</td><td><b>${esc(p.member)}</b></td><td>${esc(p.shg)}</td><td><span class="pill" style="--c:${COL[p.g]||"#666"}">${esc(lbl(p.g))}</span></td><td>${esc(p.block)}</td><td>${esc(p.stall)}</td><td>${esc(p.cat)}</td><td>${p.stay==="Yes"?(esc(p.acc)||"Needed"):esc(p.stay)}</td><td>${esc(p.bed)}</td><td>${esc(p.veh)||"—"}</td></tr>`).join(""):`<tr><td colspan="10" class="note">No participant matches.</td></tr>`);
+  document.getElementById("fInfo").textContent=`${list.length} participants · page ${fPage+1} of ${pages}`;
+  document.getElementById("fPrev").disabled=fPage===0;document.getElementById("fNext").disabled=fPage>=pages-1;
+}
+
+/* ---------------- nav highlight ---------------- */
+const links=[...document.querySelectorAll("nav.pills a")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id))}}),{rootMargin:"-45% 0px -50% 0px"});
+document.querySelectorAll("section.blk").forEach(s=>io.observe(s));
+
+load();setInterval(load,REFRESH_SECONDS*1000);
+})();
+</script>
+</body>
+</html>
