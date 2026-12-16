@@ -84,6 +84,7 @@ button,input,select{font:inherit;font-size:16px}
 .live{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;background:rgba(0,0,0,.22);border-radius:999px;padding:5px 12px;margin-top:14px}
 .live b{width:9px;height:9px;border-radius:50%;background:#7CFC9A;box-shadow:0 0 0 0 rgba(124,252,154,.7);animation:pulse 2s infinite}
 .live.off b{background:#FFC107;animation:none}
+.views[hidden]{display:none!important}
 .views{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px;font-weight:600}
 @media(max-width:880px){.views{justify-content:center}}
 .views span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 12px}
@@ -268,6 +269,7 @@ select,input[type=search]{min-height:42px;border:1.5px solid var(--line);border-
 <section class="blk" id="stay"><div class="wrap">
   <div class="sh"><h2>Accommodation Venues</h2><p>Beds booked at each venue, beds already allotted to participants, and participants who asked for a stay.</p></div>
   <div class="stay-sum" id="staySum"></div>
+  <div class="card chart" style="margin-bottom:14px"><h3>Accommodation requirement</h3><p>Who needs a bed: SHG members (district tabs and Out side States) and the districts' SHG co-ordinators.</p><div class="scroll"><table class="tbl" id="stayTbl"></table></div></div>
   <div class="grid vgrid" id="venues"></div>
 </div></section>
 
@@ -481,9 +483,9 @@ dialog::backdrop{background:rgba(43,21,48,.5)}
 /* ---------------- constants ---------------- */
 const DIST=["West Tripura","Gomati","South Tripura","North Tripura","Dhalai","Khowai","Unakoti","Sepahijala"];
 const COL={"West Tripura":"#1F6FD1","Gomati":"#8E3CC8","South Tripura":"#E8621A","North Tripura":"#0E8F86","Dhalai":"#D81B7A","Khowai":"#C08A00","Unakoti":"#1196B8","Sepahijala":"#8A4B2A",
-  "I Row":"#E23D3D","Out side States":"#4B3FB0","TULM":"#2E8B3E","Bandhan":"#0E7490","Department Stall":"#6B7280"};
-const LAB={"I Row":"I Row (any district)","Out side States":"Other States","TULM":"TULM","Bandhan":"Bandhan","Department Stall":"Line Dept / Bank"};
-const GROUPS=[...DIST,"I Row","Out side States","TULM","Bandhan","Department Stall"];
+  "I Row":"#E23D3D","V Row":"#D9480F","Out side States":"#4B3FB0","TULM":"#2E8B3E","Bandhan":"#0E7490","Department Stall":"#6B7280"};
+const LAB={"I Row":"I Row (any district)","V Row":"V Row (any district)","Out side States":"Other States","TULM":"TULM","Bandhan":"Bandhan","Department Stall":"Line Dept / Bank"};
+const GROUPS=[...DIST,"I Row","V Row","Out side States","TULM","Bandhan","Department Stall"];
 const CATS=["Food Items","Non-Food Items","Mixed Items","Handloom & Handicrafts","Dress, Cloths & Accessories","Vegetable Items & Fertilizer","Nursery Items","Spices & Packaged Items","Others"];
 const PHOTOS=[["p1_0","Bamboo & tribal jewellery"],["p1_1","Tripura Tropics fruit products"],["p1_2","Festive candles"],["p1_3","Pickles & preserves"],["p2_0","Street food & roasted corn"],["p2_1","Handloom weaves"],["p2_2","Jute bag unit"],["p2_3","Terracotta & diyas"]];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -524,13 +526,16 @@ async function load(){
   if(!url){txt.textContent="Add the Apps Script URL in index.html to show live data";return}
   try{
     const r=await fetch(url+(url.includes("?")?"&":"?")+"t="+Date.now()+viewerParams(),{cache:"no-store"});
-    if(!r.ok) throw new Error(r.status);
-    const j=await r.json(); D=prep(j); render(); showViewers(j.viewers);
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    const raw=await r.text();let j;
+    try{j=JSON.parse(raw)}catch(_){throw new Error(/<html|<!doctype/i.test(raw)?(/sign ?in|accounts\.google/i.test(raw)?"Google asked for sign-in: set the deployment's access to Anyone":"the script sent an error page: open the /exec URL to see it"):"the reply was not data")}
+    if(!j.rows) throw new Error(j.error||"the reply has no registration data"); D=prep(j); render(); showViewers(j.viewers);
     live.classList.remove("off");
     const t=new Date(j.updated||Date.now());
     txt.textContent="Live from the registration sheet · updated "+t.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
     document.getElementById("upd").textContent="Last updated "+t.toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+".";
-  }catch(e){live.classList.add("off");txt.textContent=D?"Couldn't refresh just now · showing the last data, retrying…":"Couldn't reach the registration sheet · retrying…"}
+  }catch(e){live.classList.add("off");const why=(e&&e.message&&e.message!=="Failed to fetch")?" ("+e.message+")":(API_URL.includes("/exec")?" (check the deployment is set to Anyone)":" (the URL must end in /exec)");
+    txt.textContent=(D?"Couldn't refresh just now · showing the last data":"Couldn't reach the registration sheet")+why+" · retrying…";console.warn("SARAS dashboard:",e)}
 }
 
 /* ---------------- viewer counter ---------------- */
@@ -563,8 +568,12 @@ function distStats(g){
   const st=D.stalls.filter(s=>s.own===g), ps=D.people.filter(p=>p.g===g), ms=ps.filter(p=>p.member);
   const shgs=new Set(ps.filter(p=>p.shg).map(p=>p.shg.toLowerCase().replace(/\s+/g," ")));
   return {total:st.length,booked:st.filter(s=>s.n>0).length,food:st.filter(s=>s.type==="Food").length,foodB:st.filter(s=>s.type==="Food"&&s.n>0).length,
-    shgs:shgs.size,members:ms.length,stay:ms.filter(p=>p.stay==="Yes").length,value:ps.reduce((a,p)=>a+p.val,0),ps,ms};
+    shgs:shgs.size,members:ms.length,stay:ms.filter(p=>p.stay==="Yes").length+coYes(g),stayM:ms.filter(p=>p.stay==="Yes").length,stayC:coYes(g),value:ps.reduce((a,p)=>a+p.val,0),ps,ms};
 }
+
+/* co-ordinators: [district, block, name, phone, stayYN, accommodation, bed] */
+const coYes=g=>D.coords.filter(c=>(!g||c[0]===g)&&/^y/i.test(String(c[4]||"").trim())).length;
+const coAcc=g=>D.coords.filter(c=>(!g||c[0]===g)&&String(c[5]||"").trim()).length;
 
 /* ---------------- render ---------------- */
 function render(){kpis();chartsDraw();districts();ground();stay();transport();products();depts();findInit();salesView();if(misReady)eRender()}
@@ -580,7 +589,7 @@ function kpis(){
     ["Stalls booked",`${fmt(b)}<small style="font-size:.5em;color:var(--mute)"> / ${fmt(st.length)}</small>`,`${Math.round(b/Math.max(1,st.length)*100)}% of the ground filled`,"#B0156A",b/Math.max(1,st.length)],
     ["SHGs registered",fmt(shg),"across 8 districts, other states & TULM","#E8621A"],
     ["Participants",fmt(ms),"SHG members coming to the mela","#1E3A8A"],
-    ["Need a stay",fmt(stay),`${fmt(beds)} beds booked at ${D.venues.length} venues`,"#0E8F86",beds?stay/beds:0],
+    ["Need a stay",fmt(stay+coYes()),`${fmt(stay)} members + ${fmt(coYes())} co-ordinators · ${fmt(beds)} beds booked`,"#0E8F86",beds?(stay+coYes())/beds:0],
     ["Product value",`₹${lakh(val)}<small style="font-size:.5em;color:var(--mute)"> lakh</small>`,"declared at registration","#2E8B3E"],
     ["Food court",`${fc.filter(s=>s.n>0).length}<small style="font-size:.5em;color:var(--mute)"> / ${fc.length}</small>`,"food stalls booked","#C08A00",fc.filter(s=>s.n>0).length/Math.max(1,fc.length)]];
   document.getElementById("kpis").innerHTML=items.map(([t,v,s,c,p])=>`<div class="card kpi" style="--c:${c}"><small>${t}</small><b class="num">${v}</b><span>${s}</span>${p!=null?`<div class="bar"><i style="width:${Math.min(100,p*100)}%"></i></div>`:""}</div>`).join("");
@@ -623,10 +632,10 @@ function openDist(g){
   const rows=Object.entries(blocks).sort((a,b)=>b[1].m-a[1].m);
   const co=D.coords.filter(c=>c[0]===g);
   const ranges=rangeText(st);
-  openModal(lbl(g),COL[g],`<div class="mini"><div><b>${s.booked}/${s.total}</b><small>Stalls booked</small></div><div><b>${s.foodB}/${s.food}</b><small>Food stalls</small></div><div><b>${s.shgs}</b><small>SHGs</small></div><div><b>${s.members}</b><small>Members</small></div><div><b>${s.stay}</b><small>Need stay</small></div><div><b>₹${lakh(s.value)}L</b><small>Products</small></div></div>
+  openModal(lbl(g),COL[g],`<div class="mini"><div><b>${s.booked}/${s.total}</b><small>Stalls booked</small></div><div><b>${s.foodB}/${s.food}</b><small>Food stalls</small></div><div><b>${s.shgs}</b><small>SHGs</small></div><div><b>${s.members}</b><small>Members</small></div><div><b>${s.stay}</b><small>Need stay<br>(${s.stayM} members + ${s.stayC} co-ord.)</small></div><div><b>₹${lakh(s.value)}L</b><small>Products</small></div></div>
   ${ranges?`<h4>Allotted stalls</h4><p class="note">${esc(ranges)}</p>`:""}
   <h4>Block-wise</h4>${rows.length?`<div class="scroll"><table class="tbl"><tr><th>Block</th><th class="n">SHGs</th><th class="n">Members</th><th class="n">Need stay</th><th class="n">₹ lakh</th><th>Stalls</th></tr>${rows.map(([k,b])=>`<tr><td>${esc(k)}</td><td class="n">${b.shg.size}</td><td class="n">${b.m}</td><td class="n">${b.stay}</td><td class="n">${lakh(b.val)}</td><td>${esc([...b.stalls].join(", "))}</td></tr>`).join("")}</table></div>`:`<p class="note">No registrations yet.</p>`}
-  <h4>Mela coordinators</h4>${co.length?`<table class="tbl">${co.map(c=>`<tr><td>${esc(c[2])}</td><td>${esc(c[1])}</td><td>${c[3]?`<a href="tel:${esc(c[3].replace(/\s/g,""))}">${esc(c[3])}</a>`:""}</td></tr>`).join("")}</table>`:`<p class="note">Not added yet.</p>`}`);
+  <h4>Mela coordinators</h4>${co.length?`<table class="tbl"><tr><th>Name</th><th>Block</th><th>Phone</th><th>Stay</th></tr>${co.map(c=>`<tr><td>${esc(c[2])}</td><td>${esc(c[1])}</td><td>${c[3]?`<a href="tel:${esc(String(c[3]).replace(/\s/g,""))}">${esc(c[3])}</a>`:""}</td><td>${/^y/i.test(String(c[4]||""))?(esc(c[5])||"Needed")+(c[6]?" · bed "+esc(c[6]):""):(esc(c[4])||"—")}</td></tr>`).join("")}</table>`:`<p class="note">Not added yet.</p>`}`);
 }
 function rangeText(rs){
   const by={};rs.forEach(r=>{const n=parseInt(r.no.split("-").pop());const p=r.no.split("-")[0];(by[p]=by[p]||[]).push(n)});
@@ -700,11 +709,20 @@ document.getElementById("ground").addEventListener("click",e=>{const b=e.target.
 
 /* ---------------- stay / transport ---------------- */
 function stay(){
-  const ms=D.members, need=ms.filter(p=>p.stay==="Yes").length, allot=ms.filter(p=>p.acc).length, beds=D.venues.reduce((a,v)=>a+N(v[1]),0);
-  document.getElementById("staySum").innerHTML=[["#B0156A",need,"participants need a stay"],["#0E8F86",allot,"beds allotted so far"],["#1E3A8A",beds,"beds booked at venues"],["#E8621A",Math.max(0,need-allot),"still waiting for a bed"]]
+  const ms=D.members, beds=D.venues.reduce((a,v)=>a+N(v[1]),0);
+  const groups=[...DIST,"Out side States"];
+  const rows=groups.map(g=>{const m=ms.filter(p=>p.g===g),mY=m.filter(p=>p.stay==="Yes").length,cY=coYes(g),al=m.filter(p=>p.acc).length+coAcc(g);return {g,mY,cY,t:mY+cY,al}});
+  const T=rows.reduce((a,r)=>({mY:a.mY+r.mY,cY:a.cY+r.cY,t:a.t+r.t,al:a.al+r.al}),{mY:0,cY:0,t:0,al:0});
+  const left=beds-T.t;
+  document.getElementById("staySum").innerHTML=[["#B0156A",T.t,`need a stay · ${fmt(T.mY)} SHG members + ${fmt(T.cY)} co-ordinators`],["#0E8F86",T.al,"beds allotted so far"],["#1E3A8A",beds,`beds booked at ${D.venues.length} venues`],[left<0?"#B3261E":"#2E8B3E",Math.abs(left),left<0?"⚠ beds short of the requirement":"beds spare after the requirement"],["#E8621A",Math.max(0,T.t-T.al),"still waiting for a bed"]]
     .map(([c,v,t])=>`<div class="ss" style="background:${c}"><b class="num">${fmt(v)}</b><span>${t}</span></div>`).join("");
-  document.getElementById("venues").innerHTML=D.venues.map(v=>{const seats=N(v[1]);const used=ms.filter(p=>p.acc&&p.acc.toLowerCase()===String(v[0]).toLowerCase()).length;
-    return `<div class="card venue" style="--c:#0E8F86"><h3>${esc(v[0])}</h3><p class="big num">${used}<small style="font-size:.5em;color:var(--mute)"> / ${fmt(seats)} beds</small></p><div class="bar"><i style="width:${seats?used/seats*100:0}%"></i></div><p class="note" style="margin-top:6px">${fmt(seats-used)} beds free</p></div>`}).join("");
+  const mx=Math.max(1,...rows.map(r=>r.t));
+  document.getElementById("stayTbl").innerHTML=`<tr><th>District / group</th><th class="n">SHG members</th><th class="n">SHG co-ordinators</th><th class="n">Total need</th><th class="n">Allotted</th><th class="n">Waiting</th><th style="width:30%"></th></tr>`+
+    rows.map(r=>`<tr><td><span class="pill" style="--c:${COL[r.g]}">${esc(lbl(r.g))}</span></td><td class="n">${fmt(r.mY)}</td><td class="n">${fmt(r.cY)}</td><td class="n"><b>${fmt(r.t)}</b></td><td class="n">${fmt(r.al)}</td><td class="n">${fmt(Math.max(0,r.t-r.al))}</td><td><div class="bar" style="--c:${COL[r.g]};margin:0"><i style="width:${r.t/mx*100}%"></i></div></td></tr>`).join("")+
+    `<tr class="tot"><td>Total</td><td class="n">${fmt(T.mY)}</td><td class="n">${fmt(T.cY)}</td><td class="n">${fmt(T.t)}</td><td class="n">${fmt(T.al)}</td><td class="n">${fmt(Math.max(0,T.t-T.al))}</td><td class="note">${left<0?`⚠ short by ${fmt(-left)} beds`:`✓ ${fmt(left)} beds spare`}</td></tr>`;
+  document.getElementById("venues").innerHTML=D.venues.map(v=>{const seats=N(v[1]);const nm=String(v[0]).toLowerCase();
+    const used=ms.filter(p=>p.acc&&p.acc.toLowerCase()===nm).length+D.coords.filter(c=>String(c[5]||"").trim().toLowerCase()===nm).length;
+    return `<div class="card venue" style="--c:#0E8F86"><h3>${esc(v[0])}</h3><p class="big num">${used}<small style="font-size:.5em;color:var(--mute)"> / ${fmt(seats)} beds</small></p><div class="bar"><i style="width:${seats?Math.min(100,used/seats*100):0}%"></i></div><p class="note" style="margin-top:6px">${fmt(seats-used)} beds free</p></div>`}).join("");
 }
 function transport(){
   const veh=new Set(D.members.map(p=>p.veh).filter(Boolean)), food=new Set(D.members.map(p=>p.food).filter(Boolean));
