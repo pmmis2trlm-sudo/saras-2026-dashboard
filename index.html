@@ -12,7 +12,7 @@
 <script>
 /* ======= SETTINGS ======= */
 /* Paste the Apps Script web app URL (ends with /exec) between the quotes. */
-const API_URL = "https://script.google.com/macros/s/AKfycbzWQx7-QHJndOIsQhqfFBysFkwj6_9_kafwTYKxAiBuf-c_mgYEziBzPUZ_7WxXUIVa/exec";
+const API_URL = "";
 const REFRESH_SECONDS = 60;
 const REG_CLOSE = new Date("2026-12-16T14:00:00+05:30");
 const MELA_START = new Date("2026-12-18T10:00:00+05:30");
@@ -84,6 +84,12 @@ button,input,select{font:inherit;font-size:16px}
 .live{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;background:rgba(0,0,0,.22);border-radius:999px;padding:5px 12px;margin-top:14px}
 .live b{width:9px;height:9px;border-radius:50%;background:#7CFC9A;box-shadow:0 0 0 0 rgba(124,252,154,.7);animation:pulse 2s infinite}
 .live.off b{background:#FFC107;animation:none}
+.views{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px;font-weight:600}
+@media(max-width:880px){.views{justify-content:center}}
+.views span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 12px}
+.views b{font:800 17px "Baloo 2";color:#FFE3B0}
+.eye{width:9px;height:9px;border-radius:50%;background:#FF5C8A;box-shadow:0 0 0 0 rgba(255,92,138,.7);animation:pulse2 1.6s infinite}
+@keyframes pulse2{70%{box-shadow:0 0 0 9px rgba(255,92,138,0)}100%{box-shadow:0 0 0 0 rgba(255,92,138,0)}}
 @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(124,252,154,0)}100%{box-shadow:0 0 0 0 rgba(124,252,154,0)}}
 </style>
 <header class="hero" id="top">
@@ -105,6 +111,7 @@ button,input,select{font:inherit;font-size:16px}
         <button class="btn ghost" id="misBtn" type="button">🔐 MIS Entry</button>
       </div>
       <div class="live off" id="live"><b></b><span id="liveTxt">Connecting to the registration sheet…</span></div>
+      <div class="views" id="views" hidden><span title="People with the dashboard open right now"><i class="eye"></i><b id="vLive">0</b> watching now</span><span title="Times the dashboard has been opened"><b id="vViews">0</b> views</span><span title="Different phones and computers that have opened the dashboard"><b id="vVis">0</b> visitors</span></div>
     </div>
     <div class="logo-stage">
       <div class="ring" aria-hidden="true"></div>
@@ -309,6 +316,8 @@ select,input[type=search]{min-height:42px;border:1.5px solid var(--line);border-
     <div class="card chart"><h3>Category × district</h3><p>Number of participants. Darker cells mean more.</p><div class="scroll"><table class="tbl" id="catTbl"></table></div></div>
     <div class="card chart"><h3>Top 10 SHGs by product value</h3><p>Value of products declared at registration.</p><ol class="top10" id="top10"></ol></div>
   </div>
+  <div class="card chart" style="margin-top:14px"><h3>Product value by category &amp; district</h3><p>Value of products each district is bringing, by product category (₹ lakh). Tap a district in the legend to hide or show it.</p><div class="cv" style="height:380px"><canvas id="chCatVal"></canvas></div></div>
+  <div class="card chart" style="margin-top:14px"><h3>Product value table (₹)</h3><p>Same figures in rupees. Darker cells mean higher value.</p><div class="scroll"><table class="tbl" id="valTbl"></table></div></div>
   <div class="gal" id="gal"></div>
 </div></section>
 
@@ -514,15 +523,23 @@ async function load(){
   const url=test||API_URL;
   if(!url){txt.textContent="Add the Apps Script URL in index.html to show live data";return}
   try{
-    const r=await fetch(url+(url.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});
+    const r=await fetch(url+(url.includes("?")?"&":"?")+"t="+Date.now()+viewerParams(),{cache:"no-store"});
     if(!r.ok) throw new Error(r.status);
-    const j=await r.json(); D=prep(j); render();
+    const j=await r.json(); D=prep(j); render(); showViewers(j.viewers);
     live.classList.remove("off");
     const t=new Date(j.updated||Date.now());
     txt.textContent="Live from the registration sheet · updated "+t.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
     document.getElementById("upd").textContent="Last updated "+t.toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+".";
   }catch(e){live.classList.add("off");txt.textContent=D?"Couldn't refresh just now · showing the last data, retrying…":"Couldn't reach the registration sheet · retrying…"}
 }
+
+/* ---------------- viewer counter ---------------- */
+let vid="",vNew=false,vOpened=false;
+try{vid=localStorage.getItem("saras21_vid")||"";if(!vid){vid=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);localStorage.setItem("saras21_vid",vid);vNew=true}}catch(_){vid=Math.random().toString(36).slice(2,12)}
+function viewerParams(){if(document.hidden&&vOpened)return"";let q="&vid="+vid;if(!vOpened){q+="&open=1"+(vNew?"&new=1":"")}return q}
+function showViewers(v){if(!v)return;vOpened=true;vNew=false;const box=document.getElementById("views");box.hidden=false;
+  document.getElementById("vLive").textContent=fmt(Math.max(1,v.live));document.getElementById("vViews").textContent=fmt(v.views);document.getElementById("vVis").textContent=fmt(v.visitors)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&D)load()});
 
 /* ---------------- preparation ---------------- */
 function prep(j){
@@ -703,6 +720,17 @@ function products(){
   h+=CATS.map((c,i)=>`<tr><td>${esc(c)}</td>${m[i].map(v=>`<td class="heat num" style="background:${v?`rgba(67,56,202,${.08+.6*v/mx})`:"transparent"};color:${v/mx>.55?"#fff":"inherit"}">${v||"·"}</td>`).join("")}<td class="n"><b>${m[i].reduce((a,b)=>a+b,0)}</b></td></tr>`).join("");
   h+=`<tr class="tot"><td>Total</td>${cols.map((g,j)=>`<td class="n">${m.reduce((a,r)=>a+r[j],0)}</td>`).join("")}<td class="n">${m.flat().reduce((a,b)=>a+b,0)}</td></tr>`;
   document.getElementById("catTbl").innerHTML=h;
+  // product value by category x district (value sits on the first row of each SHG)
+  const vm=CATS.map(c=>cols.map(g=>D.people.filter(p=>p.g===g&&(p.cat||"Others")===c).reduce((a,p)=>a+p.val,0)));
+  const vmx=Math.max(1,...vm.flat()), vtot=vm.flat().reduce((a,b)=>a+b,0);
+  let vh=`<tr><th>Category</th>${cols.map(g=>`<th class="n" title="${esc(lbl(g))}">${esc(lbl(g).replace(" Tripura","").replace("Other States","Oth. St."))}</th>`).join("")}<th class="n">Total</th><th class="n">Share</th></tr>`;
+  vh+=CATS.map((c,i)=>{const t=vm[i].reduce((a,b)=>a+b,0);return `<tr><td>${esc(c)}</td>${vm[i].map(v=>`<td class="heat num" style="background:${v?`rgba(46,139,62,${.08+.62*v/vmx})`:"transparent"};color:${v/vmx>.55?"#fff":"inherit"};text-align:right!important">${v?fmt(v):"·"}</td>`).join("")}<td class="n"><b>${fmt(t)}</b></td><td class="n">${vtot?Math.round(t/vtot*100):0}%</td></tr>`}).join("");
+  vh+=`<tr class="tot"><td>Total</td>${cols.map((g,j)=>`<td class="n">${fmt(vm.reduce((a,r)=>a+r[j],0))}</td>`).join("")}<td class="n">${fmt(vtot)}</td><td class="n">100%</td></tr>`;
+  document.getElementById("valTbl").innerHTML=vh;
+  if(window.Chart){const used=cols.filter((g,j)=>vm.some(r=>r[j]>0));
+    chart("chCatVal",{type:"bar",data:{labels:CATS,datasets:used.map(g=>{const j=cols.indexOf(g);return{label:lbl(g),data:vm.map(r=>+(r[j]/1e5).toFixed(2)),backgroundColor:COL[g],borderRadius:4,stack:"v"}})},
+      options:{responsive:true,maintainAspectRatio:false,indexAxis:"y",plugins:{legend:{position:"bottom",labels:{boxWidth:12,usePointStyle:true}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ₹${c.raw} lakh`,footer:it=>`Category total: ₹${(vm[it[0].dataIndex].reduce((a,b)=>a+b,0)/1e5).toFixed(2)} lakh`}}},
+        scales:{x:{stacked:true,beginAtZero:true,title:{display:true,text:"₹ lakh"},grid:{color:"#F4E7EE"}},y:{stacked:true,grid:{display:false}}}}})}
   const sh={};D.people.forEach(p=>{if(!p.shg||!p.val)return;const k=p.g+"|"+p.shg;const o=sh[k]||(sh[k]={g:p.g,shg:p.shg,block:p.block,cat:p.cat,val:0});o.val+=p.val});
   const top=Object.values(sh).sort((a,b)=>b.val-a.val).slice(0,10);
   document.getElementById("top10").innerHTML=top.length?top.map((s,i)=>`<li><em>${i+1}</em><div><b>${esc(s.shg)}</b><small>${esc(s.block)} · ${esc(lbl(s.g))} · ${esc(s.cat)}</small></div><b class="num">₹${lakh(s.val)}L</b></li>`).join(""):`<li class="note">No product values entered yet.</li>`;
