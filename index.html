@@ -136,7 +136,7 @@ nav.pills a{flex:none;min-height:40px;display:inline-flex;align-items:center;pad
 nav.pills a:hover,nav.pills a.on{background:var(--magenta);border-color:var(--magenta);color:#fff}
 </style>
 <nav class="pills" aria-label="Sections"><div class="wrap">
-  <a href="#overview">📊 Overview</a><a href="#didi">👩 Didi Sales Court</a><a href="#districts">🗺️ Districts</a><a href="#map">🏪 Stall Map</a><a href="#stay">🏨 Accommodation</a><a href="#buses">🚌 Bus Service</a><a href="#food">🍲 Food &amp; Catering</a><a href="#products">🛍️ Products</a><a href="#depts">🏛️ Departments</a><a href="#find">🔎 Find a Participant</a><a href="#sales">💰 Mela Sales</a><a href="#mis" id="misNav">🔐 MIS Entry</a>
+  <a href="#overview">📊 Overview</a><a href="#didi">👩 Didi Sales Court</a><a href="#districts">🗺️ Districts</a><a href="#map">🏪 Stall Map</a><a href="#stay">🏨 Accommodation</a><a href="#buses">🚌 Bus Service</a><a href="#food">🍲 Food Serving</a><a href="#products">🛍️ Products</a><a href="#depts">🏛️ Departments</a><a href="#find">🔎 Find a Participant</a><a href="#sales">💰 Mela Sales</a><a href="#mis" id="misNav">🔐 MIS Entry</a>
 </div></nav>
 
 <!-- ================= SECTIONS (common) ================= -->
@@ -250,7 +250,34 @@ section.blk{padding:34px 0 8px;scroll-margin-top:64px}
 .floor{position:relative;z-index:1;height:34px;margin:14px -18px 0;background:repeating-linear-gradient(90deg,#C98A4B 0 60px,#B87838 60px 62px),#C98A4B;box-shadow:inset 0 6px 10px rgba(0,0,0,.15)}
 .courtnote{font-size:13px;color:var(--mute);text-align:center;margin:8px 0 0}
 /* food court highlight */
-.fcourt{margin-top:18px;display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center;background:linear-gradient(110deg,#FFF3D6,#FFE1EC);border:1px solid var(--line);border-radius:24px;padding:16px 22px 0 10px;overflow:hidden;position:relative}
+.fcourt{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.ccat{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:18px;padding:10px 14px;cursor:pointer;font:inherit;color:inherit;text-align:left;box-shadow:0 6px 16px rgba(126,14,75,.07);transition:transform .2s,box-shadow .2s;min-height:96px}
+.ccat:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(126,14,75,.14)}
+.cic{width:52px;height:52px;flex:none;border-radius:16px;display:grid;place-items:center;background:var(--c);color:#fff;font-size:22px}
+.ccat:hover .cic{animation:wob .6s}
+.cimg{width:74px;height:84px;flex:none;position:relative;margin:-6px 0 -10px -6px}
+.cimg img{position:absolute;bottom:0;left:0;width:84px;animation:sstir 2.4s ease-in-out infinite;transform-origin:50% 100%}
+.ccat.food{background:linear-gradient(110deg,#FFF3D6,#fff)}
+.cbody{flex:1;min-width:0}
+.cbody small{display:block;font-weight:700;font-size:13px;line-height:1.25;color:var(--c)}
+.cbody b{display:block;font:800 22px/1.15 "Baloo 2";color:var(--ink)}
+.cbody .bar{display:block;height:6px;border-radius:3px;background:#F4E7EE;margin:4px 0;overflow:hidden}
+.cbody .bar i{display:block;height:100%;background:var(--c);border-radius:3px}
+.cbody em{font-style:normal;font-size:12px;color:var(--mute)}
+/* district pop-up cards */
+.bcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.bcard{background:#FFF9F0;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;padding:10px 12px}
+.bch{font:800 16px "Baloo 2";color:var(--ink);display:flex;gap:6px;align-items:center}.bch i{color:var(--c)}
+.bcs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0;text-align:center}
+.bcs b{display:block;font:800 17px/1.1 "Baloo 2";color:var(--c)}.bcs small{font-size:10.5px;color:var(--mute)}
+.bsold{font-size:13px;font-weight:700;color:var(--leaf);margin-bottom:4px}
+.bst{display:flex;flex-wrap:wrap;gap:4px}.bcard .chip{font-size:11.5px;padding:2px 8px}
+.xonly{display:none!important}
+.ccards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.ccard{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;flex-wrap:wrap}
+.cav{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 16px "Baloo 2"}
+.cin{flex:1;min-width:140px}.cin b{display:block;font-size:15px}.cin small{display:block;color:var(--mute);font-size:12.5px;margin-bottom:4px}
+.ccard .call{margin-left:auto}
 .serve{position:relative;width:230px;height:220px;align-self:end}
 .serve img{position:absolute;bottom:0;left:0;width:230px;animation:sstir 2.4s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes sstir{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.6deg) translateY(-3px)}}
@@ -258,8 +285,17 @@ section.blk{padding:34px 0 8px;scroll-margin-top:64px}
 .steam i{position:absolute;bottom:0;width:10px;height:36px;border-radius:50%;background:rgba(255,255,255,.85);filter:blur(4px);animation:steam 2.2s ease-out infinite}
 .steam i:nth-child(2){left:18px;animation-delay:.7s}.steam i:nth-child(3){left:34px;animation-delay:1.4s}
 @keyframes steam{0%{transform:translateY(0) scaleX(.6);opacity:0}30%{opacity:.9}100%{transform:translateY(-60px) scaleX(1.4);opacity:0}}
-.shdidi{height:130px;width:auto;margin:-30px 0 -16px auto;animation:sstir 2.4s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.15))}
-@media (max-width:720px){.shdidi{height:100px;margin:0 auto -10px}}
+.vsh{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:end;background:linear-gradient(110deg,#FFF3D6,#FFE1EC);border:1px solid var(--line);border-radius:24px;padding:14px 22px 0 10px;overflow:hidden;margin-bottom:14px}
+.vsay{position:relative;background:#fff;border-radius:18px;padding:12px 16px;align-self:center;box-shadow:0 6px 18px rgba(126,14,75,.1)}
+.vsay::before{content:"";position:absolute;left:-8px;top:26px;width:16px;height:16px;background:#fff;transform:rotate(45deg)}
+.vsay>b{font:800 22px/1.2 "Baloo 2";color:var(--saffron);display:block}.vsay p{margin:4px 0 0;font-size:15px}.vsay p b{color:var(--magenta-d)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:18px}
+.vsv{text-align:left;font:inherit;color:inherit;cursor:pointer;padding:14px;border:1px solid var(--line);border-top:5px solid var(--c)}
+.vsvh{display:flex;gap:10px;align-items:center;margin-bottom:8px}.vsvh .vicon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--c);color:#fff;flex:none}
+.vsvh b{display:block;font-size:15px;line-height:1.25}.vsvh small{color:var(--mute);font-size:12.5px}
+.vlist div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px dashed var(--line);font-size:13.5px}
+.vlist div span i{color:var(--saffron);margin-right:6px}.vlist div b{color:var(--magenta-d)}.vlist .na{color:#B3261E}.vlist .na i{color:#B3261E}
+@media (max-width:720px){.vsh{grid-template-columns:1fr;text-align:center;padding:14px 14px 0}.vsh .serve{order:2;margin:0 auto}.vsay::before{display:none}}
 .fcourt h3{font:800 26px/1.1 "Baloo 2";color:var(--magenta-d)}
 .fcourt h3 small{display:block;font:600 14px Hind,sans-serif;color:var(--mute)}
 .fcs{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
@@ -290,7 +326,7 @@ section.blk{padding:34px 0 8px;scroll-margin-top:64px}
   .stage{display:flex;gap:10px;padding-top:104px}
   .booth{flex:0 0 132px}
   .booth .didi{height:170px}
-  .fcourt{grid-template-columns:1fr;padding:14px 14px 0;text-align:center}
+  .fcourt{grid-template-columns:1fr}
   .serve{margin:0 auto;width:190px;height:182px}.serve img{width:190px}.steam{left:58px;bottom:50px}
   .fcs,.fctop{justify-content:center}
   .dguide{grid-template-columns:1fr;justify-items:center;text-align:center}.dguide img{height:130px;order:2}.dsay{margin-bottom:4px}.dsay::before{display:none}
@@ -468,10 +504,10 @@ select,input[type=search]{min-height:42px;border:1.5px solid var(--line);border-
 </div></section>
 
 <section class="blk" id="food"><div class="wrap">
-  <div class="sh"><h2>Food &amp; Catering</h2><p>The food court stalls at the fair, and meal arrangements for participants staying at the venues. Tap a stall to see its SHG and members.</p><img class="shdidi" data-serve alt="SHG Didi serving food" width="150" height="143"></div>
-  <h3 class="subh"><i class="fa-solid fa-utensils"></i>Food Court <span class="note" id="fcNote" style="font:600 15px Hind"></span></h3>
-  <div class="grid fcgrid" id="fcGrid"></div>
-  <h3 class="subh"><i class="fa-solid fa-kitchen-set"></i>Meals for participants</h3>
+  <div class="sh"><h2>Food Serving at Venues</h2><p>Venue-wise meals for participants staying at the accommodation venues — who serves the food and how many are served. Tap a venue or a vendor for the full list.</p></div>
+  <div hidden><span id="fcNote"></span><div id="fcGrid"></div></div>
+  <div class="vserve" id="vServe"></div>
+  <h3 class="subh"><i class="fa-solid fa-kitchen-set"></i>Meal vendors</h3>
   <div class="grid bgrid" id="vendors"></div>
 </div></section>
 
@@ -974,7 +1010,6 @@ function didiCourt(){
   if(!dcTimer&&!matchMedia("(prefers-reduced-motion: reduce)").matches){dcTimer=setInterval(didiTalk,4200)}
   dcTalkI=-1;didiTalk();
 }
-document.querySelectorAll("img[data-serve]").forEach(i=>i.src=IMG_SERVE);
 function didiTalk(){
   const bs=[...document.querySelectorAll("#dcStage .booth")];if(!bs.length)return;
   if(document.querySelector("#dcStage .booth:hover"))return;
@@ -985,18 +1020,20 @@ function didiTalk(){
 }
 function didiFood(){
   const el=document.getElementById("dcFood");if(!el)return;
-  const F=D.sales.filter(x=>/food/i.test(x.cat||"")&&(dcPeriod==="all"||x.date===dcPeriod)),V=F.filter(isV);
-  const ver=V.reduce((a,x)=>a+amt(x),0),onl=V.reduce((a,x)=>a+(x.online||0),0),st=new Set(F.map(x=>x.stall)).size;
-  const by={};V.forEach(x=>by[x.stall]=(by[x.stall]||0)+amt(x));const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  el.innerHTML=`<div class="serve" aria-hidden="true"><img src="${IMG_SERVE}" alt=""><div class="steam"><i></i><i></i><i></i></div></div>
-    <div><h3>Food Court · SHG Didis serving<small>${dcPeriod==="all"?"Mela total":"Day of "+dayLabel(dcPeriod)} · hot meals cooked by SHG Didis at the venue</small></h3>
-    <div class="fcs"><div><b>${shortL(ver)}</b><small>Verified food sales</small></div><div><b style="color:var(--blue)">${shortL(onl)}</b><small>Paid online</small></div><div><b style="color:var(--teal)">${st}</b><small>Food stalls reporting</small></div></div>
-    <div class="fctop">${top.length?`<span class="note" style="font-weight:700">⭐ Top food stalls:</span>`+top.map(([s,v])=>`<span class="chip" data-stall="${esc(s)}">${esc(s)} · ${shortL(v)}</span>`).join(""):`<span class="note">Food stall sales will appear here once the MIS team verifies them.</span>`}
-    <a class="chip" href="#food" style="background:var(--magenta);color:#fff">🍲 Open Food &amp; Catering →</a></div></div>`;
+  const S=D.sales.filter(x=>dcPeriod==="all"||x.date===dcPeriod);
+  const cats=CATS.map(c=>{const a=S.filter(x=>(CATS.includes(x.cat)?x.cat:"Others")===c),v=a.filter(isV);
+    return {c,ver:v.reduce((t,x)=>t+amt(x),0),onl:v.reduce((t,x)=>t+(x.online||0),0),st:new Set(a.map(x=>x.stall)).size,mem:D.members.filter(p=>(p.cat||"Others")===c).length}})
+    .filter(r=>r.ver||r.st||r.mem).sort((x,y)=>y.ver-x.ver);
+  const mx=Math.max(1,...cats.map(r=>r.ver));
+  el.innerHTML=`<h3 class="subh" style="grid-column:1/-1"><i class="fa-solid fa-basket-shopping"></i>Sales by product category <span class="note" style="font:600 14px Hind">${dcPeriod==="all"?"Mela total":dayLabel(dcPeriod)} · tap a category</span></h3>`+
+    cats.map(r=>{const m=catM(r.c),food=/^food/i.test(r.c);
+    return `<button type="button" class="ccat${food?" food":""}" data-cat="${esc(r.c)}" style="--c:${m.c}">
+      ${food?`<span class="cimg"><img src="${IMG_SERVE}" alt="Food category Didi"></span>`:`<span class="cic"><i class="fa-solid ${m.i}"></i></span>`}
+      <span class="cbody"><small>${esc(r.c)}</small><b>${shortL(r.ver)}</b><span class="bar"><i style="width:${Math.round(r.ver/mx*100)}%"></i></span><em>🌐 ${shortL(r.onl)} online · ${r.st} stall${r.st===1?"":"s"}</em></span></button>`}).join("");
 }
 document.getElementById("dcTabs").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;dcPeriod=b.dataset.p;didiCourt()});
 document.getElementById("dcStage").addEventListener("click",e=>{const b=e.target.closest(".booth");if(b)openDist(b.dataset.dist)});
-document.getElementById("dcFood").addEventListener("click",e=>{const s=e.target.closest("[data-stall]");if(s)openStall(s.dataset.stall)});
+document.getElementById("dcFood").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b)openCategory(b.dataset.cat)});
 new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){dcSeen=true;const st=document.getElementById("dcStage");if(st._paint){st._paint();st._paint=null}o.disconnect()}}),{threshold:.25}).observe(document.getElementById("dcStage"));
 /* Didi guide block for the district pop-up */
 function didiGuide(g){
@@ -1085,8 +1122,15 @@ function openDist(g,nest){
   ${Object.keys(vs).length?`<h4><i class="fa-solid fa-hotel"></i> Accommodation</h4><div class="rt">${Object.entries(vs).sort((a,b)=>b[1]-a[1]).map(([v,n])=>`<span class="chip" data-venue="${esc(v)}" style="cursor:pointer"><i class="fa-solid ${vIc(v)}" style="color:${vCol(v)}"></i>${esc(v)} — <b>${n}</b></span>`).join("")}</div>`:""}
   ${bs.length?`<h4><i class="fa-solid fa-bus"></i> Buses</h4><div class="rt">${bs.map(busChip).join("")}</div>`:""}
   ${ranges?`<h4><i class="fa-solid fa-store"></i> Allotted stalls</h4><p class="note">${esc(ranges)}</p>`:""}
-  <h4><i class="fa-solid fa-map"></i> Block-wise</h4>${rows.length?`<div class="scroll"><table class="tbl"><tr><th>Block</th><th class="n">SHGs</th><th class="n">Members</th><th class="n">Need stay</th><th class="n">₹ lakh</th><th>Stalls</th></tr>${rows.map(([k,b])=>`<tr><td>${esc(k)}</td><td class="n">${b.shg.size}</td><td class="n">${b.m}</td><td class="n">${b.stay}</td><td class="n">${lakh(b.val)}</td><td>${esc([...b.stalls].join(", "))}</td></tr>`).join("")}</table></div>`:`<p class="note">No registrations yet.</p>`}
-  <h4><i class="fa-solid fa-user-tie"></i> Mela coordinators</h4>${co.length?`<div class="scroll"><table class="tbl"><tr><th>Name</th><th>Block</th><th>Phone</th><th>Stay</th></tr>${co.map(c=>`<tr><td>${esc(c[2])}</td><td>${esc(c[1])}</td><td>${c[3]?`<a href="tel:${esc(telOf(c[3]))}">${esc(c[3])}</a>`:""}</td><td>${/^y/i.test(String(c[4]||""))?(esc(c[5])||"Needed")+(c[6]?" · bed "+esc(c[6]):""):(esc(c[4])||"—")}</td></tr>`).join("")}</table></div>`:`<p class="note">Not added yet.</p>`}
+  <h4><i class="fa-solid fa-map"></i> Block-wise (${rows.length})</h4>${rows.length?`<div class="bcards">${rows.map(([k,b])=>{const sv=D.sales.filter(x=>isV(x)&&salesDist(x)===g&&String(x.block||"").trim().toUpperCase()===String(k).trim().toUpperCase()).reduce((a,x)=>a+amt(x),0);
+    return `<div class="bcard"><div class="bch"><i class="fa-solid fa-location-dot"></i>${esc(k)}</div>
+      <div class="bcs"><div><b>${b.shg.size}</b><small>SHGs</small></div><div><b>${b.m}</b><small>Members</small></div><div><b>${b.stay}</b><small>Need stay</small></div><div><b>₹${lakh(b.val)}L</b><small>Products</small></div></div>
+      ${sv?`<div class="bsold">💰 ₹${fmt(sv)} verified sales</div>`:""}
+      ${b.stalls.size?`<div class="bst">${[...b.stalls].sort((x,y)=>x.localeCompare(y,undefined,{numeric:true})).map(x=>`<span class="chip" data-stall="${esc(x.toUpperCase())}" style="cursor:pointer">${esc(x)}</span>`).join("")}</div>`:""}</div>`}).join("")}</div>
+  <div class="scroll xonly"><table class="tbl"><tr><th>Block</th><th class="n">SHGs</th><th class="n">Members</th><th class="n">Need stay</th><th class="n">₹ lakh</th><th>Stalls</th></tr>${rows.map(([k,b])=>`<tr><td>${esc(k)}</td><td class="n">${b.shg.size}</td><td class="n">${b.m}</td><td class="n">${b.stay}</td><td class="n">${lakh(b.val)}</td><td>${esc([...b.stalls].join(", "))}</td></tr>`).join("")}</table></div>`:`<p class="note">No registrations yet.</p>`}
+  <h4><i class="fa-solid fa-user-tie"></i> Mela coordinators (${co.length})</h4>${co.length?`<div class="ccards">${co.map(c=>{const st=/^y/i.test(String(c[4]||""))?(c[5]?esc(c[5])+(c[6]?" · bed "+esc(c[6]):""):"Stay needed"):(esc(c[4])||"No stay");
+    return `<div class="ccard"><span class="cav" style="background:${COL[g]||"#888"}">${esc(initials(c[2]))}</span><div class="cin"><b>${esc(c[2])}</b><small><i class="fa-solid fa-location-dot"></i> ${esc(c[1]||"—")}</small><span class="chip">${c[5]?`<i class="fa-solid ${vIc(c[5])}" style="color:${vCol(c[5])}"></i>`:`<i class="fa-solid fa-bed"></i>`}${st}</span></div>${c[3]?`<a class="call" href="tel:${esc(telOf(c[3]))}"><i class="fa-solid fa-phone"></i> ${esc(c[3])}</a>`:""}</div>`}).join("")}</div>
+  <div class="scroll xonly"><table class="tbl"><tr><th>Name</th><th>Block</th><th>Phone</th><th>Stay</th></tr>${co.map(c=>`<tr><td>${esc(c[2])}</td><td>${esc(c[1])}</td><td>${esc(c[3]||"")}</td><td>${/^y/i.test(String(c[4]||""))?(esc(c[5])||"Needed")+(c[6]?" · bed "+esc(c[6]):""):(esc(c[4])||"—")}</td></tr>`).join("")}</table></div>`:`<p class="note">Not added yet.</p>`}
   ${s.ms.length?`<h4><i class="fa-solid fa-users"></i> Stall-wise members (${s.ms.length}) · tap a name for the full card</h4>${stallGroups(s.ms)}`:""}`,
   {icon:DIST_ICON[g]||"fa-location-dot",sub:`${s.members} participants · ${s.booked} stalls`,nest,re:()=>openDist(g,nest)});
 }
@@ -1267,6 +1311,7 @@ function openBus(id,nest){
 
 /* ---------------- food court & meals ---------------- */
 function foodView(){
+  venueServe();
   const fc=D.stalls.filter(r=>r.blk==="Food Court"||r.type==="Food").sort((a,b)=>num(a.no)-num(b.no)),bk=fc.filter(r=>r.n>0).length;
   document.getElementById("fcNote").textContent=`· ${bk} of ${fc.length} stalls booked · 7.5 × 15 ft`;
   document.getElementById("fcGrid").innerHTML=fc.map(r=>{const g=grp(r),who=D.people.filter(p=>stallsOf(p).includes(r.no)),shg=[...new Set(who.map(p=>p.shg).filter(Boolean))].join(", "),blk=[...new Set(who.map(p=>p.block).filter(Boolean))].join(", "),dish=[...new Set(who.map(p=>p.det).filter(Boolean))].join(" · ");
@@ -1283,7 +1328,20 @@ function foodView(){
     :D.venues.map((v,i)=>{const name=String(v[0]).trim(),u=venueUse(name);return `<div class="card vban">${kit(i,i%2?"#FFE0E9":"#FFE8C2","V-"+(i+1))}<div class="vb"><div class="vn">${esc(name)}</div><div class="rt" style="margin:8px 0"><span class="chip"><i class="fa-solid fa-bed"></i>${fmt(u.total)} staying</span><span class="chip"><i class="fa-solid fa-hourglass-half"></i>Meal vendor to be updated</span></div></div></div>`}).join("")+
       `<div class="card" style="padding:16px;grid-column:1/-1"><p class="note"><i class="fa-solid fa-circle-info"></i> ${fmt(stayN)} participants and co-ordinators are staying at the venues. Meal vendors will show here, with who they serve, once TRLM fills the <b>Food</b> column in the district registration sheets.</p></div>`;
 }
-document.getElementById("fcGrid").addEventListener("click",e=>{const b=e.target.closest(".fc");if(b)openStall(b.dataset.stall)});
+document.getElementById("vServe").addEventListener("click",e=>{const v=e.target.closest("[data-venue]");if(v)openVenue(v.dataset.venue)});
+/* venue-wise food serving, presented by the Food category Didi */
+function venueServe(){
+  const el=document.getElementById("vServe");if(!el)return;
+  const vs=D.venues.map(v=>String(v[0]).trim());
+  const rows=vs.map(name=>{const u=venueUse(name),by={};u.ms.forEach(p=>{const k=(p.food||"").trim()||"Vendor not set";by[k]=(by[k]||0)+1});
+    if(u.cs.length)by["Co-ordinators"]=(by["Co-ordinators"]||0)+u.cs.length;return {name,u,by,set:u.ms.filter(p=>(p.food||"").trim()).length}});
+  const tot=rows.reduce((a,r)=>a+r.u.total,0),served=rows.reduce((a,r)=>a+r.set,0),nv=new Set(D.members.map(p=>(p.food||"").trim()).filter(Boolean)).size;
+  el.innerHTML=`<div class="vsh"><div class="serve" aria-hidden="true"><img src="${IMG_SERVE}" alt=""><div class="steam"><i></i><i></i><i></i></div></div>
+    <div class="vsay"><b>Namaskar! I am the Food Didi 🍲</b><p>Every day we serve hot meals to <b>${fmt(tot)}</b> participants and co-ordinators staying at <b>${vs.length}</b> venues${nv?`, through <b>${nv}</b> meal vendor${nv>1?"s":""}`:""}.${tot-served>0&&served?` ${fmt(tot-served)} still need a vendor assigned.`:""}</p></div></div>
+    <div class="vgrid">${rows.map(r=>{const c=vCol(r.name);return `<button type="button" class="card vsv" data-venue="${esc(r.name)}" style="--c:${c}">
+      <div class="vsvh"><span class="vicon"><i class="fa-solid ${vIc(r.name)}"></i></span><div><b>${esc(r.name)}</b><small><i class="fa-solid fa-users"></i> ${fmt(r.u.total)} to be served</small></div></div>
+      <div class="vlist">${Object.entries(r.by).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="${k==="Vendor not set"?"na":""}"><span><i class="fa-solid ${k==="Co-ordinators"?"fa-user-tie":k==="Vendor not set"?"fa-hourglass-half":"fa-bowl-food"}"></i>${esc(k)}</span><b>${fmt(n)}</b></div>`).join("")||'<div class="na"><span>No one staying yet</span></div>'}</div></button>`}).join("")}</div>`;
+}
 document.getElementById("vendors").addEventListener("click",e=>{const b=e.target.closest("[data-food]");if(!b)return;const name=b.dataset.food;
   const show=nest=>{const ps=D.members.filter(p=>p.food&&p.food.trim()===name);
     openModal(name,"#E8621A",`<div class="mini"><div><b>${ps.length}</b><small>Participants served</small></div><div><b>${new Set(ps.map(p=>p.acc).filter(Boolean)).size}</b><small>Venues</small></div><div><b>${new Set(ps.map(p=>p.g)).size}</b><small>Districts</small></div></div>
