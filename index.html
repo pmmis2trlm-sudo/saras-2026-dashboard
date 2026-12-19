@@ -548,13 +548,33 @@ select,input[type=search]{min-height:42px;border:1.5px solid var(--line);border-
 <!-- ---------- DEPARTMENTS ---------- -->
 <section class="blk" id="depts"><div class="wrap">
   <div class="sh"><h2>Line Department &amp; Bank Stalls</h2><p>Government departments, banks and partners with stalls at the fair.</p></div>
-  <div class="card chart"><div class="scroll"><table class="tbl" id="deptTbl"></table></div></div>
+  <div class="dpgrid" id="deptGrid"></div>
 </div></section>
 
 <!-- ---------- FIND ---------- -->
 <style>
+.dpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.dpc{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-left:5px solid var(--c);transition:transform .2s,box-shadow .2s}
+.dpc:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(126,14,75,.13)}
+.dpi{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--c);color:#fff;font-size:20px}
+.dpn{position:absolute;top:8px;right:10px;font:800 13px "Baloo 2";color:var(--mute)}
+.dpb{min-width:0;flex:1}.dpb>b{display:block;font-size:16px;line-height:1.25;padding-right:18px}
+.dpm{font-size:12.5px;color:var(--mute);margin:3px 0 6px}
+.dps{display:flex;flex-wrap:wrap;gap:5px}
+.dps .sno{border:0;cursor:pointer;background:var(--magenta-d);color:#FFD23F;font:800 13.5px "Baloo 2";padding:2px 10px;border-radius:8px}
+.dps .sno:hover{background:var(--magenta)}
 .ftools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .ftools input{flex:1 1 260px}
+.topshg{margin-bottom:14px}
+.tsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.ts{display:flex;align-items:center;gap:12px;background:#FFFBF4;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:16px;padding:10px 14px;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.ts:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(126,14,75,.12)}
+.tsr{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font:800 16px "Baloo 2"}
+.tsr.r1,.tsr.r2,.tsr.r3{background:#fff;font-size:24px;box-shadow:0 0 0 2px var(--line)}
+.tsb{flex:1;min-width:0}.tsb>b{display:block;font-size:15.5px;line-height:1.25}.tsb>small{display:block;font-size:12.5px;color:var(--mute)}
+.tsm{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.tsm .tag,.tsm .chip{font-size:11.5px}
+.tsbar{display:block;height:6px;border-radius:3px;background:#F4E7EE;overflow:hidden}.tsbar i{display:block;height:100%;background:linear-gradient(90deg,var(--c),var(--marigold))}
+.tsv{font:800 22px/1 "Baloo 2";color:var(--magenta-d);text-align:right;flex:none}.tsv small{display:block;font:600 11.5px Hind;color:var(--mute)}
 .pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:14px;color:var(--mute)}
 .pager button{min-height:40px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer}
 .pill{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,#fff);color:color-mix(in srgb,var(--c) 75%,#000);white-space:nowrap}
@@ -565,11 +585,13 @@ select,input[type=search]{min-height:42px;border:1.5px solid var(--line);border-
     <div class="ftools">
       <input id="fq" type="search" placeholder="Type a name, SHG, block, stall or bed…" aria-label="Search participants">
       <select id="fd" aria-label="District"><option value="">All districts</option></select>
+      <select id="fbl" aria-label="Block"><option value="">All blocks</option></select>
       <select id="fc" aria-label="Category"><option value="">All categories</option></select>
       <select id="fs" aria-label="Stay"><option value="">Stay: all</option><option value="Yes">Needs stay</option><option value="No">No stay</option></select>
       <select id="fv" aria-label="Venue"><option value="">All venues</option></select>
       <select id="fb" aria-label="Bus"><option value="">All buses</option></select>
     </div>
+    <div class="topshg" id="fTop"></div>
     <style>#fTbl tr[data-pi]{cursor:pointer}#fTbl tr[data-pi]:hover td{background:#FFF3DF}</style>
     <div class="scroll"><table class="tbl" id="fTbl"></table></div>
     <div class="pager"><span id="fInfo"></span><button id="fPrev">‹ Prev</button><button id="fNext">Next ›</button></div>
@@ -648,7 +670,34 @@ dialog::backdrop{background:rgba(43,21,48,.5)}
 .mini div{background:#FFF7EC;border-radius:12px;padding:10px;text-align:center}
 .mini b{display:block;font:800 26px/1.1 "Baloo 2";color:var(--c)}
 .mini small{font-size:12.5px;color:var(--mute);font-weight:600}
-dialog#dlg{width:min(900px,calc(100% - 24px));max-height:90vh;overflow:auto}
+dialog#dlg{width:min(720px,calc(100% - 24px));max-height:90vh;overflow:auto;border-radius:24px;font-size:16px}
+dialog#dlg .mb{padding:18px 22px 24px}
+dialog#dlg .mh{padding:16px 20px}
+dialog#dlg .mh h3{font-size:27px;line-height:1.1}
+dialog#dlg .mh h3 small{font-size:14.5px}
+dialog#dlg .mb h4{font-size:20px;color:var(--magenta-d);margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+dialog#dlg .mb h4 i{color:var(--c)}
+dialog#dlg .mini{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+dialog#dlg .mini div{border:1px solid var(--line);border-radius:16px;padding:12px 10px}
+dialog#dlg .mini b{font-size:30px}
+dialog#dlg .mini small{font-size:13.5px}
+dialog#dlg .mb p,dialog#dlg .mb .note{font-size:15px}
+dialog#dlg .chip,dialog#dlg .tag{font-size:13.5px}
+dialog#dlg .mem{font-size:16px;padding:10px 4px;gap:10px}
+dialog#dlg .mem .av{width:38px;height:38px;font-size:13.5px}
+dialog#dlg .mem .meta{font-size:13.5px}
+dialog#dlg .sgrp{padding:12px 14px;border-radius:16px}
+dialog#dlg .sno{font-size:17px}
+dialog#dlg .pcard{grid-template-columns:120px minmax(0,1fr)}
+dialog#dlg .prow{padding:11px 0;gap:14px}
+dialog#dlg .prow>i{width:42px;height:42px;font-size:17px;border-radius:12px}
+dialog#dlg .prow .lab{font-size:13.5px}
+dialog#dlg .prow b{font-size:18px;line-height:1.35}
+dialog#dlg .tbl{font-size:15px}
+dialog#dlg .scards b{font-size:24px}dialog#dlg .scards small{font-size:13px}
+dialog#dlg .bcs b{font-size:20px}dialog#dlg .bcs small{font-size:12px}dialog#dlg .bch{font-size:18px}
+dialog#dlg .cin b{font-size:17px}
+@media(max-width:560px){dialog#dlg{font-size:15px}dialog#dlg .mb{padding:14px 14px 20px}dialog#dlg .mini b{font-size:25px}dialog#dlg .prow b{font-size:16.5px}dialog#dlg .pcard{grid-template-columns:1fr}}
 dialog#dlg[open]{animation:dpop .35s cubic-bezier(.2,1.4,.4,1)}
 @keyframes dpop{from{transform:scale(.88) translateY(18px);opacity:0}to{transform:none;opacity:1}}
 .mh{z-index:3}
@@ -1392,8 +1441,14 @@ function products(){
 }
 function depts(){
   const rows=D.depts.filter(d=>d[0]);
-  document.getElementById("deptTbl").innerHTML=`<tr><th>#</th><th>Department / partner</th><th>Stall size</th><th>Stall number</th></tr>`+(rows.length?rows.map((d,i)=>`<tr><td>${i+1}</td><td><b>${esc(d[0])}</b></td><td>${esc(d[1])} ft</td><td>${esc(d[2])}</td></tr>`).join(""):`<tr><td colspan="4" class="note">No departments added yet.</td></tr>`);
+  const ic=n=>/bank|nabard|sbi|gramin|cooperative bank|tgb/i.test(n)?["fa-building-columns","#1E3A8A"]:/tulm|nulm|urban/i.test(n)?["fa-city","#0E8F86"]:/ddu|skill|rseti|rudseti/i.test(n)?["fa-user-graduate","#7E22CE"]:/agri|horti|fish|animal|veterinary|forest|bamboo|tea|rubber/i.test(n)?["fa-seedling","#2E8B3E"]:/industr|commerce|khadi|kvib|msme|igdc|handloom|handicraft|tresp|energy/i.test(n)?["fa-industry","#E8621A"]:/health|icds|social|women|child/i.test(n)?["fa-hand-holding-heart","#D81B7A"]:["fa-landmark","#B0156A"];
+  document.getElementById("deptGrid").innerHTML=rows.length?rows.map((d,i)=>{const [i1,c]=ic(String(d[0])),st=String(d[2]||"").split(/[,;/]/).map(x=>x.trim()).filter(Boolean);
+    return `<div class="card dpc" style="--c:${c}"><span class="dpn">${i+1}</span><span class="dpi"><i class="fa-solid ${i1}"></i></span>
+      <div class="dpb"><b>${esc(d[0])}</b><div class="dpm"><span><i class="fa-solid fa-ruler-combined"></i> ${esc(d[1]||"—")} ft</span></div>
+      <div class="dps">${st.length?st.map(x=>`<button type="button" class="sno" data-stall="${esc(x.toUpperCase())}">${esc(x)}</button>`).join(""):'<span class="note">Stall to be allotted</span>'}</div></div></div>`}).join("")
+    :`<div class="card" style="padding:16px"><p class="note">No departments added yet.</p></div>`;
 }
+document.getElementById("deptGrid").addEventListener("click",e=>{const b=e.target.closest("[data-stall]");if(b)openStall(b.dataset.stall)});
 /* ---------------- sales ---------------- */
 const amt=x=>x.verified||(x.lokos+x.reported);
 const isV=x=>x.status==="Verified";
@@ -1607,18 +1662,41 @@ function findInit(){
   if(!fInit){fInit=true;const fd=document.getElementById("fd"),fc=document.getElementById("fc");
     [...DIST,"Out side States","TULM"].forEach(g=>{const o=document.createElement("option");o.value=g;o.textContent=lbl(g);fd.append(o)});
     CATS.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;fc.append(o)});
-    ["fq","fd","fc","fs","fv","fb"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{fPage=0;find()}));
+    ["fq","fbl","fc","fs","fv","fb"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{fPage=0;find()}));
+    document.getElementById("fd").addEventListener("input",()=>{fPage=0;document.getElementById("fbl").value="";fillFBlocks();find()});
+    document.getElementById("fTop").addEventListener("click",e=>{const r=e.target.closest("[data-stall]");if(r){openStall(r.dataset.stall);return}const p=e.target.closest("[data-pi]");if(p)openPerson(+p.dataset.pi)});
     document.getElementById("fTbl").addEventListener("click",e=>{const r=e.target.closest("tr[data-pi]");if(r)openPerson(+r.dataset.pi)});
     document.getElementById("fPrev").addEventListener("click",()=>{fPage=Math.max(0,fPage-1);find()});
     document.getElementById("fNext").addEventListener("click",()=>{fPage++;find()});}
   const opt=(id,vals,first,none)=>{const el=document.getElementById(id),cur=el.value;el.innerHTML=`<option value="">${first}</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("")+`<option value="__none">${none}</option>`;el.value=[...el.options].some(o=>o.value===cur)?cur:""};
+  fillFBlocks();
   opt("fv",D.venues.map(v=>String(v[0]).trim()),"All venues","⚠ Needs stay, no bed yet");
   opt("fb",D.buses.map(b=>b.id),"All buses","⚠ Has a bed, no bus yet");
   find();
 }
+function fillFBlocks(){const d=document.getElementById("fd").value,el=document.getElementById("fbl"),cur=el.value;
+  const bs=[...new Set(D.members.filter(p=>!d||p.g===d).map(p=>String(p.block||"").trim()).filter(Boolean))].sort();
+  el.innerHTML=`<option value="">All blocks${d?" · "+esc(lbl(d)):""}</option>`+bs.map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join("");el.value=bs.includes(cur)?cur:""}
+/* top 10 SHGs by product value, following the district / block / category filters */
+function topShg(d,bl,c){
+  const m=new Map();
+  D.people.filter(p=>p.shg&&(!d||p.g===d)&&(!bl||String(p.block||"").trim()===bl)&&(!c||p.cat===c)).forEach(p=>{
+    const k=p.g+"|"+p.shg.trim().toLowerCase()+"|"+(p.stall||"");const o=m.get(k)||{shg:p.shg.trim(),g:p.g,block:p.block,stall:p.stall,cat:p.cat,val:0,n:0,pi:p.i};
+    o.val+=p.val||0;if(p.member)o.n++;if(!o.cat&&p.cat)o.cat=p.cat;m.set(k,o)});
+  const top=[...m.values()].filter(o=>o.val>0).sort((a,b)=>b.val-a.val).slice(0,10),mx=Math.max(1,...top.map(o=>o.val));
+  document.getElementById("fTop").innerHTML=top.length?`<h3 class="subh" style="margin-top:0"><i class="fa-solid fa-trophy"></i>Top ${top.length} SHGs by product value <span class="note" style="font:600 14px Hind">${esc([d&&lbl(d),bl,c].filter(Boolean).join(" · ")||"all districts")}</span></h3>
+    <div class="tsgrid">${top.map((o,i)=>{const cm=catM(o.cat),st=stallsOf(o)[0];return `<div class="ts" data-pi="${o.pi}" style="--c:${COL[o.g]||"#888"}">
+      <span class="tsr ${i<3?"r"+(i+1):""}">${i<3?["🥇","🥈","🥉"][i]:i+1}</span>
+      <div class="tsb"><b>${esc(o.shg)}</b><small>${esc(lbl(o.g))}${o.block?" · "+esc(o.block):""}</small>
+        <div class="tsm">${o.cat?`<span class="tag" style="background:${cm.c}"><i class="fa-solid ${cm.i}"></i>${esc(o.cat)}</span>`:""}${st?`<span class="chip" data-stall="${esc(st)}" style="cursor:pointer"><i class="fa-solid fa-store"></i>${esc(o.stall)}</span>`:""}</div>
+        <span class="tsbar"><i style="width:${Math.round(o.val/mx*100)}%"></i></span></div>
+      <div class="tsv">₹${lakh(o.val)}<small>lakh</small></div></div>`}).join("")}</div>`:"";
+}
 function find(){
+  topShg(document.getElementById("fd").value,document.getElementById("fbl").value,document.getElementById("fc").value);
   const q=document.getElementById("fq").value.trim().toLowerCase(),d=document.getElementById("fd").value,c=document.getElementById("fc").value,s=document.getElementById("fs").value,v=document.getElementById("fv").value,b=document.getElementById("fb").value;
-  const list=D.members.filter(p=>(!d||p.g===d)&&(!c||p.cat===c)&&(!s||p.stay===s)&&(!v||(v==="__none"?p.stay==="Yes"&&!p.acc:p.acc===v))&&(!b||(b==="__none"?p.acc&&!p.bus:p.bus===b))&&(!q||[p.member,p.shg,p.block,p.stall,p.g,p.bed,p.bus].join(" ").toLowerCase().includes(q)));
+  const bl=document.getElementById("fbl").value;
+  const list=D.members.filter(p=>(!d||p.g===d)&&(!bl||String(p.block||"").trim()===bl)&&(!c||p.cat===c)&&(!s||p.stay===s)&&(!v||(v==="__none"?p.stay==="Yes"&&!p.acc:p.acc===v))&&(!b||(b==="__none"?p.acc&&!p.bus:p.bus===b))&&(!q||[p.member,p.shg,p.block,p.stall,p.g,p.bed,p.bus].join(" ").toLowerCase().includes(q)));
   const pages=Math.max(1,Math.ceil(list.length/PER));fPage=Math.min(fPage,pages-1);const part=list.slice(fPage*PER,fPage*PER+PER);
   document.getElementById("fTbl").innerHTML=`<tr><th>#</th><th>Member</th><th>SHG</th><th>District</th><th>Block</th><th>Stall</th><th>Category</th><th>Stay</th><th>Bed</th><th>Bus</th></tr>`+
    (part.length?part.map((p,i)=>`<tr data-pi="${p.i}" title="Tap for the full card"><td>${fPage*PER+i+1}</td><td><b>${esc(p.member)}</b></td><td>${esc(p.shg)}</td><td><span class="pill" style="--c:${COL[p.g]||"#666"}">${esc(lbl(p.g))}</span></td><td>${esc(p.block)}</td><td><b>${esc(p.stall)}</b></td><td>${p.cat?`<i class="fa-solid ${catM(p.cat).i}" style="color:${catM(p.cat).c}"></i> `:""}${esc(p.cat)}</td><td>${p.stay==="Yes"?(p.acc?esc(p.acc):'<span class="na">Bed not allotted</span>'):esc(p.stay)}</td><td>${esc(p.bed)}</td><td>${p.bus?`<i class="fa-solid fa-bus" style="color:var(--saffron)"></i> ${esc(p.bus)}`:(p.acc?'<span class="na">No bus</span>':"—")}</td></tr>`).join(""):`<tr><td colspan="10" class="note">No participant matches.</td></tr>`);
