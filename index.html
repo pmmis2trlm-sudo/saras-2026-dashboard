@@ -461,6 +461,10 @@ dialog::backdrop{background:rgba(43,21,48,.5)}
 .mbtn.go{background:var(--leaf);color:#fff}
 .mbtn.draft{background:#FFD23F;color:var(--ink)}
 .mbtn:disabled{opacity:.45;cursor:not-allowed}
+.mbtn.fin{background:var(--magenta-d);color:#FFD23F}
+.finbar{margin:10px 18px 0;padding:9px 14px;border-radius:12px;background:#FDE2E4;color:#8A1C2B;font-weight:600;font-size:14px;border:1px solid #F5B5BC}
+.daychips button.lock{border-color:#8A1C2B}
+.mis-body td input:disabled{background:#F3EEF1;color:#6E5A70;cursor:not-allowed}
 .mis-panel{background:var(--cream);border-radius:22px;width:min(1400px,100%);height:min(94vh,1000px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:mpop .35s cubic-bezier(.2,1.4,.4,1)}
 .mis-head{display:flex;align-items:center;gap:12px;padding:12px 18px;background:linear-gradient(100deg,var(--blue-d),var(--magenta));color:#fff}
 .mis-head .misav{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--marigold)}
@@ -512,12 +516,12 @@ dialog::backdrop{background:rgba(43,21,48,.5)}
       <button class="mib" id="misLogout" title="Logout" aria-label="Logout">⇥</button>
       <button class="mib" id="misClose" title="Close" aria-label="Close">✕</button></div>
     <div class="mis-tools"><div class="daychips" id="misDays"></div></div>
-    <div class="mis-sum" id="misSum"></div>
-    <div class="mis-tools"><input id="misQ" type="search" placeholder="Search SHG, block, stall…" aria-label="Search"><select id="misDist" aria-label="District"><option value="">All districts</option></select>
+    <div class="finbar" id="misFinBar" hidden></div><div class="mis-sum" id="misSum"></div>
+    <div class="mis-tools"><input id="misQ" type="search" placeholder="Search SHG, block, stall…" aria-label="Search"><select id="misDist" aria-label="District"><option value="">All districts</option></select><select id="misBlock" aria-label="Block"><option value="">All blocks</option></select>
       <select id="misStat" aria-label="Status"><option value="">All status</option><option value="p">Pending</option><option value="v">Verified</option><option value="n">No LokOS data</option></select>
       <button class="mbtn alt" id="misTickAll">✔✔ Tick all pending (shown)</button></div>
     <div class="mis-body"><table><thead><tr><th>#</th><th>Ground Stall</th><th>LokOS Stall</th><th>SHG</th><th>Block</th><th>District</th><th>Category</th><th style="text-align:right">LokOS Sales (₹)</th><th>Reported ✓</th><th>Verified Sales (₹)</th><th>Online Sales (₹)</th><th>Status</th></tr></thead><tbody id="misBody"></tbody></table></div>
-    <div class="mis-foot"><span class="info" id="misInfo">No changes</span><button class="mbtn alt" id="misDiscard">↺ Discard</button><button class="mbtn draft" id="misDraft" disabled>💾 Save as Draft</button><button class="mbtn go" id="misSave" disabled>☁ Save</button></div>
+    <div class="mis-foot"><span class="info" id="misInfo">No changes</span><button class="mbtn alt" id="misDiscard">↺ Discard</button><button class="mbtn draft" id="misDraft" disabled>💾 Save as Draft</button><button class="mbtn go" id="misSave" disabled>☁ Save</button><button class="mbtn fin" id="misFinal">🔒 Final Submit</button></div>
   </div>
 </div>
 <dialog id="dlg"><div class="mh" id="mh"><h3 id="mt"></h3><button id="mx" aria-label="Close">×</button></div><div class="mb" id="mb"></div></dialog>
@@ -858,12 +862,12 @@ const misDate=k=>"2026-12-"+String(17+k).padStart(2,"0");   /* Day 1 = 18 Dec �
 const misSub=k=>new Date(MIS_D0.getTime()+(k-1)*864e5).toLocaleDateString("en-IN",{day:"numeric",month:"short",timeZone:"Asia/Kolkata"});
 const TEST=!!new URLSearchParams(location.search).get("data");
 const SALES_TEST=new URLSearchParams(location.search).get("sales");
-let SR=[], salesUpd="", misPw=null, misDay=1;
+let SR=[], salesUpd="", misPw=null, misDay=1, FINAL={};
 const misEdits=new Map();
 const $m=s=>document.querySelector(s);
 const rupee=n=>"₹"+fmt(n||0);
 const distTitle=s=>{const t=String(s||"").trim().toLowerCase();return DIST.find(d=>d.toLowerCase()===t)||(/out ?side/.test(t)?"Out side States":String(s||"").trim())};
-function toast(t){const o=document.createElement("div");o.className="mtoast";o.textContent=t;document.body.append(o);setTimeout(()=>o.remove(),3200)}
+function toast(t){document.querySelectorAll(".mtoast").forEach(x=>x.remove());const o=document.createElement("div");o.className="mtoast";o.textContent=t;document.body.append(o);setTimeout(()=>o.remove(),3200)}
 function currentDay(){const k=Math.floor((Date.now()-MIS_D0.getTime())/864e5)+1;return Math.min(MIS_DAYS,Math.max(1,k))}
 document.querySelectorAll("img[data-mis]").forEach(i=>i.src=IMG_MIS);
 document.querySelectorAll("img[data-misb]").forEach(i=>i.src=IMG_MISB);
@@ -875,7 +879,7 @@ async function loadSales(){
     const r=await fetch(url+(url.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});
     const j=await r.json(); const s=j.sales||j; if(s.error) throw new Error(s.error);
     SR=applySavedOverlay((s.rows||[]).map(x=>({...x,d:distTitle(x.d),lok:(x.lok||[]).slice(0,MIS_DAYS),ver:(x.ver||[]).slice(0,MIS_DAYS),onl:(x.onl||[]).slice(0,MIS_DAYS)})));
-    salesUpd=s.updated||"";
+    salesUpd=s.updated||"";FINAL={};(s.final||[]).forEach(f=>FINAL[f.day]=f);
     toSalesView();
   }catch(e){console.warn("SARAS sales sheet:",e)}
 }
@@ -895,7 +899,7 @@ function draftDay(d){return LS.get(DRAFT_KEY,{})[d]||{}}
 function draftPutDay(d,obj){const all=LS.get(DRAFT_KEY,{});if(Object.keys(obj).length)all[d]=obj;else delete all[d];LS.set(DRAFT_KEY,all)}
 function editsObj(){const o={};misEdits.forEach((v,r)=>o[r]={ver:v.ver,onl:v.onl});return o}
 function autoDraft(){if(misEdits.size)draftPutDay(misDay,editsObj())}
-function loadDraftIntoEdits(){misEdits.clear();const d=draftDay(misDay),i=misDay-1;
+function loadDraftIntoEdits(){misEdits.clear();if(FINAL[misDay]){draftPutDay(misDay,{});return}const d=draftDay(misDay),i=misDay-1;
   Object.entries(d).forEach(([r,v])=>{const row=SR.find(x=>x.r===+r);if(!row)return;if(v.ver===row.ver[i]&&v.onl===row.onl[i])return;misEdits.set(+r,{r:+r,ver:v.ver,onl:v.onl})});
   draftPutDay(misDay,editsObj())}
 function applySavedOverlay(rows){
@@ -906,7 +910,7 @@ function applySavedOverlay(rows){
   LS.set(SAVED_KEY,keep);return rows}
 function savedRecently(day,r){const v=(LS.get(SAVED_KEY,{})[day]||{})[r];return v&&Date.now()-v.ts<20*60000}
 async function misApi(body){
-  if(TEST||SALES_TEST){await new Promise(r=>setTimeout(r,300));if(body.pw!=="test")throw new Error("Wrong password");return{ok:true,saved:(body.rows||[]).length}}
+  if(TEST||SALES_TEST){await new Promise(r=>setTimeout(r,300));if(body.pw!=="test")throw new Error("Wrong password");if(body.action==="final"){FINAL[body.day]={day:body.day,time:new Date().toLocaleString("en-IN"),by:body.by||"MIS"};return{ok:true}}return{ok:true,saved:(body.rows||[]).length}}
   if(!SALES_API_URL) throw new Error("Sales sheet link (SALES_API_URL) is not set in index.html");
   const r=await fetch(SALES_API_URL,{method:"POST",body:JSON.stringify(body)});
   const j=await r.json();if(j.error)throw new Error(j.error);return j}
@@ -928,8 +932,12 @@ $m("#misForm").onsubmit=async e=>{e.preventDefault();const pw=$m("#misPwIn").val
   finally{$m("#misLoginBtn").disabled=false}};
 $m("#misReload").onclick=async()=>{autoDraft();await loadSales();loadDraftIntoEdits();renderMis();toast("⟳ Reloaded from Google Sheet")};
 $m("#misDiscard").onclick=()=>{if(!misEdits.size)return;if(!confirm("Discard all unsaved and draft entries for Day "+misDay+"?"))return;misEdits.clear();draftPutDay(misDay,{});renderMis()};
-["#misQ","#misDist","#misStat"].forEach(s=>$m(s).addEventListener(s==="#misQ"?"input":"change",()=>renderMisRows()));
-$m("#misTickAll").onclick=()=>{const i=misDay-1;visibleMisRows().forEach(r=>{if(r.lok[i]!=null&&misCur(r).ver==null)misSet(r,{ver:r.lok[i]})});renderMisRows()};
+["#misQ","#misBlock","#misStat"].forEach(s=>$m(s).addEventListener(s==="#misQ"?"input":"change",()=>renderMisRows()));
+$m("#misDist").addEventListener("change",()=>{$m("#misBlock").value="";fillBlocks();renderMisRows()});
+function fillBlocks(){const fd=$m("#misDist").value,cur=$m("#misBlock").value;
+  const bs=[...new Set(SR.filter(r=>!fd||r.d===fd).map(r=>r.b).filter(Boolean))].sort();
+  $m("#misBlock").innerHTML=`<option value="">All blocks${fd?" · "+esc(lbl(fd)):""}</option>`+bs.map(b=>`<option>${esc(b)}</option>`).join("");$m("#misBlock").value=bs.includes(cur)?cur:""}
+$m("#misTickAll").onclick=()=>{if(FINAL[misDay])return;const i=misDay-1;visibleMisRows().forEach(r=>{if(r.lok[i]!=null&&misCur(r).ver==null)misSet(r,{ver:r.lok[i]})});renderMisRows()};
 $m("#misDraft").onclick=()=>{draftPutDay(misDay,editsObj());toast(`📝 Draft saved on this computer · ${misEdits.size} entr${misEdits.size===1?"y":"ies"} · Day ${misDay}`);renderMis()};
 $m("#misSave").onclick=async()=>{
   const rows=[...misEdits.values()];if(!rows.length)return;
@@ -942,26 +950,42 @@ $m("#misSave").onclick=async()=>{
     renderMis();toSalesView();
     if(!TEST&&!SALES_TEST)setTimeout(()=>loadSales().then(()=>{if(!$m("#mis").hidden&&!misEdits.size)renderMis()}),1500);
   }catch(err){$m("#misInfo").textContent="⚠️ Not saved: "+err.message+" — use Save as Draft to keep it";$m("#misSave").disabled=false;$m("#misDraft").disabled=false}};
+$m("#misFinal").onclick=async()=>{
+  if(FINAL[misDay])return;
+  if(misEdits.size){alert("Please Save (or Discard) the "+misEdits.size+" unsaved entr"+(misEdits.size>1?"ies":"y")+" of Day "+misDay+" first.");return}
+  const i=misDay-1,pend=SR.filter(r=>r.lok[i]!=null&&r.ver[i]==null).length;
+  const by=prompt(`FINAL SUBMIT · Day ${misDay} (${misSub(misDay)})\n\n${pend?pend+" stall(s) are still Pending.\n":""}After this, Day ${misDay} cannot be edited from the dashboard — only directly in the Google Sheet.\n\nType your name to confirm:`,"");
+  if(by===null)return;if(!by.trim()){alert("Name is needed to Final Submit.");return}
+  $m("#misFinal").disabled=true;$m("#misInfo").textContent="Final submitting…";
+  try{await misApi({action:"final",pw:misPw,day:misDay,by:by.trim()});
+    if(!FINAL[misDay])FINAL[misDay]={day:misDay,time:new Date().toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}),by:by.trim()};
+    draftPutDay(misDay,{});toast(`🔒 Day ${misDay} final submitted`);renderMis();
+    if(!TEST&&!SALES_TEST)setTimeout(()=>loadSales().then(()=>{if(!$m("#mis").hidden)renderMis()}),1500);
+  }catch(err){$m("#misInfo").textContent="⚠️ Not final submitted: "+err.message;$m("#misFinal").disabled=false}};
 function misCur(r){const e=misEdits.get(r.r),i=misDay-1;return e?{ver:e.ver,onl:e.onl}:{ver:r.ver[i],onl:r.onl[i]}}
-function misSet(r,patch){const i=misDay-1,cur={...misCur(r),...patch,r:r.r};
+function misSet(r,patch){if(FINAL[misDay])return;const i=misDay-1,cur={...misCur(r),...patch,r:r.r};
   if(cur.ver===r.ver[i]&&cur.onl===r.onl[i])misEdits.delete(r.r);else misEdits.set(r.r,cur);updMisInfo()}
 function draftSame(){const d=draftDay(misDay),e=editsObj(),ka=Object.keys(d),kb=Object.keys(e);
   return ka.length===kb.length&&kb.every(k=>d[k]&&d[k].ver===e[k].ver&&d[k].onl===e[k].onl)}
-function updMisInfo(){const n=misEdits.size,same=n&&draftSame();
+function updMisInfo(){const f=FINAL[misDay],fb=$m("#misFinBar");
+  fb.hidden=!f;if(f)fb.innerHTML=`🔒 Day ${misDay} (${misSub(misDay)}) is <b>Final Submitted</b>${f.time?" on "+esc(f.time):""}${f.by?" by "+esc(f.by):""}. It cannot be edited here — any correction must be made directly in the Google Sheet.`;
+  ["#misTickAll","#misDiscard"].forEach(x=>$m(x).disabled=!!f);$m("#misFinal").disabled=!!f||!SR.length;$m("#misFinal").textContent=f?"🔒 Final Submitted":`🔒 Final Submit Day ${misDay}`;
+  if(f){$m("#misInfo").innerHTML="🔒 Final submitted — view only";$m("#misSave").disabled=true;$m("#misDraft").disabled=true;return}
+  const n=misEdits.size,same=n&&draftSame();
   $m("#misInfo").innerHTML=!n?"All entries saved ✔":same?`📝 <b style="color:#7A5B00">${n}</b> entr${n>1?"ies":"y"} in draft for Day ${misDay} — click <b>Save</b> to send to Google Sheet`
     :`<b style="color:var(--magenta)">${n}</b> unsaved change${n>1?"s":""} for Day ${misDay}`;
   $m("#misSave").disabled=!n;$m("#misDraft").disabled=!n||same}
 function visibleMisRows(){
-  const q=$m("#misQ").value.trim().toLowerCase(),fd=$m("#misDist").value,fs=$m("#misStat").value,i=misDay-1;
-  return SR.filter(r=>(!fd||r.d===fd)&&(!q||[r.shg,r.b,r.d,r.gs,r.k].join(" ").toLowerCase().includes(q))&&
+  const q=$m("#misQ").value.trim().toLowerCase(),fd=$m("#misDist").value,fb=$m("#misBlock").value,fs=$m("#misStat").value,i=misDay-1;
+  return SR.filter(r=>(!fd||r.d===fd)&&(!fb||r.b===fb)&&(!q||[r.shg,r.b,r.d,r.gs,r.k].join(" ").toLowerCase().includes(q))&&
     (!fs||(fs==="v"?misCur(r).ver!=null:fs==="p"?(r.lok[i]!=null&&misCur(r).ver==null):r.lok[i]==null)))}
 function renderMis(){
   $m("#misDays").innerHTML=Array.from({length:MIS_DAYS},(_,i)=>{const k=i+1,dr=Object.keys(draftDay(k)).length;
-    return `<button type="button" data-d="${k}" class="${misDay===k?"on":""}">Day ${k}${dr?" 📝":""}<small>${misSub(k)}</small></button>`}).join("");
+    return `<button type="button" data-d="${k}" class="${misDay===k?"on":""}${FINAL[k]?" lock":""}">Day ${k}${FINAL[k]?" 🔒":dr?" 📝":""}<small>${misSub(k)}</small></button>`}).join("");
   document.querySelectorAll("#misDays button").forEach(b=>b.onclick=()=>{autoDraft();misDay=+b.dataset.d;loadDraftIntoEdits();renderMis()});
   const on=$m("#misDays button.on");if(on)on.scrollIntoView({block:"nearest",inline:"center"});
   const ds=[...new Set(SR.map(r=>r.d))].sort((a,b)=>(DIST.indexOf(a)+99)%99-(DIST.indexOf(b)+99)%99||a.localeCompare(b)),cur=$m("#misDist").value;
-  $m("#misDist").innerHTML=`<option value="">All districts</option>`+ds.map(d=>`<option>${esc(d)}</option>`).join("");$m("#misDist").value=cur;
+  $m("#misDist").innerHTML=`<option value="">All districts</option>`+ds.map(d=>`<option>${esc(d)}</option>`).join("");$m("#misDist").value=cur;fillBlocks();
   renderMisRows()}
 function renderMisRows(){
   const i=misDay-1,all=SR,dr=draftDay(misDay);
@@ -971,15 +995,15 @@ function renderMisRows(){
   const rows=visibleMisRows();
   $m("#misBody").innerHTML=!SR.length?`<tr><td colspan="12" style="text-align:center;padding:24px">${SALES_API_URL||SALES_TEST?"Loading the Stall-wise Sales Tracker…":"The Sales Tracker link (SALES_API_URL) is not set yet."}</td></tr>`:
    rows.map((r,n)=>{const c=misCur(r),lok=r.lok[i],ch=misEdits.has(r.r),inDraft=ch&&dr[r.r]&&dr[r.r].ver===c.ver&&dr[r.r].onl===c.onl;
-    const stt=ch?(inDraft?'<span class="stt d">📝 Draft</span>':'<span class="stt d">✎ Unsaved</span>')
+    const stt=FINAL[misDay]?(r.ver[i]!=null?'<span class="stt v">🔒 Verified</span>':'<span class="stt n">🔒 Final</span>'):ch?(inDraft?'<span class="stt d">📝 Draft</span>':'<span class="stt d">✎ Unsaved</span>')
       :r.ver[i]!=null?(savedRecently(misDay,r.r)?'<span class="stt s">✔ Saved</span>':'<span class="stt v">Verified</span>')
       :lok!=null?'<span class="stt p">Pending</span>':'<span class="stt n">No LokOS data</span>';
     return `<tr class="${ch?"chg":""}" data-r="${r.r}"><td>${n+1}</td><td><span class="gst">${esc(r.gs||"—")}</span></td><td>${esc(r.k)}</td>
       <td><b>${esc(r.shg)}</b></td><td>${esc(r.b)}</td><td><span class="pill" style="--c:${COL[r.d]||"#666"}">${esc(lbl(r.d))}</span></td><td>${esc(r.cat||"—")}</td>
       <td style="text-align:right;font-weight:700">${lok!=null?rupee(lok):"–"}</td>
-      <td style="text-align:center"><input type="checkbox" class="tick" data-a="tick" ${c.ver!=null?"checked":""} title="LokOS figure correctly reported" aria-label="LokOS figure correctly reported"></td>
-      <td><input type="number" min="0" step="1" data-a="ver" value="${c.ver!=null?c.ver:""}" placeholder="${lok!=null?lok:"0"}" aria-label="Verified sales"></td>
-      <td><input type="number" min="0" step="1" data-a="onl" value="${c.onl!=null?c.onl:""}" placeholder="0" aria-label="Online sales"></td><td>${stt}</td></tr>`}).join("")||`<tr><td colspan="12" style="text-align:center;padding:24px">No SHG matches.</td></tr>`;
+      <td style="text-align:center"><input type="checkbox" class="tick" ${FINAL[misDay]?"disabled ":""}data-a="tick" ${c.ver!=null?"checked":""} title="LokOS figure correctly reported" aria-label="LokOS figure correctly reported"></td>
+      <td><input type="number" min="0" step="1" ${FINAL[misDay]?"disabled ":""}data-a="ver" value="${c.ver!=null?c.ver:""}" placeholder="${lok!=null?lok:"0"}" aria-label="Verified sales"></td>
+      <td><input type="number" min="0" step="1" ${FINAL[misDay]?"disabled ":""}data-a="onl" value="${c.onl!=null?c.onl:""}" placeholder="0" aria-label="Online sales"></td><td>${stt}</td></tr>`}).join("")||`<tr><td colspan="12" style="text-align:center;padding:24px">No SHG matches.</td></tr>`;
   $m("#misBody").querySelectorAll("tr[data-r]").forEach(tr=>{
     const r=all.find(x=>x.r===+tr.dataset.r);
     tr.querySelector('[data-a="tick"]').onchange=e=>{misSet(r,{ver:e.target.checked?(r.lok[i]!=null?r.lok[i]:0):null});renderMisRows()};
