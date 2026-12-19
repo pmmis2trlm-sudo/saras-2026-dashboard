@@ -368,6 +368,26 @@ section.blk{padding:34px 0 8px;scroll-margin-top:64px}
 .dc .more{font-size:13px;font-weight:700;color:var(--c);margin-top:10px;display:block}
 </style>
 <style>
+/* ================= TOTAL MELA SALES (Food SARAS style) ================= */
+.tsale{position:relative;overflow:hidden;border-radius:28px;padding:22px 26px 18px;margin-bottom:16px;color:#3B1500;
+  background:linear-gradient(100deg,#FFC93C 0%,#FFB020 35%,#F6871F 62%,#E33E5A 85%,#C2185B 100%);box-shadow:0 16px 40px rgba(232,98,26,.3)}
+.tsale::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 30%,rgba(255,255,255,.35),transparent 40%);pointer-events:none}
+.tsrow{position:relative;z-index:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center}
+.tsbag{width:84px;height:84px;border-radius:22px;background:#fff;display:grid;place-items:center;font-size:46px;box-shadow:0 8px 0 rgba(120,50,0,.25);animation:mpulse 2.4s ease-in-out infinite}
+.tslab{font:800 14px Hind,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#5A2300}
+.tsamt{display:block;font:800 clamp(38px,5.6vw,66px)/1 "Baloo 2";color:#fff;text-shadow:0 3px 0 rgba(120,40,0,.35),0 8px 20px rgba(0,0,0,.18);margin:4px 0 6px;white-space:nowrap}
+.tssub{font-size:14.5px;font-weight:700;color:#4A1D00}
+.tschips{display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:10px}
+.tschips div{background:rgba(255,255,255,.88);border-radius:16px;padding:9px 14px;text-align:left;box-shadow:0 4px 12px rgba(120,40,0,.15)}
+.tschips b{display:block;font:800 22px/1.15 "Baloo 2";color:var(--magenta-d)}
+.tschips small{font-size:12.5px;color:#6E4A2E;font-weight:600}
+.tssplit{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tssplit span{display:inline-flex;align-items:center;gap:8px;background:rgba(80,10,40,.28);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
+.tssplit b{font:800 17px "Baloo 2";color:#FFF3B0}
+.tsprog{position:relative;z-index:1;height:8px;border-radius:5px;background:rgba(255,255,255,.35);margin-top:14px;overflow:hidden}
+.tsprog i{display:block;height:100%;background:linear-gradient(90deg,#2EC4B6,#C8F7C5);border-radius:5px;transition:width 1.4s cubic-bezier(.2,.9,.3,1)}
+@media (max-width:900px){.tsrow{grid-template-columns:auto 1fr}.tschips{grid-column:1/-1}}
+@media (max-width:520px){.tsale{padding:16px 14px 14px;border-radius:22px}.tsbag{width:60px;height:60px;font-size:32px;border-radius:16px}.tslab{font-size:12px;letter-spacing:2px}.tschips b{font-size:19px}}
 /* ================= DIDI SALES COURT ================= */
 .court{position:relative;border-radius:28px;overflow:hidden;padding:56px 18px 0;border:1px solid var(--line);
   background:radial-gradient(ellipse at 50% 120%,#FFE7B8 0,#FFF6E6 55%,transparent 75%),linear-gradient(180deg,#FDE6EF 0,#FFF6E8 60%,#FFF1D6 100%);box-shadow:0 14px 40px rgba(126,14,75,.12)}
@@ -499,6 +519,7 @@ section.blk{padding:34px 0 8px;scroll-margin-top:64px}
 </style>
 <section class="blk" id="didi"><div class="wrap">
   <div class="sh"><h2>Didi Sales Court</h2><p>Our eight district Didis present their mela sales. Tap a Didi to see her district's stalls, members and sales.</p></div>
+  <div class="tsale" id="dcTotal"></div>
   <div class="court">
     <div class="cbunt" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="ctop"><div class="ctabs" id="dcTabs" role="tablist" aria-label="Sales period"></div><div class="cguide" id="dcGuide" aria-live="polite"></div></div>
@@ -1058,7 +1079,7 @@ async function load(){
     if(!j.rows) throw new Error(j.error||"the reply has no registration data"); D=prep(j); if(SR.length)toSalesView(); render(); showViewers(j.viewers); loadSales();
     live.classList.remove("off");
     const t=new Date(j.updated||Date.now());
-    txt.textContent="Live · updated "+t.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+    txt.textContent="Live from the registration sheet · updated "+t.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
     document.getElementById("upd").textContent="Last updated "+t.toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+".";
   }catch(e){live.classList.add("off");const why=(e&&e.message&&e.message!=="Failed to fetch")?" ("+e.message+")":(API_URL.includes("/exec")?" (check the deployment is set to Anyone)":" (the URL must end in /exec)");
     txt.textContent=(D?"Couldn't refresh just now · showing the last data":"Couldn't reach the registration sheet")+why+" · retrying…";console.warn("SARAS dashboard:",e)}
@@ -1219,9 +1240,34 @@ function didiCourt(){
       const el=b.querySelector(".cnt");el.dataset.v=dcPrev[g+dcPeriod]||0;countUp(el,s.ver);dcPrev[g+dcPeriod]=s.ver;
       const bar=b.querySelector(".bar i");requestAnimationFrame(()=>bar.style.width=bar.dataset.w+"%")})};
   if(dcSeen)paint();else stage._paint=paint;
-  didiFood();
+  didiFood();totalSales();
   if(!dcTimer&&!matchMedia("(prefers-reduced-motion: reduce)").matches){dcTimer=setInterval(didiTalk,4200)}
   dcTalkI=-1;didiTalk();
+}
+
+/* Food-SARAS style total sales banner */
+const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const crL=n=>n>=1e7?"₹"+(n/1e7).toLocaleString("en-IN",{maximumFractionDigits:2})+" Cr":n>=1e5?"₹"+lakh(n)+" L":inr(n);
+function totalSales(){
+  const el=document.getElementById("dcTotal");if(!el||!D)return;
+  const S=D.sales.filter(x=>dcPeriod==="all"||x.date===dcPeriod),V=S.filter(isV);
+  const ver=V.reduce((a,x)=>a+amt(x),0),lok=S.reduce((a,x)=>a+(x.lokos||0),0),onl=V.reduce((a,x)=>a+(x.online||0),0);
+  const grpOf=x=>{const g=salesDist(x);return DIDI[g]?"TRLM SHGs (8 districts)":g==="TULM"?"TULM":/out ?side/i.test(g)?"Outside States":"Line Dept / Others"};
+  const split={};V.forEach(x=>{const k=grpOf(x);split[k]=(split[k]||0)+amt(x)});
+  const order=["TRLM SHGs (8 districts)","TULM","Outside States","Line Dept / Others"];
+  const stV=new Set(V.map(x=>x.stall)).size,stAll=new Set(S.map(x=>x.stall)).size;
+  const dates=[...new Set(D.sales.map(x=>x.date))].sort(),dn=d=>Math.round((new Date(d)-new Date("2026-12-18"))/864e5)+1;
+  const dayTxt=dcPeriod==="all"?(dates.length?`Day ${dn(dates[dates.length-1])} of 12`:"Mela 18–29 Dec"):`Day ${dn(dcPeriod)} · ${dayLabel(dcPeriod)}`;
+  el.innerHTML=`<div class="tsrow"><span class="tsbag" aria-hidden="true">💰</span>
+    <div><span class="tslab">${dcPeriod==="all"?"Total Mela Sales":"Mela Sales · "+dayLabel(dcPeriod)}</span><b class="tsamt" id="tsAmt">${inr(0)}</b>
+      <span class="tssub">✔ MIS-verified · ${stV} of ${stAll} SHG stalls · ${dayTxt}</span></div>
+    <div class="tschips"><div><b>${crL(lok)}</b><small>📱 LokOS reported</small></div><div><b>${crL(onl)}</b><small>🌐 Online sales</small></div>
+      <div><b>${ver?Math.round(onl/ver*100):0}%</b><small>💳 paid online</small></div><div><b>${crL(Math.max(0,lok-ver))}</b><small>⏳ awaiting verification</small></div></div></div>
+    <div class="tssplit">${order.filter(k=>split[k]||k===order[0]).map(k=>`<span>${k==="TULM"?"🏙️":k==="Outside States"?"✈️":k.startsWith("Line")?"🏛️":"👩‍🌾"} ${k} <b>${crL(split[k]||0)}</b></span>`).join("")}</div>
+    <div class="tsprog"><i style="width:${lok?Math.min(100,Math.round(ver/lok*100)):0}%"></i></div>`;
+  const a=document.getElementById("tsAmt"),from=+(el.dataset.v||0);el.dataset.v=ver;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches||from===ver){a.textContent=inr(ver);return}
+  const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/1300),e=1-Math.pow(1-k,3);a.textContent=inr(from+(ver-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
 }
 function didiTalk(){
   const bs=[...document.querySelectorAll("#dcStage .booth")];if(!bs.length)return;
@@ -1807,8 +1853,9 @@ function fillBlocks(){const fd=$m("#misDist").value,cur=$m("#misBlock").value;
   $m("#misBlock").innerHTML=`<option value="">All blocks${fd?" · "+esc(lbl(fd)):""}</option>`+bs.map(b=>`<option>${esc(b)}</option>`).join("");$m("#misBlock").value=bs.includes(cur)?cur:""}
 $m("#misTickAll").onclick=()=>{if(FINAL[misDay])return;const i=misDay-1;visibleMisRows().forEach(r=>{if(r.lok[i]!=null&&misCur(r).ver==null)misSet(r,{ver:r.lok[i]})});renderMisRows()};
 $m("#misDraft").onclick=()=>{draftPutDay(misDay,editsObj());toast(`📝 Draft saved on this computer · ${misEdits.size} entr${misEdits.size===1?"y":"ies"} · Day ${misDay}`);renderMis()};
+function misPending(){const i=misDay-1;return SR.filter(r=>r.lok[i]!=null&&misCur(r).ver==null).length}
 $m("#misSave").onclick=async()=>{
-  const rows=[...misEdits.values()];if(!rows.length)return;
+  const rows=[...misEdits.values()];if(!rows.length){const p=misPending();toast(p?`⏳ ${p} stall${p>1?"s are":" is"} pending — tick ✓ Reported (or type the Verified amount), then Save`:"Nothing new to save");if(p){$m("#misStat").value="p";renderMisRows()}return}
   $m("#misSave").disabled=true;$m("#misDraft").disabled=true;$m("#misInfo").textContent="Saving to Google Sheet…";
   try{const j=await misApi({action:"save",pw:misPw,day:misDay,rows:rows.map(x=>({r:x.r,ver:x.ver,onl:x.onl}))});
     const i=misDay-1,sv=LS.get(SAVED_KEY,{});sv[misDay]??={};
@@ -1822,6 +1869,7 @@ $m("#misFinal").onclick=async()=>{
   if(FINAL[misDay])return;
   if(misEdits.size){alert("Please Save (or Discard) the "+misEdits.size+" unsaved entr"+(misEdits.size>1?"ies":"y")+" of Day "+misDay+" first.");return}
   const i=misDay-1,pend=SR.filter(r=>r.lok[i]!=null&&r.ver[i]==null).length;
+  if(pend){alert(pend+" stall(s) of Day "+misDay+" are still pending verification. Verify and Save them first — Final Submit is allowed only when nothing is pending.");return}
   const by=prompt(`FINAL SUBMIT · Day ${misDay} (${misSub(misDay)})\n\n${pend?pend+" stall(s) are still Pending.\n":""}After this, Day ${misDay} cannot be edited from the dashboard — only directly in the Google Sheet.\n\nType your name to confirm:`,"");
   if(by===null)return;if(!by.trim()){alert("Name is needed to Final Submit.");return}
   $m("#misFinal").disabled=true;$m("#misInfo").textContent="Final submitting…";
@@ -1837,12 +1885,17 @@ function draftSame(){const d=draftDay(misDay),e=editsObj(),ka=Object.keys(d),kb=
   return ka.length===kb.length&&kb.every(k=>d[k]&&d[k].ver===e[k].ver&&d[k].onl===e[k].onl)}
 function updMisInfo(){const f=FINAL[misDay],fb=$m("#misFinBar");
   fb.hidden=!f;if(f)fb.innerHTML=`🔒 Day ${misDay} (${misSub(misDay)}) is <b>Final Submitted</b>${f.time?" on "+esc(f.time):""}${f.by?" by "+esc(f.by):""}. It cannot be edited here — any correction must be made directly in the Google Sheet.`;
-  ["#misTickAll","#misDiscard"].forEach(x=>$m(x).disabled=!!f);$m("#misFinal").disabled=!!f||!SR.length;$m("#misFinal").textContent=f?"🔒 Final Submitted":`🔒 Final Submit Day ${misDay}`;
+  ["#misTickAll","#misDiscard"].forEach(x=>$m(x).disabled=!!f);
+  const pendN=misPending();
+  $m("#misFinal").disabled=!!f||!SR.length||pendN>0||misEdits.size>0;
+  $m("#misFinal").textContent=f?"🔒 Final Submitted":pendN?`🔒 Final Submit (${pendN} pending)`:`🔒 Final Submit Day ${misDay}`;
+  $m("#misFinal").title=f?"":pendN?"Verify every pending stall first — Final Submit opens when nothing is pending":misEdits.size?"Save your changes first":"Lock this day";
   if(f){$m("#misInfo").innerHTML="🔒 Final submitted — view only";$m("#misSave").disabled=true;$m("#misDraft").disabled=true;return}
   const n=misEdits.size,same=n&&draftSame();
   $m("#misInfo").innerHTML=!n?"All entries saved ✔":same?`📝 <b style="color:#7A5B00">${n}</b> entr${n>1?"ies":"y"} in draft for Day ${misDay} — click <b>Save</b> to send to Google Sheet`
     :`<b style="color:var(--magenta)">${n}</b> unsaved change${n>1?"s":""} for Day ${misDay}`;
-  $m("#misSave").disabled=!n;$m("#misDraft").disabled=!n||same}
+  $m("#misSave").disabled=!n&&!pendN;$m("#misDraft").disabled=!n||same;
+  if(!n&&pendN)$m("#misInfo").innerHTML=`⏳ <b style="color:var(--saffron)">${pendN}</b> stall${pendN>1?"s":""} still pending verification for Day ${misDay} — tick ✓ and Save`}
 function visibleMisRows(){
   const q=$m("#misQ").value.trim().toLowerCase(),fd=$m("#misDist").value,fb=$m("#misBlock").value,fs=$m("#misStat").value,i=misDay-1;
   return SR.filter(r=>(!fd||r.d===fd)&&(!fb||r.b===fb)&&(!q||[r.shg,r.b,r.d,r.gs,r.k].join(" ").toLowerCase().includes(q))&&
