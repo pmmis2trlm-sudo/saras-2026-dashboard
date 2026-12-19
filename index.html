@@ -52,7 +52,7 @@ button,input,select{font:inherit;font-size:16px}
 </style>
 </head>
 <body>
-<script>(function(){var h=location.hash.slice(1);if(!h||h==="top")document.body.classList.add("landing")})()</script>
+<script>document.body.classList.add("landing");if(location.hash)history.replaceState(null,"",location.pathname+location.search);</script>
 
 <!-- ================= HERO ================= -->
 <style>
@@ -98,7 +98,16 @@ button,input,select{font:inherit;font-size:16px}
 @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(124,252,154,0)}100%{box-shadow:0 0 0 0 rgba(124,252,154,0)}}
 
 /* ================= LANDING PAGE ================= */
-body.landing nav.pills,body.landing main,body.landing footer{display:none!important}
+body.landing nav.pills,body.landing main,body.landing footer,body.landing .dtopbar{display:none!important}
+body:not(.landing) header.hero{display:none!important}
+.dtopbar{background:linear-gradient(110deg,#7E0E4B,#B0156A 55%,#1E3A8A);color:#fff}
+.dtopbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;padding-bottom:8px}
+.dhome{display:flex;align-items:center;gap:12px;background:none;border:0;color:inherit;cursor:pointer;font:inherit;text-align:left;padding:0}
+.coins.sm{display:flex;gap:5px}.coins.sm img{width:38px;height:38px;border-radius:50%;background:#fff;object-fit:contain;box-shadow:0 0 0 2px rgba(246,162,26,.6)}
+.dtt b{display:block;font:800 21px/1.1 "Baloo 2"}.dtt b em{font-style:normal;color:var(--marigold)}.dtt sup{font-size:.55em}
+.dtt small{font-size:12.5px;color:#FFE3B0}
+.dlive{font-size:13px;font-weight:600;background:rgba(0,0,0,.22);border-radius:999px;padding:4px 12px;white-space:nowrap}
+@media(max-width:620px){.coins.sm img{width:30px;height:30px}.dtt b{font-size:17px}.dlive{display:none}}
 body.landing .hero{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 body.landing .hero .hero-in{flex:1}
 .hero .hero-in{grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr) minmax(0,.85fr);gap:18px}
@@ -203,6 +212,35 @@ body.landing .hero .hero-in{flex:1}
   .hero h1 .l2{white-space:normal}
 }
 @media (max-width:560px){.lcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lc{min-height:118px;padding:12px}.lc b{font-size:16.5px}.lfig,.lfig img{height:210px}.awrow img{height:92px;margin:0 -8px}.coin{width:52px;height:52px}}
+
+/* fit the first page on one screen (laptops with short screens) */
+@media (min-width:881px){
+  body.landing .hero .hero-in{padding-top:6px;padding-bottom:10px}
+  body.landing .ltabs{display:grid!important;grid-template-columns:repeat(3,max-content);gap:14px 8px!important;margin-top:14px}
+}
+@media (min-width:881px) and (max-height:820px){
+  body.landing .hero h1{font-size:clamp(30px,4.2vw,52px);margin-top:10px}
+  body.landing .hero .bn{font-size:20px;margin-top:4px}body.landing .hero .en{font-size:17px}
+  body.landing .meta{margin-top:8px;font-size:15px;gap:4px 18px}
+  body.landing .coin{width:50px;height:50px}
+  body.landing .lt{min-height:38px;font-size:14px;padding:3px 13px 3px 3px!important}
+  body.landing .lt .lti,body.landing .lt .misav{width:30px;height:30px;font-size:15px}
+  body.landing .live{margin-top:10px;font-size:13px;padding:4px 10px}
+  body.landing .views{margin-top:6px;font-size:13px}body.landing .views span{padding:2px 10px}
+  body.landing .lmas{min-height:0}
+  body.landing .lfig,body.landing .lfig img{height:200px}
+  body.landing .lbub{font-size:13.5px;padding:9px 13px;width:min(270px,86vw)}
+  body.landing .logo-stage{min-height:0}
+  body.landing .hero .flip{width:min(250px,22vw)}body.landing .hero .ring{width:min(320px,28vw)}
+  body.landing .hero .bunting{height:26px}
+}
+@media (min-width:881px) and (max-height:640px){
+  body.landing .hero h1{font-size:clamp(28px,3.6vw,44px)}
+  body.landing .lfig,body.landing .lfig img{height:170px}
+  body.landing .hero .flip{width:min(210px,19vw)}body.landing .hero .ring{width:min(270px,24vw)}
+  body.landing .coin{width:42px;height:42px}
+  body.landing .lt{min-height:34px}
+}
 </style>
 <header class="hero" id="top">
   <div class="bunting" aria-hidden="true"></div>
@@ -256,6 +294,11 @@ nav.pills .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bo
 nav.pills a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:6px 16px;border-radius:999px;background:#fff;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
 nav.pills a:hover,nav.pills a.on{background:var(--magenta);border-color:var(--magenta);color:#fff}
 </style>
+<div class="dtopbar" id="dashTop"><div class="wrap">
+  <button type="button" class="dhome" id="dashHome" aria-label="Back to the first page"><span class="coins sm"><img data-lg="LG_TRLM" alt=""><img data-lg="LG_NRLM" alt=""><img data-lg="LG_SARAS" alt=""></span>
+  <span class="dtt"><b>21<sup>st</sup> Regional <em>SARAS Fair</em> 2026</b><small>২১তম আঞ্চলিক সরস মেলা · Dashboard</small></span></button>
+  <span class="dlive" id="dLive"></span>
+</div></div>
 <nav class="pills" aria-label="Sections"><div class="wrap">
   <a href="#top" id="goHome">🏠 Home</a><a href="#overview">📊 Overview</a><a href="#didi">👩 Didi Sales Court</a><a href="#districts">🗺️ Districts</a><a href="#map">🏪 Stall Map</a><a href="#stay">🏨 Accommodation</a><a href="#buses">🚌 Bus Service</a><a href="#food">🍲 Food Serving</a><a href="#products">🛍️ Products</a><a href="#depts">🏛️ Departments</a><a href="#find">🔎 Find a Participant</a><a href="#sales">💰 Mela Sales</a><a href="#mis" id="misNav">🔐 MIS Entry</a>
 </div></nav>
@@ -1015,7 +1058,7 @@ async function load(){
     if(!j.rows) throw new Error(j.error||"the reply has no registration data"); D=prep(j); if(SR.length)toSalesView(); render(); showViewers(j.viewers); loadSales();
     live.classList.remove("off");
     const t=new Date(j.updated||Date.now());
-    txt.textContent="Live from the registration sheet · updated "+t.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+    txt.textContent="Live · updated "+t.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
     document.getElementById("upd").textContent="Last updated "+t.toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+".";
   }catch(e){live.classList.add("off");const why=(e&&e.message&&e.message!=="Failed to fetch")?" ("+e.message+")":(API_URL.includes("/exec")?" (check the deployment is set to Anyone)":" (the URL must end in /exec)");
     txt.textContent=(D?"Couldn't refresh just now · showing the last data":"Couldn't reach the registration sheet")+why+" · retrying…";console.warn("SARAS dashboard:",e)}
@@ -1227,15 +1270,18 @@ const LG_TRLM="data:image/webp;base64,UklGRgAxAABXRUJQVlA4IPQwAADQhwCdASrIAMgAPj
 
 /* ================= LANDING PAGE ================= */
 document.querySelectorAll("img[data-lg]").forEach(i=>i.src=({LG_TRLM,LG_NRLM,LG_SARAS})[i.dataset.lg]);
-function enterDash(id){
+function enterDash(id,noPush){
   const wasLanding=document.body.classList.contains("landing");
   document.body.classList.remove("landing");
   const t=document.getElementById(id||"overview");
-  history.replaceState(null,"","#"+(id||"overview"));
+  if(!noPush){if(wasLanding)history.pushState({dash:1},"","#"+(id||"overview"));else history.replaceState({dash:1},"","#"+(id||"overview"))}
+  const lt=document.getElementById("liveTxt");if(lt)document.getElementById("dLive").textContent="● "+lt.textContent;
   if(wasLanding){window.dispatchEvent(new Event("resize"));try{render()}catch(e){}}
   requestAnimationFrame(()=>{(t||document.body).scrollIntoView({behavior:wasLanding?"auto":"smooth"})});
 }
-function goHome(){document.body.classList.add("landing");history.replaceState(null,"","#top");window.scrollTo(0,0)}
+function goHome(){document.body.classList.add("landing");history.pushState(null,"",location.pathname+location.search);window.scrollTo(0,0)}
+addEventListener("popstate",()=>{const h=location.hash.slice(1);if(h&&document.getElementById(h)&&h!=="top")enterDash(h,true);else{document.body.classList.add("landing");window.scrollTo(0,0)}});
+document.getElementById("dashHome").addEventListener("click",goHome);
 document.getElementById("goHome").addEventListener("click",e=>{e.preventDefault();goHome()});
 document.getElementById("lCards").addEventListener("click",e=>{const b=e.target.closest(".lt");if(!b||b.id==="misBtn")return;
   if(b.dataset.go)enterDash(b.dataset.go);else if(b.dataset.open)openBig(b.dataset.open)});
