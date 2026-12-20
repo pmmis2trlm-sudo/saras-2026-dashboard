@@ -241,6 +241,30 @@ body.landing .hero .hero-in{flex:1}
   body.landing .coin{width:42px;height:42px}
   body.landing .lt{min-height:34px}
 }
+
+/* ===== dashboard layout v2 ===== */
+#sales{display:none!important}
+@media (min-width:1100px){#kpis{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:10px}#kpis .kpi{padding:12px 12px}#kpis .kpi b{font-size:30px}#kpis .kpi small{font-size:13px}#kpis .kpi span{font-size:12px;line-height:1.35;display:block}}
+@media (max-width:1099px){#kpis{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px}#kpis .kpi{flex:0 0 200px;scroll-snap-align:start}}
+.oneline{display:flex!important;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px!important;padding:4px 2px 10px;scrollbar-width:thin;scroll-behavior:smooth}
+.oneline>*{flex:0 0 var(--w,260px);scroll-snap-align:start;min-width:0}
+.oneline::-webkit-scrollbar{height:8px}.oneline::-webkit-scrollbar-thumb{background:#E9C9D8;border-radius:4px}
+.olwrap{position:relative}
+.olbtn{position:absolute;top:50%;z-index:5;width:42px;height:42px;margin-top:-26px;border-radius:50%;border:0;background:var(--magenta);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 16px rgba(126,14,75,.35);display:grid;place-items:center}
+.olbtn.l{left:-10px}.olbtn.r{right:-10px}.olbtn[hidden]{display:none}
+@media (max-width:620px){.olbtn{display:none}}
+.vcard .vtop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.vcard .vname{font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.vcard .vring{width:66px;height:66px;margin-left:0}
+@media (min-width:881px) and (max-width:1220px){body.landing .ltabs{grid-template-columns:repeat(2,max-content)!important}}
+.part{position:relative;width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--c) 30%,#fff) 70%);box-shadow:0 0 0 4px #fff,0 0 0 7px var(--marigold);overflow:hidden}
+.part i{position:absolute;font-style:normal;line-height:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.2))}
+.part i:nth-child(1){font-size:2.1em;left:14%;top:30%}.part i:nth-child(2){font-size:1.7em;right:14%;top:16%}.part i:nth-child(3){font-size:1.6em;right:20%;bottom:12%}
+.fcat .ph .part{font-size:22px}
+.cimg2{width:60px;height:60px;flex:none;font-size:17px}
+.cimg2 img{width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--c)}
+.cimg2 .part{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--c)}
+.celeb .crore-n{font:800 clamp(54px,9vw,96px)/1 "Baloo 2";background:linear-gradient(90deg,#B0156A,#E8621A,#F6A21A);-webkit-background-clip:text;background-clip:text;color:transparent;display:block;margin-top:8px}
 </style>
 <header class="hero" id="top">
   <div class="bunting" aria-hidden="true"></div>
@@ -259,7 +283,7 @@ body.landing .hero .hero-in{flex:1}
       <div class="cta ltabs" id="lCards">
         <button type="button" class="btn gold lt hint" data-go="overview"><span class="lti">📊</span>Open Dashboard<span class="tapme" aria-hidden="true"><i>👇</i><em>Tap here</em></span></button>
         <button type="button" class="btn ghost lt misbtn" id="misBtn"><span class="misav"><span class="mimg"><img data-misb alt=""></span><i class="lk">🔒</i></span>MIS Entry</button>
-        <button type="button" class="btn ghost lt hint h2" data-go="sales"><span class="lti">💰</span>Mela Sales<span class="tapme" aria-hidden="true"><i>👇</i><em>Tap here</em></span></button>
+        <button type="button" class="btn ghost lt hint h2" data-go="didi"><span class="lti">💰</span>Mela Sales<span class="tapme" aria-hidden="true"><i>👇</i><em>Tap here</em></span></button>
         <button type="button" class="btn ghost lt" data-open="feedback"><span class="lti">💬</span>Feedback</button>
         <button type="button" class="btn ghost lt" data-open="coord"><span class="lti">🧑‍💼</span>Mela Co-ordinator</button>
         <button type="button" class="btn ghost lt" data-open="award"><span class="lti">🏆</span>Award Distribution</button>
@@ -300,7 +324,7 @@ nav.pills a:hover,nav.pills a.on{background:var(--magenta);border-color:var(--ma
   <span class="dlive" id="dLive"></span>
 </div></div>
 <nav class="pills" aria-label="Sections"><div class="wrap">
-  <a href="#top" id="goHome">🏠 Home</a><a href="#overview">📊 Overview</a><a href="#didi">👩 Didi Sales Court</a><a href="#districts">🗺️ Districts</a><a href="#map">🏪 Stall Map</a><a href="#stay">🏨 Accommodation</a><a href="#buses">🚌 Bus Service</a><a href="#food">🍲 Food Serving</a><a href="#products">🛍️ Products</a><a href="#depts">🏛️ Departments</a><a href="#find">🔎 Find a Participant</a><a href="#sales">💰 Mela Sales</a><a href="#mis" id="misNav">🔐 MIS Entry</a>
+  <a href="#top" id="goHome">🏠 Home</a><a href="#overview">📊 Overview</a><a href="#didi">💰 District-wise Sales</a><a href="#glance">📈 At a Glance</a><a href="#districts">🗺️ Districts</a><a href="#map">🏪 Stall Map</a><a href="#stay">🏨 Accommodation</a><a href="#buses">🚌 Bus Service</a><a href="#food">🍲 Food Serving</a><a href="#products">🛍️ Products</a><a href="#depts">🏛️ Departments</a><a href="#find">🔎 Find a Participant</a><a href="#mis" id="misNav">🔐 MIS Entry</a>
 </div></nav>
 
 <!-- ================= SECTIONS (common) ================= -->
@@ -344,12 +368,6 @@ section.blk{padding:34px 0 8px;scroll-margin-top:64px}
   <div class="sh"><h2>Live Mela Snapshot</h2><p>Every figure comes from the district registration sheets and updates on its own every minute.</p></div>
   <div class="count" id="count"><h3 id="cTitle">Registration closes in</h3><div class="clock" id="clock"></div></div>
   <div class="grid kpis" id="kpis"></div>
-  <div class="grid charts">
-    <div class="card chart"><h3>Stalls booked by district</h3><p>Booked and vacant stalls, general and food court together. Tap a bar to open the district.</p><div class="cv"><canvas id="chStalls"></canvas></div></div>
-    <div class="card chart"><h3>Participants by district</h3><p>SHG members registered, and how many need accommodation.</p><div class="cv"><canvas id="chMembers"></canvas></div></div>
-    <div class="card chart"><h3>Product value by district (₹ lakh)</h3><p>Value of products the SHGs are bringing to the mela.</p><div class="cv"><canvas id="chValue"></canvas></div></div>
-    <div class="card chart"><h3>Product category mix</h3><p>Number of participants in each product category.</p><div class="cv"><canvas id="chCat"></canvas></div></div>
-  </div>
 </div></section>
 
 <!-- ---------- DISTRICTS ---------- -->
@@ -518,7 +536,7 @@ section.blk{padding:34px 0 8px;scroll-margin-top:64px}
 }
 </style>
 <section class="blk" id="didi"><div class="wrap">
-  <div class="sh"><h2>Didi Sales Court</h2><p>Our eight district Didis present their mela sales. Tap a Didi to see her district's stalls, members and sales.</p></div>
+  <div class="sh"><h2>District-wise Mela Sales</h2><p>Didi Sales Court · our eight district Didis present their mela sales. Tap a Didi to see her district's stalls, members and sales.</p></div>
   <div class="tsale" id="dcTotal"></div>
   <div class="court">
     <div class="cbunt" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -528,6 +546,17 @@ section.blk{padding:34px 0 8px;scroll-margin-top:64px}
   </div>
   <p class="courtnote">Figures are MIS-verified sales (₹ lakh). Online payments and LokOS-reported amounts are shown on each board.</p>
   <div class="fcourt" id="dcFood"></div>
+</div></section>
+
+<!-- ---------- AT A GLANCE (charts) ---------- -->
+<section class="blk" id="glance"><div class="wrap">
+  <div class="sh"><h2>Mela at a Glance</h2><p>Stalls, participants, product value and product mix by district.</p></div>
+  <div class="grid charts">
+    <div class="card chart"><h3>Stalls booked by district</h3><p>Booked and vacant stalls, general and food court together. Tap a bar to open the district.</p><div class="cv"><canvas id="chStalls"></canvas></div></div>
+    <div class="card chart"><h3>Participants by district</h3><p>SHG members registered, and how many need accommodation.</p><div class="cv"><canvas id="chMembers"></canvas></div></div>
+    <div class="card chart"><h3>Product value by district (₹ lakh)</h3><p>Value of products the SHGs are bringing to the mela.</p><div class="cv"><canvas id="chValue"></canvas></div></div>
+    <div class="card chart"><h3>Product category mix</h3><p>Number of participants in each product category.</p><div class="cv"><canvas id="chCat"></canvas></div></div>
+  </div>
 </div></section>
 
 <section class="blk" id="districts"><div class="wrap">
@@ -692,8 +721,8 @@ select,input[type=search]{min-height:42px;border:1.5px solid var(--line);border-
   <div class="sh"><h2>Food Serving at Venues</h2><p>Venue-wise meals for participants staying at the accommodation venues — who serves the food and how many are served. Tap a venue or a vendor for the full list.</p></div>
   <div hidden><span id="fcNote"></span><div id="fcGrid"></div></div>
   <div class="vserve" id="vServe"></div>
-  <h3 class="subh"><i class="fa-solid fa-kitchen-set"></i>Meal vendors</h3>
-  <div class="grid bgrid" id="vendors"></div>
+  <div hidden><h3 class="subh"><i class="fa-solid fa-kitchen-set"></i>Meal vendors</h3>
+  <div class="grid bgrid" id="vendors"></div></div>
 </div></section>
 
 <!-- ---------- PRODUCTS ---------- -->
@@ -1028,6 +1057,9 @@ const CAT_META={"Food Items":{i:"fa-bowl-food",c:"#E8621A",img:"p2_0"},"Non-Food
   "Handloom & Handicrafts":{i:"fa-palette",c:"#B0156A",img:"p1_0"},"Dress, Cloths & Accessories":{i:"fa-shirt",c:"#1E3A8A",img:"p2_1"},"Vegetable Items & Fertilizer":{i:"fa-carrot",c:"#2E8B3E"},
   "Nursery Items":{i:"fa-seedling",c:"#0E8F86"},"Spices & Packaged Items":{i:"fa-jar",c:"#C2185B",img:"p1_3"},"Farm-based Products":{i:"fa-wheat-awn",c:"#C08A00",img:"p1_1"},"Others":{i:"fa-shapes",c:"#9CA3AF"}};
 const catM=c=>CAT_META[c]||CAT_META.Others;
+const CAT_ART={"Vegetable Items & Fertilizer":["🥬","🍅","🥕"],"Nursery Items":["🪴","🌱","🌼"],"Others":["🧺","🎁","🪔"],"Mixed Items":["🧺","🍯","🧣"],"Non-Food Items":["🕯️","🧴","👜"]};
+const catArt=c=>{const a=CAT_ART[c]||CAT_ART.Others;return `<span class="part" style="--c:${catM(c).c}"><i>${a[0]}</i><i>${a[1]}</i><i>${a[2]}</i></span>`};
+const catPic=c=>{const m=catM(c);return m.img?`<img src="assets/${m.img}.jpg" alt="${esc(c)}">`:catArt(c)};
 const V_ICON=["fa-hotel","fa-building-columns","fa-house-chimney","fa-school","fa-building","fa-bed","fa-landmark","fa-house-user"];
 const V_COL=["#0E8F86","#1E3A8A","#B0156A","#E8621A","#7E22CE","#C08A00","#2E8B3E","#1196B8"];
 const DIST_ICON={"West Tripura":"fa-city","Gomati":"fa-place-of-worship","South Tripura":"fa-mountain-sun","North Tripura":"fa-tree","Dhalai":"fa-water","Khowai":"fa-leaf","Unakoti":"fa-monument","Sepahijala":"fa-feather","Out side States":"fa-map","TULM":"fa-building"};
@@ -1162,7 +1194,7 @@ function kpis(){
     ["SHGs registered",fmt(shg),"across 8 districts, other states & TULM","#E8621A"],
     ["Participants",fmt(ms),"SHG members coming to the mela","#1E3A8A"],
     ["Need a stay",fmt(stay+coYes()),`${fmt(stay)} members + ${fmt(coYes())} co-ordinators · ${fmt(beds)} beds booked`,"#0E8F86",beds?(stay+coYes())/beds:0],
-    ["Product value",`₹${lakh(val)}<small style="font-size:.5em;color:var(--mute)"> lakh</small>`,"declared at registration","#2E8B3E"],
+    ["Product value",`₹${(val/1e7).toLocaleString("en-IN",{maximumFractionDigits:2})}<small style="font-size:.5em;color:var(--mute)"> Cr</small>`,"declared at registration","#2E8B3E"],
     ["Food court",`${fc.filter(s=>s.n>0).length}<small style="font-size:.5em;color:var(--mute)"> / ${fc.length}</small>`,"food stalls booked","#C08A00",fc.filter(s=>s.n>0).length/Math.max(1,fc.length)],
     ["Bus service",`${fmt(D.buses.length)}<small style="font-size:.5em;color:var(--mute)"> buses</small>`,`${fmt(D.members.filter(p=>p.acc&&p.bus).length)} of ${fmt(D.members.filter(p=>p.acc).length)} members with a bed have a bus`,"#7E22CE",D.members.filter(p=>p.acc&&p.bus).length/Math.max(1,D.members.filter(p=>p.acc).length)]];
   document.getElementById("kpis").innerHTML=items.map(([t,v,s,c,p])=>`<div class="card kpi" style="--c:${c}"><small>${t}</small><b class="num">${v}</b><span>${s}</span>${p!=null?`<div class="bar"><i style="width:${Math.min(100,p*100)}%"></i></div>`:""}</div>`).join("");
@@ -1248,10 +1280,21 @@ function didiCourt(){
 /* Food-SARAS style total sales banner */
 const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
 const crL=n=>n>=1e7?"₹"+(n/1e7).toLocaleString("en-IN",{maximumFractionDigits:2})+" Cr":n>=1e5?"₹"+lakh(n)+" L":inr(n);
+function croreCheck(ver){
+  const n=Math.floor(ver/1e7);if(n<1)return;let seen=0;try{seen=+localStorage.getItem("rs21_crore")||0}catch(e){}
+  if(n<=seen)return;try{localStorage.setItem("rs21_crore",n)}catch(e){}
+  setTimeout(()=>{if(typeof openBig!=="function")return;
+    document.getElementById("lmBody").innerHTML=`<div class="confetti">${Array.from({length:40},(_,i)=>`<i style="left:${(i*2.6)%100}%;background:${["#F6A21A","#B0156A","#0E8F86","#1E3A8A","#E8621A","#2E8B3E"][i%6]};animation-delay:${(i*.23)%3.6}s"></i>`).join("")}</div>
+      <div class="celeb">${bigLogo()}<span class="awtrophy">🎉</span><h2 id="lmT">Mela sales crossed</h2><b class="crore-n">₹${n} Crore</b>
+      <span class="lmdate">Total MIS-verified sales: ${inr(ver)}</span><p>Congratulations to all the SHG Didis of Tripura and every participant of the 21<sup>st</sup> Regional SARAS Fair!</p>
+      <div class="awrow">${DIDI_ORDER.map(g=>`<img src="${DIDI[g]}" alt="${esc(g)} Didi">`).join("")}</div></div>`;
+    document.getElementById("lModal").hidden=false;document.body.style.overflow="hidden"},900);
+}
 function totalSales(){
   const el=document.getElementById("dcTotal");if(!el||!D)return;
   const S=D.sales.filter(x=>dcPeriod==="all"||x.date===dcPeriod),V=S.filter(isV);
   const ver=V.reduce((a,x)=>a+amt(x),0),lok=S.reduce((a,x)=>a+(x.lokos||0),0),onl=V.reduce((a,x)=>a+(x.online||0),0);
+  if(dcPeriod==="all")croreCheck(ver);
   const grpOf=x=>{const g=salesDist(x);return DIDI[g]?"TRLM SHGs (8 districts)":g==="TULM"?"TULM":/out ?side/i.test(g)?"Outside States":"Line Dept / Others"};
   const split={};V.forEach(x=>{const k=grpOf(x);split[k]=(split[k]||0)+amt(x)});
   const order=["TRLM SHGs (8 districts)","TULM","Outside States","Line Dept / Others"];
@@ -1269,6 +1312,15 @@ function totalSales(){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches||from===ver){a.textContent=inr(ver);return}
   const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/1300),e=1-Math.pow(1-k,3);a.textContent=inr(from+(ver-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
 }
+/* card rows in one line with arrows */
+function oneLine(id,w){const el=document.getElementById(id);if(!el||el.classList.contains("oneline"))return;
+  el.classList.add("oneline");el.style.setProperty("--w",w+"px");
+  const wrap=document.createElement("div");wrap.className="olwrap";el.parentNode.insertBefore(wrap,el);wrap.appendChild(el);
+  const mk=(c,t,d)=>{const b=document.createElement("button");b.type="button";b.className="olbtn "+c;b.textContent=t;b.setAttribute("aria-label",d);b.onclick=()=>el.scrollBy({left:(c==="l"?-1:1)*el.clientWidth*.85});wrap.appendChild(b);return b};
+  const L=mk("l","‹","Scroll left"),Rr=mk("r","›","Scroll right");
+  const upd=()=>{L.hidden=el.scrollLeft<8;Rr.hidden=el.scrollLeft+el.clientWidth>=el.scrollWidth-8};
+  el.addEventListener("scroll",upd,{passive:true});addEventListener("resize",upd);new MutationObserver(upd).observe(el,{childList:true});setTimeout(upd,300)}
+oneLine("dgrid",250);oneLine("venues",300);oneLine("bGrid",270);
 function didiTalk(){
   const bs=[...document.querySelectorAll("#dcStage .booth")];if(!bs.length)return;
   if(document.querySelector("#dcStage .booth:hover"))return;
@@ -1287,7 +1339,7 @@ function didiFood(){
   el.innerHTML=`<h3 class="subh" style="grid-column:1/-1"><i class="fa-solid fa-basket-shopping"></i>Sales by product category <span class="note" style="font:600 14px Hind">${dcPeriod==="all"?"Mela total":dayLabel(dcPeriod)} · tap a category</span></h3>`+
     cats.map(r=>{const m=catM(r.c),food=/^food/i.test(r.c);
     return `<button type="button" class="ccat${food?" food":""}" data-cat="${esc(r.c)}" style="--c:${m.c}">
-      ${food?`<span class="cimg"><img src="${IMG_SERVE}" alt="Food category Didi"></span>`:`<span class="cic"><i class="fa-solid ${m.i}"></i></span>`}
+      ${food?`<span class="cimg"><img src="${IMG_SERVE}" alt="Food category Didi"></span>`:`<span class="cimg2" style="--c:${m.c}">${catPic(r.c)}</span>`}
       <span class="cbody"><small>${esc(r.c)}</small><b>${shortL(r.ver)}</b><span class="bar"><i style="width:${Math.round(r.ver/mx*100)}%"></i></span><em>🌐 ${shortL(r.onl)} online · ${r.st} stall${r.st===1?"":"s"}</em></span></button>`}).join("");
 }
 document.getElementById("dcTabs").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;dcPeriod=b.dataset.p;didiCourt()});
@@ -1631,7 +1683,7 @@ function openBus(id,nest){
 
 /* ---------------- food court & meals ---------------- */
 function foodView(){
-  venueServe();
+  venueServe();const vg=document.querySelector("#vServe .vgrid");if(vg&&!vg.id){vg.id="vServeGrid"}
   const fc=D.stalls.filter(r=>r.blk==="Food Court"||r.type==="Food").sort((a,b)=>num(a.no)-num(b.no)),bk=fc.filter(r=>r.n>0).length;
   document.getElementById("fcNote").textContent=`· ${bk} of ${fc.length} stalls booked · 7.5 × 15 ft`;
   document.getElementById("fcGrid").innerHTML=fc.map(r=>{const g=grp(r),who=D.people.filter(p=>stallsOf(p).includes(r.no)),shg=[...new Set(who.map(p=>p.shg).filter(Boolean))].join(", "),blk=[...new Set(who.map(p=>p.block).filter(Boolean))].join(", "),dish=[...new Set(who.map(p=>p.det).filter(Boolean))].join(" · ");
@@ -1658,7 +1710,7 @@ function venueServe(){
   const tot=rows.reduce((a,r)=>a+r.u.total,0),served=rows.reduce((a,r)=>a+r.set,0),nv=new Set(D.members.map(p=>(p.food||"").trim()).filter(Boolean)).size;
   el.innerHTML=`<div class="vsh"><div class="serve" aria-hidden="true"><img src="${IMG_SERVE}" alt=""><div class="steam"><i></i><i></i><i></i></div></div>
     <div class="vsay"><b>Namaskar! I am the Food Didi 🍲</b><p>Every day we serve hot meals to <b>${fmt(tot)}</b> participants and co-ordinators staying at <b>${vs.length}</b> venues${nv?`, through <b>${nv}</b> meal vendor${nv>1?"s":""}`:""}.${tot-served>0&&served?` ${fmt(tot-served)} still need a vendor assigned.`:""}</p></div></div>
-    <div class="vgrid">${rows.map(r=>{const c=vCol(r.name);return `<button type="button" class="card vsv" data-venue="${esc(r.name)}" style="--c:${c}">
+    <div class="vgrid oneline" id="vServeGrid" style="--w:270px">${rows.map(r=>{const c=vCol(r.name);return `<button type="button" class="card vsv" data-venue="${esc(r.name)}" style="--c:${c}">
       <div class="vsvh"><span class="vicon"><i class="fa-solid ${vIc(r.name)}"></i></span><div><b>${esc(r.name)}</b><small><i class="fa-solid fa-users"></i> ${fmt(r.u.total)} to be served</small></div></div>
       <div class="vlist">${Object.entries(r.by).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="${k==="Vendor not set"?"na":""}"><span><i class="fa-solid ${k==="Co-ordinators"?"fa-user-tie":k==="Vendor not set"?"fa-hourglass-half":"fa-bowl-food"}"></i>${esc(k)}</span><b>${fmt(n)}</b></div>`).join("")||'<div class="na"><span>No one staying yet</span></div>'}</div></button>`}).join("")}</div>`;
 }
@@ -1672,7 +1724,7 @@ document.getElementById("vendors").addEventListener("click",e=>{const b=e.target
 function catCards(){
   document.getElementById("catGrid").innerHTML=CATS.map(c=>{const ms=D.members.filter(p=>(p.cat||"Others")===c);if(!ms.length)return"";const m=catM(c);
     const shg=new Set(ms.map(p=>p.g+"|"+String(p.shg).toLowerCase())).size,val=D.people.filter(p=>(p.cat||"Others")===c).reduce((a,p)=>a+p.val,0);
-    return `<button class="card fcat" data-cat="${esc(c)}" style="--c:${m.c}"><span class="ph">${m.img?`<img src="assets/${m.img}.jpg" alt=""><i class="fa-solid ${m.i}"></i>`:`<i class="fa-solid ${m.i} solo"></i>`}</span>
+    return `<button class="card fcat" data-cat="${esc(c)}" style="--c:${m.c}"><span class="ph">${catPic(c)}</span>
       <div><div class="nm">${esc(c)}</div><div class="nums"><div><b>${ms.length}</b>Members</div><div><b>${shg}</b>SHGs</div><div><b>₹${lakh(val)}L</b>Value</div></div></div></button>`}).join("");
 }
 document.getElementById("catGrid").addEventListener("click",e=>{const b=e.target.closest(".fcat");if(b)openCategory(b.dataset.cat)});
