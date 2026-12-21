@@ -63,7 +63,7 @@ button,input,select{font:inherit;font-size:16px}
 </style>
 </head>
 <body>
-<script>document.body.classList.add("landing");if(location.hash)history.replaceState(null,"",location.pathname+location.search);</script>
+<script>if(!new URLSearchParams(location.search).get("open"))document.body.classList.add("landing");if(location.hash)history.replaceState(null,"",location.pathname+location.search);</script>
 
 <!-- ================= HERO ================= -->
 <style>
@@ -1505,6 +1505,12 @@ function enterDash(id,noPush){
 function goHome(){document.body.classList.add("landing");history.pushState(null,"",location.pathname+location.search);window.scrollTo(0,0)}
 addEventListener("popstate",()=>{const h=location.hash.slice(1);if(h&&document.getElementById(h)&&h!=="top")enterDash(h,true);else{document.body.classList.add("landing");window.scrollTo(0,0)}});
 document.getElementById("dashHome").addEventListener("click",goHome);
+/* share links: ?open=salesmap opens Mela Sales with the Ground Stall Sales Map, ?open=<section id> opens that page */
+const OPEN_MAP={salesmap:["sales","map"],tracker:["sales","trk"],sales:["sales"],districtsales:["didi"],stallmap:["map"],find:["find"],products:["products"]};
+let openPanel=null;
+(function(){const o=(new URLSearchParams(location.search).get("open")||"").toLowerCase();if(!o)return;
+  const t=OPEN_MAP[o]||(document.getElementById(o)?[o]:null);if(!t){document.body.classList.add("landing");return}
+  enterDash(t[0],true);const q=new URLSearchParams(location.search);q.delete("open");history.replaceState({dash:1},"",location.pathname+(q.toString()?"?"+q:"")+"#"+t[0]);openPanel=t[1]||null})();
 document.getElementById("live").addEventListener("click",e=>{const l=e.currentTarget;l.classList.toggle("show");clearTimeout(l._t);if(l.classList.contains("show"))l._t=setTimeout(()=>l.classList.remove("show"),6000)});
 document.getElementById("goHome").addEventListener("click",e=>{e.preventDefault();goHome()});
 document.getElementById("lCards").addEventListener("click",e=>{const b=e.target.closest(".lt");if(!b||b.id==="misBtn")return;
@@ -1991,6 +1997,8 @@ function melaSales(){
   document.getElementById("sLow").innerHTML=ranked.slice(-10).reverse().map(li).join("")||`<li class="note">No verified sales yet.</li>`;
   document.getElementById("msSum5").innerHTML=ranked[0]?`Highest: <b>${esc(ranked[0][0])} (${crL(ranked[0][1])})</b> · Lowest: <b>${esc(ranked[ranked.length-1][0])} (${crL(ranked[ranked.length-1][1])})</b>`:"Top 10 and bottom 10 stalls";
   tracker();
+  if(openPanel){const p=document.querySelector(`#sales .mpanel[data-p="${openPanel}"]`);openPanel=null;
+    if(p){p.classList.add("open");p.querySelector(".mph").setAttribute("aria-expanded","true");fitSMap();setTimeout(()=>p.scrollIntoView({block:"start"}),250)}}
 }
 ["sTop","sLow"].forEach(id=>document.getElementById(id).addEventListener("click",e=>{const l=e.target.closest("[data-stall]");if(l)openStall(l.dataset.stall)}));
 document.getElementById("dayTbl").addEventListener("click",e=>{const r=e.target.closest("tr[data-g]");if(r&&DIDI[r.dataset.g])openDist(r.dataset.g)});
