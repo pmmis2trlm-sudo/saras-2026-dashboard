@@ -332,6 +332,14 @@ body.landing .hero .hero-in{flex:1}
 #fTbl th{background:#7E1B3A;color:#fff;border:0}
 #fTbl tr:first-child th:first-child{border-top-left-radius:12px}#fTbl tr:first-child th:last-child{border-top-right-radius:12px}
 .fcount{font-size:13.5px;color:var(--mute);margin:2px 0 8px}.fcount b{color:var(--ink)}
+
+/* live + views under the SARAS logo */
+.logo-stage{align-content:center}
+.lcore{position:relative;display:grid;place-items:center;width:100%;min-height:330px}
+.lstat{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:6px}
+.lstat .live{margin-top:0}
+.lstat .views{margin-top:0;justify-content:center;flex-wrap:wrap}
+@media (max-width:880px){body.landing .lcore{min-height:0;padding:14px 0 26px}body.landing .lstat{margin-top:4px;gap:6px}body.landing .lstat .views{gap:4px}body.landing .lstat .views span{font-size:11.5px;padding:2px 8px}}
 </style>
 <header class="hero" id="top">
   <div class="bunting" aria-hidden="true"></div>
@@ -355,8 +363,6 @@ body.landing .hero .hero-in{flex:1}
         <button type="button" class="btn ghost lt" data-open="coord"><span class="lti">🧑‍💼</span>Mela Co-ordinator</button>
         <button type="button" class="btn ghost lt" data-open="award"><span class="lti">🏆</span>Award Distribution</button>
       </div>
-      <button type="button" class="live off" id="live" aria-label="Live data status — tap to see the last update time"><b></b><span class="lword">Live</span><span id="liveTxt">Connecting to the registration sheet…</span></button>
-      <div class="views" id="views" hidden><span title="People with the dashboard open right now"><i class="eye"></i><b id="vLive">0</b> watching now</span><span title="Times the dashboard has been opened"><b id="vViews">0</b> views</span><span title="Different phones and computers that have opened the dashboard"><b id="vVis">0</b> visitors</span></div>
     </div>
     <div class="lmas" id="lMas" aria-live="polite">
       <button type="button" class="lmbtn" id="lMasBtn" aria-label="Open district details">
@@ -367,11 +373,17 @@ body.landing .hero .hero-in{flex:1}
       <div class="ldots" id="lDots" role="tablist" aria-label="Districts"></div>
     </div>
     <div class="logo-stage">
+      <div class="lcore">
       <div class="ring" aria-hidden="true"></div>
       <button class="flip" id="flip" aria-label="Turn the logo between English and Bengali">
         <div class="flip-in"><img src="assets/saras_logo.jpg" alt="21st Regional SARAS Fair logo"><img class="back" src="assets/bn_logo.png" alt="২১তম আঞ্চলিক সরস মেলা logo"></div>
       </button>
       <div class="diya" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+      <div class="lstat">
+        <button type="button" class="live off" id="live" aria-label="Live data status — tap to see the last update time"><b></b><span class="lword">Live</span><span id="liveTxt">Connecting to the registration sheet…</span></button>
+        <div class="views" id="views" hidden><span title="People with the dashboard open right now"><i class="eye"></i><b id="vLive">0</b> watching now</span><span title="Times the dashboard has been opened"><b id="vViews">0</b> views</span><span title="Different phones and computers that have opened the dashboard"><b id="vVis">0</b> visitors</span></div>
+      </div>
     </div>
   </div>
   <div class="toran" aria-hidden="true"></div>
