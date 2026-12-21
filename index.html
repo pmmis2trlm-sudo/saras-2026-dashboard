@@ -315,10 +315,10 @@ body.landing .hero .hero-in{flex:1}
 #sground>*{position:absolute;margin:0}
 #sground .st{transition:transform .15s}#sground .st:hover{transform:scale(1.25);z-index:4}
 #sground .st.nd{background:#fff!important;color:#bbb!important;border:1px dashed #ccc!important}
-#sground .st.ns{background:#FFFFFF!important;color:#E0322B!important;border:2px solid #E0322B!important}
+#sground .st.ns{background:#E5E7EB!important;color:#6B7280!important;border:1px solid #9CA3AF!important}
 #sground .st.t10{outline:3px solid #F6A21A;outline-offset:1px;z-index:3}
-.slegend .grad i{width:120px;height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(176,21,106,.15),rgba(176,21,106,1))}
-.slegend .lns{background:#fff;border:2px solid #E0322B}.slegend .lnd{background:#fff;border:1px dashed #bbb}.slegend .lt10{font-size:13px}
+.slegend .grad i{width:140px;height:12px;border-radius:6px;background:linear-gradient(90deg,hsl(4,72%,42%),hsl(36,72%,44%),hsl(60,72%,44%),hsl(95,72%,42%),hsl(132,72%,42%))}
+.slegend .lns{background:#E5E7EB;border:1px solid #9CA3AF}.slegend .lnd{background:#fff;border:1px dashed #bbb}.slegend .lt10{font-size:13px}
 #sground .st .tp{position:absolute;top:-9px;right:-7px;font-size:12px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
 .trtools input{flex:1 1 220px}
 .trk{max-height:560px;overflow:auto}
@@ -650,7 +650,7 @@ section.blk{padding:34px 0 8px;scroll-margin-top:64px}
     </div>
     <div class="mpanel" data-p="map">
       <button class="mph" type="button" aria-expanded="false"><span class="mpi" style="background:linear-gradient(135deg,#F6A21A,#E8621A)">🗺️</span><span class="mpt"><b>Ground Stall Sales Map</b><small id="msSum4"></small></span><span class="mpc"></span></button>
-      <div class="mpb"><div class="mcard"><p class="note">Darker = higher sales · ⭐ = Top 10 · red outline = no sales yet · hover a stall, click for day-wise details</p><div class="slegend" id="sLeg"></div>
+      <div class="mpb"><div class="mcard"><p class="note">Red = low sales · yellow = medium · green = high · ⭐ = Top 10 · grey = no sales yet · hover a stall, click for day-wise details</p><div class="slegend" id="sLeg"></div>
    <div class="card mapcard smapcard" id="smapcard"><div class="mapsz" id="smapsz"><div id="sground" role="img" aria-label="Fair ground plan coloured by sales"></div></div></div></div></div>
     </div>
     <div class="mpanel" data-p="hl">
@@ -1987,13 +1987,13 @@ document.getElementById("dayTbl").addEventListener("click",e=>{const r=e.target.
 function salesMap(st,stAny,ranked){
   const g=document.getElementById("ground"),sg=document.getElementById("sground");if(!g||!g.innerHTML)return;
   sg.innerHTML=g.innerHTML;sg.style.height=g.style.height;
-  const mx=Math.max(1,...ranked.map(x=>x[1])),top10=new Set(ranked.slice(0,10).map(x=>x[0]));
+  const mx=Math.max(1,...ranked.map(x=>x[1])),top10=new Set(ranked.slice(0,10).map(x=>x[0]));const rk={};ranked.forEach(([no],i)=>rk[no]=i);
   sg.querySelectorAll(".st").forEach(e=>{const no=e.dataset.no,v=st[no]||0,booked=!e.classList.contains("v");e.classList.remove("dim","hit","v");
-    if(v>0){const k=Math.sqrt(v/mx);e.style.background=`rgba(176,21,106,${(.15+.85*k).toFixed(2)})`;e.style.borderColor="#7E0E4B";e.style.color=k>.45?"#fff":"#5a0c37";
+    if(v>0){const k=ranked.length>1?1-rk[no]/(ranked.length-1):1,hue=Math.round(4+128*k),c=`hsl(${hue},72%,${hue>40&&hue<75?44:42}%)`;e.style.background=c;e.style.borderColor=`hsl(${hue},72%,30%)`;e.style.color="#fff";
       e.title=`${no} · ${inr(v)} verified sales`;if(top10.has(no)){e.classList.add("t10");e.insertAdjacentHTML("beforeend",'<span class="tp">⭐</span>')}}
     else if(booked){e.classList.add("ns");e.style.background="";e.title=`${no} · no sales entered`}
     else{e.classList.add("nd");e.style.background="";e.title=`${no} · vacant`}});
-  document.getElementById("sLeg").innerHTML=`<span class="grad">Low <i></i> High sales</span><span><b class="lt10">⭐</b> Top 10 stalls</span><span><i class="lns"></i> No sales yet</span><span><i class="lnd"></i> Vacant</span>`;
+  document.getElementById("sLeg").innerHTML=`<span class="grad">Low sales <i></i> High sales</span><span><b class="lt10">⭐</b> Top 10 stalls</span><span><i class="lns"></i> No sales yet</span><span><i class="lnd"></i> Vacant</span>`;
   fitSMap();
 }
 function fitSMap(){const c=document.getElementById("smapcard"),sz=document.getElementById("smapsz"),g=document.getElementById("sground");if(!c||!GH||!c.clientWidth)return;
