@@ -63,7 +63,7 @@ button,input,select{font:inherit;font-size:16px}
 </style>
 </head>
 <body>
-<script>if(!new URLSearchParams(location.search).get("open"))document.body.classList.add("landing");if(location.hash)history.replaceState(null,"",location.pathname+location.search);</script>
+<script>if(!new URLSearchParams(location.search).get("open")&&!new URLSearchParams(location.search).get("att"))document.body.classList.add("landing");if(location.hash)history.replaceState(null,"",location.pathname+location.search);</script>
 
 <!-- ================= HERO ================= -->
 <style>
@@ -371,7 +371,7 @@ body.landing .hero .hero-in{flex:1}
         <button type="button" class="btn ghost lt misbtn" id="misBtn"><span class="misav"><span class="mimg"><img data-misb alt=""></span><i class="lk">🔒</i></span>MIS Entry</button>
         <button type="button" class="btn ghost lt hint h2" data-go="sales"><span class="lti">💰</span>Mela Sales<span class="tapme" aria-hidden="true"><i>👇</i><em>Tap here</em></span></button>
         <button type="button" class="btn ghost lt" data-open="feedback"><span class="lti">💬</span>Feedback</button>
-        <button type="button" class="btn ghost lt" data-open="coord"><span class="lti">🧑‍💼</span>Mela Co-ordinator</button>
+        <button type="button" class="btn ghost lt hint h3" data-go="coord"><span class="lti">🧑‍💼</span>Mela Co-ordinator<span class="tapme" aria-hidden="true"><i>👇</i><em>Tap here</em></span></button>
         <button type="button" class="btn ghost lt" data-open="award"><span class="lti">🏆</span>Award Distribution</button>
       </div>
     </div>
@@ -414,7 +414,7 @@ nav.pills a:hover,nav.pills a.on{background:var(--magenta);border-color:var(--ma
   <span class="dlive" id="dLive"></span>
 </div></div>
 <nav class="pills" aria-label="Sections"><div class="wrap">
-  <a href="#top" id="goHome">🏠 Home</a><a href="#overview">📊 Overview</a><a href="#didi">👩 District-wise Sales</a><a href="#sales">💰 Mela Sales</a><a href="#glance">📈 At a Glance</a><a href="#districts">🗺️ Districts</a><a href="#map">🏪 Stall Map</a><a href="#stay">🏨 Accommodation</a><a href="#buses">🚌 Bus Service</a><a href="#food">🍲 Food Serving</a><a href="#products">🛍️ Products</a><a href="#depts">🏛️ Departments</a><a href="#find">🔎 Find a Participant</a><a href="#mis" id="misNav">🔐 MIS Entry</a>
+  <a href="#top" id="goHome">🏠 Home</a><a href="#overview">📊 Overview</a><a href="#didi">👩 District-wise Sales</a><a href="#sales">💰 Mela Sales</a><a href="#glance">📈 At a Glance</a><a href="#districts">🗺️ Districts</a><a href="#map">🏪 Stall Map</a><a href="#stay">🏨 Accommodation</a><a href="#buses">🚌 Bus Service</a><a href="#food">🍲 Food Serving</a><a href="#products">🛍️ Products</a><a href="#depts">🏛️ Departments</a><a href="#find">🔎 Find a Participant</a><a href="#coord">🧑‍💼 Mela Co-ordinator</a><a href="#mis" id="misNav">🔐 MIS Entry</a>
 </div></nav>
 
 <!-- ================= SECTIONS (common) ================= -->
@@ -947,6 +947,143 @@ select,input[type=search]{min-height:42px;border:1.5px solid var(--line);border-
   </div>
 </div></section>
 
+<!-- ---------- MELA CO-ORDINATOR ---------- -->
+<style>
+.attchips button,.cdbtn,.attrow,.codays button,.qrbox button{font-family:Hind,sans-serif}
+.cdform td:first-child{min-width:150px}
+@media(max-width:560px){.cdform th{font-size:11.5px}.cdform td{padding:6px 3px}}
+.cotools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.cotools select,.cotools input{min-height:42px;border:1.5px solid var(--line);border-radius:12px;padding:6px 12px;font:600 15px Hind;background:#fff;color:var(--ink)}
+.cotools input{flex:1 1 220px}
+.codays{display:flex;gap:6px;flex-wrap:wrap}
+.codays button{min-height:40px;min-width:58px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:700 13px Hind;color:var(--ink);cursor:pointer;line-height:1.1;padding:4px 8px}
+.codays button small{display:block;font-weight:500;font-size:11px;color:var(--mute)}
+.codays button.on{background:var(--magenta);border-color:var(--magenta);color:#fff}.codays button.on small{color:#FFE0EE}
+.codays button.qd{box-shadow:inset 0 -3px 0 var(--marigold)}
+.cokpis{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:14px}
+.cokpis .kpi b{font-size:32px}
+.codt{width:100%;border-collapse:collapse;font-size:14.5px}
+.codt th{background:#FFF1D6;color:var(--magenta-d);font-weight:700;text-align:left;padding:9px 10px;white-space:nowrap;position:sticky;top:0}
+.codt td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.codt td.n,.codt th.n{text-align:right}
+.codt tr.tot td{font-weight:800;background:#FFF7EC}
+.codt tr[data-g]{cursor:pointer}.codt tr[data-g]:hover td{background:#FFF3DF}
+.cofrac{font-weight:800}.cofrac small{font-weight:500;color:var(--mute)}
+.cofrac.ok{color:#1D6B33}.cofrac.lo{color:#B3261E}.cofrac.mid{color:#9A5B00}
+.cogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;margin-top:14px}
+.cocard{background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);cursor:pointer;display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;color:inherit}
+.cocard:hover{transform:translateY(-2px);transition:transform .15s}
+.cohd{display:flex;gap:10px;align-items:center}
+.cohd .cav{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 16px "Baloo 2";flex:none;background:var(--c)}
+.cohd b{font:800 17px/1.15 "Baloo 2";color:var(--ink);display:block}
+.cohd small{font-size:13px;color:var(--mute)}
+.cost{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.cost div{background:#FFF7EC;border-radius:10px;padding:5px 2px}
+.cost b{display:block;font:800 17px/1.1 "Baloo 2";color:var(--magenta-d)}
+.cost small{font-size:11.5px;color:var(--mute)}
+.coatt{display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.coatt i{width:26px;height:22px;border-radius:6px;background:#EEE;display:grid;place-items:center;font:700 10.5px Hind;font-style:normal;color:#777}
+.coatt i.in{background:linear-gradient(90deg,#2E8B3E 50%,#F6D365 50%);color:#fff}
+.coatt i.io{background:#2E8B3E;color:#fff}
+.coatt i.no{background:#FDE2E1;color:#B3261E}
+.coatt i.fu{background:#F6F2F4;color:#BBB}
+.coatt i.sel{outline:2px solid var(--magenta);outline-offset:1px}
+.cobadge{display:flex;gap:6px;flex-wrap:wrap}
+.cobadge span{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#EEE;color:#555}
+.cobadge .g{background:#DDF5E4;color:#1D6B33}.cobadge .y{background:#FFF1D6;color:#9A5B00}.cobadge .r{background:#FDE2E1;color:#B3261E}
+.coempty{padding:30px;text-align:center;color:var(--mute)}
+.cohelp{background:linear-gradient(90deg,#FFF1D6,#FFE0EE);border:1px solid #F6C8DB;border-radius:16px;padding:12px 16px;margin-bottom:14px;font-size:14.5px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.cohelp b{color:var(--magenta-d)}
+/* pop-up pieces */
+.cdform{width:100%;border-collapse:collapse;font-size:14px}
+.cdform th{background:#F4EAF8;color:var(--purple);padding:7px 6px;text-align:center;font-size:12.5px;position:sticky;top:0;z-index:1}
+.cdform th:first-child,.cdform td:first-child{text-align:left}
+.cdform td{padding:6px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+.cdform td small{display:block;color:var(--mute);font-size:12px}
+.cdform input[type=checkbox]{width:24px;height:24px;accent-color:#2E8B3E;cursor:pointer}
+.cdform .na{color:#BBB;font-size:12px}
+.cdbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.cdbar .mbtn{min-height:40px}
+.cdsave{position:sticky;bottom:-1px;background:#fff;padding:10px 0 2px;display:flex;gap:10px;align-items:center;justify-content:flex-end;border-top:1px solid var(--line);margin-top:8px}
+.cdsave span{margin-right:auto;font-size:13.5px;color:var(--mute)}
+.cdbtn{min-height:44px;padding:8px 18px;border-radius:12px;border:0;background:#2E8B3E;color:#fff;font:800 15px Hind;cursor:pointer}
+.cdbtn.alt{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.cdbtn:disabled{opacity:.5;cursor:default}
+.cosd td,.cosd th{padding:6px 7px;font-size:13px}.cosd td.n{white-space:nowrap}.cosd .dsel{background:#FFF1D6}.cosd td.dab{background:#FDE2E1}.cosd i{color:#9A5B00}
+.dmk{display:inline-block;margin-left:3px;font:800 10.5px Hind;padding:0 5px;border-radius:6px;background:#B3261E;color:#fff;font-style:normal}.dmk.ok{background:#2E8B3E}
+.atttbl td.ok{color:#1D6B33;font-weight:700}.atttbl td.no{color:#B3261E}.atttbl td.fu{color:#BBB}
+/* QR check-in page */
+.attpg{position:fixed;inset:0;z-index:300;background:linear-gradient(160deg,#FFF7EC,#FFE9F2);overflow:auto;padding:0 0 30px}
+.attpg[hidden]{display:none}
+.atthd{background:linear-gradient(120deg,var(--magenta-d),var(--magenta));color:#fff;padding:16px 16px 18px;text-align:center;position:sticky;top:0;z-index:2;box-shadow:0 4px 16px rgba(126,14,75,.25)}
+.atthd .coins.sm img{width:34px;height:34px}
+.atthd h2{font:800 24px/1.15 "Baloo 2";margin-top:4px}
+.atthd p{font-size:14px;opacity:.92}
+.atthd .atype{display:inline-block;margin-top:6px;padding:4px 14px;border-radius:999px;background:#fff;color:var(--magenta-d);font:800 15px Hind}
+.atthd .atype.out{background:#F6D365;color:#5A3A00}
+.attin{max-width:620px;margin:0 auto;padding:14px}
+.attin input{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:14px;padding:8px 14px;font:600 16px Hind;margin-bottom:10px}
+.attchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}
+.attchips button{flex:none;min-height:38px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:700 13.5px Hind;cursor:pointer}
+.attchips button.on{background:var(--magenta);border-color:var(--magenta);color:#fff}
+.attg{font:800 16px "Baloo 2";color:var(--c);margin:12px 0 6px;display:flex;align-items:center;gap:8px}
+.attg::after{content:"";flex:1;height:2px;background:var(--c);opacity:.25}
+.attrow{width:100%;display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font:inherit;color:inherit;text-align:left;min-height:58px}
+.attrow .cav{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 15px "Baloo 2";flex:none}
+.attrow b{display:block;font-size:16px}.attrow small{color:var(--mute);font-size:13px}
+.attrow .st{margin-left:auto;font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:#F2F2F2;color:#777;white-space:nowrap}
+.attrow .st.ok{background:#DDF5E4;color:#1D6B33}
+.attrow.done{border-color:#9BD8AC;background:#F4FCF6}
+.attmsg{text-align:center;padding:26px 14px}
+.attmsg .big{font-size:64px;line-height:1}
+.attmsg h3{font:800 26px "Baloo 2";color:var(--magenta-d);margin:8px 0 4px}
+.attmsg p{color:var(--mute)}
+.attmsg .cdbtn{margin:14px 6px 0}
+.attconf{position:fixed;inset:0;z-index:320;background:rgba(43,21,48,.55);display:grid;place-items:center;padding:16px}
+.attconf[hidden]{display:none}
+.attconf>div{background:#fff;border-radius:20px;padding:22px;max-width:380px;width:100%;text-align:center}
+.attconf .cav{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 24px "Baloo 2";margin:0 auto 8px}
+.attconf h3{font:800 22px "Baloo 2";color:var(--ink)}
+.attconf p{color:var(--mute);margin:4px 0 14px}
+/* MIS QR + LokOS panels */
+.qrov{position:fixed;inset:0;z-index:260;background:rgba(43,21,48,.6);display:grid;place-items:center;padding:12px}
+.qrov[hidden]{display:none}
+.qrbox{background:#fff;border-radius:20px;width:min(720px,100%);max-height:92vh;overflow:auto;padding:18px 20px;position:relative}
+.qrbox h3{font:800 22px "Baloo 2";color:var(--magenta-d);padding-right:40px}
+.qrbox .x{position:absolute;right:12px;top:10px;width:40px;height:40px;border-radius:50%;border:0;background:#F6E9F0;font-size:20px;cursor:pointer}
+.qrbox .sub{color:var(--mute);font-size:14px;margin-bottom:10px}
+.qrcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+.qrcard{border:2px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.qrcard.hot{border-color:var(--magenta);box-shadow:0 0 0 4px #F7D6E6}
+.qrcard h4{font:800 19px "Baloo 2";color:var(--c)}
+.qrcard canvas{width:100%;max-width:230px;height:auto;image-rendering:pixelated;margin:6px auto;display:block}
+.qrcard .dl{font-size:12.5px;font-weight:700;color:#1D6B33;min-height:18px}
+.qrcard .dl.no{color:#B3261E}
+.lkarea{width:100%;min-height:120px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:600 15px Hind}
+.lkwarn{font-size:13px;color:#9A5B00;margin-top:6px}
+</style>
+<section class="blk" id="coord"><div class="wrap">
+  <div class="sh"><h2>Mela Co-ordinator</h2><p>Every Mela Co-ordinator's allotted SHGs (Sales Tracker sheet), day-wise stall sales, bus and stay in one place, with the day's check-in / check-out (QR), the daily bus and accommodation report, and LokOS attendance of their stalls.</p></div>
+  <div class="cohelp"><span style="font-size:28px">🧑‍💼</span><div><b>Co-ordinators:</b> tap your own card → <b>✍ Daily report</b> → tick for each of your participants: took the bus, reached accommodation, returned to the mela ground → <b>Save</b>.<br><b>Check-in / check-out:</b> from Day 5 (22 Dec) to Day 12 (29 Dec), scan the QR at the MIS desk (2:00 PM check-in, 8:00 PM check-out) and tap your name.</div></div>
+  <div class="cotools"><div class="codays" id="coDays" role="tablist" aria-label="Mela day"></div></div>
+  <div class="grid kpis cokpis" id="coKpis"></div>
+  <div class="card chart">
+    <h3>District-wise co-ordinator report <span class="note" id="coDayLbl"></span></h3>
+    <p>Tap a district to see only its co-ordinators below.</p>
+    <div class="scroll"><table class="codt" id="coDist"></table></div>
+  </div>
+  <div class="card chart" style="margin-top:14px">
+    <h3>Co-ordinators</h3>
+    <div class="cotools" style="margin-top:8px">
+      <input id="coQ" type="search" placeholder="Search co-ordinator, block, SHG or stall…" aria-label="Search co-ordinators">
+      <select id="coD" aria-label="District"><option value="">All districts</option></select>
+      <select id="coS" aria-label="Status"><option value="">All status</option><option value="noin">Not checked in</option><option value="noout">Not checked out</option><option value="norep">Daily report not done</option><option value="lok">LokOS attendance pending</option><option value="nosale">No sales on this day</option></select>
+    </div>
+    <p class="fcount" id="coCount"></p>
+    <div class="cogrid" id="coGrid"></div>
+  </div>
+</div></section>
+
 <!-- ---------- SALES ---------- -->
 <style>
 .salescard{padding:26px;text-align:center;background:linear-gradient(120deg,#FFF1D6,#FFE0EE);border:1px solid #F6C8DB}
@@ -1126,7 +1263,7 @@ dialog#dlg[open]{animation:dpop .35s cubic-bezier(.2,1.4,.4,1)}
 .stt.v{background:#D8F3DC;color:#1B4332}.stt.p{background:#FFE5D0;color:#9C4A00}.stt.n{background:#EEE;color:#777}.stt.d{background:#FFF3B0;color:#7A5B00}.stt.s{background:#B7EFC5;color:#10451D}
 .mis-foot{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line);background:#fff;flex-wrap:wrap}
 .mis-foot .info{margin-right:auto;font-size:14px;color:var(--mute)}
-.mtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:92vw}
+.mtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:400;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:92vw}
 @media (max-width:600px){.mis-sum{flex-wrap:nowrap;overflow-x:auto;padding:8px 12px 2px}.mis-sum div{flex:none;padding:5px 10px}.mis-sum b{font-size:17px}.mis-tools{padding:8px 12px}.mis-tools select{flex:1 1 40%}.mis-body{padding:8px}.mis-head{padding:10px 12px}.mis-head h3{font-size:19px}.mis-head h3 small{display:none}.misbtn{padding:3px 12px 3px 3px!important}}
 .crore{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(43,21,48,.55)}
 .crore div{background:#fff;border-radius:24px;padding:30px 34px;text-align:center;max-width:420px;animation:pop .5s;box-shadow:0 0 0 8px var(--marigold)}
@@ -1297,7 +1434,7 @@ const coYes=g=>D.coords.filter(c=>(!g||c[0]===g)&&/^y/i.test(String(c[4]||"").tr
 const coAcc=g=>D.coords.filter(c=>(!g||c[0]===g)&&String(c[5]||"").trim()).length;
 
 /* ---------------- render ---------------- */
-function render(){kpis();chartsDraw();districts();ground();stay();busView();foodView();catCards();products();depts();findInit();salesView();refreshOpenModal()}
+function render(){try{coView();attRender()}catch(e){console.warn("co-ordinator view:",e)}kpis();chartsDraw();districts();ground();stay();busView();foodView();catCards();products();depts();findInit();salesView();refreshOpenModal()}
 
 function kpis(){
   const st=D.stalls, b=st.filter(s=>s.n>0).length;
@@ -1506,7 +1643,7 @@ function goHome(){document.body.classList.add("landing");history.pushState(null,
 addEventListener("popstate",()=>{const h=location.hash.slice(1);if(h&&document.getElementById(h)&&h!=="top")enterDash(h,true);else{document.body.classList.add("landing");window.scrollTo(0,0)}});
 document.getElementById("dashHome").addEventListener("click",goHome);
 /* share links: ?open=salesmap opens Mela Sales with the Ground Stall Sales Map, ?open=<section id> opens that page */
-const OPEN_MAP={salesmap:["sales","map"],tracker:["sales","trk"],sales:["sales"],districtsales:["didi"],stallmap:["map"],find:["find"],products:["products"]};
+const OPEN_MAP={coord:["coord"],coordinator:["coord"],salesmap:["sales","map"],tracker:["sales","trk"],sales:["sales"],districtsales:["didi"],stallmap:["map"],find:["find"],products:["products"]};
 let openPanel=null;
 (function(){const o=(new URLSearchParams(location.search).get("open")||"").toLowerCase();if(!o)return;
   const t=OPEN_MAP[o]||(document.getElementById(o)?[o]:null);if(!t){document.body.classList.add("landing");return}
@@ -2091,7 +2228,8 @@ async function loadSales(){
     const j=await r.json(); const s=j.sales||j; if(s.error) throw new Error(s.error);
     SR=applySavedOverlay((s.rows||[]).map(x=>({...x,d:distTitle(x.d),lok:(x.lok||[]).slice(0,MIS_DAYS),ver:(x.ver||[]).slice(0,MIS_DAYS),onl:(x.onl||[]).slice(0,MIS_DAYS)})));
     salesUpd=s.updated||"";FINAL={};(s.final||[]).forEach(f=>FINAL[f.day]=f);
-    toSalesView();
+    if(j.coord&&!j.coord.error){COORD=j.coord;COORD.lok??=[];COORD.vol??=[]}
+    toSalesView();coView();attRender();
   }catch(e){console.warn("SARAS sales sheet:",e)}
 }
 function toSalesView(){
@@ -2129,7 +2267,7 @@ function misOpen(){$m("#mis").hidden=false;document.body.style.overflow="hidden"
   if(misPw){showMisPanel()}else{$m("#misLogin").hidden=false;$m("#misPanel").hidden=true;$m("#misErr").textContent="";$m("#misPwIn").value="";setTimeout(()=>$m("#misPwIn").focus(),50)}}
 function misHide(){$m("#mis").hidden=true;document.body.style.overflow=""}
 function misCloseAll(){autoDraft();if(misEdits.size)toast("📝 Your unsaved entries are kept as a draft");misEdits.clear();misHide()}
-function showMisPanel(){$m("#misLogin").hidden=true;$m("#misPanel").hidden=false;loadDraftIntoEdits();renderMis()}
+function showMisPanel(){$m("#misLogin").hidden=true;$m("#misPanel").hidden=false;loadDraftIntoEdits();renderMis();setTimeout(()=>{try{qrAuto()}catch(e){}},700)}
 $m("#misBtn").addEventListener("click",misOpen);
 $m("#misNav").addEventListener("click",e=>{e.preventDefault();misOpen()});
 $m("#misCancel").onclick=misHide;
@@ -2280,6 +2418,322 @@ function find(){
   document.getElementById("fPrev").disabled=fPage===0;document.getElementById("fNext").disabled=fPage>=pages-1;
 }
 
+/* ================= MELA CO-ORDINATOR ================= */
+let COORD=null, coDay=0, coDistF="";
+const QR_FIRST=5, QR_LAST=12;
+const lc=s=>String(s??"").replace(/\s+/g," ").trim().toLowerCase();
+const istParts=()=>{const p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return p};
+function istDay(){const p=istParts();return Math.round((Date.UTC(+p.year,+p.month-1,+p.day)-Date.UTC(2026,11,18))/864e5)+1}
+const istHour=()=>+istParts().hour%24;
+const coToday=()=>Math.min(MIS_DAYS,Math.max(1,istDay()));
+const dateOfDay=k=>misSub(k)+" 2026";
+const coKey=c=>lc(c.g)+"|"+lc(c.name);
+const pKey=p=>lc(p.g)+"|"+lc(p.stall)+"|"+lc(p.member);
+let CO_CACHE=null;
+const nShg=s=>lc(s).replace(/\(.*?\)/g,"").replace(/[^a-z0-9]/g,"");
+const nName=s=>lc(s).replace(/^md\.?\s*/,"").replace(/[^a-z]/g,"");
+/* Mela Co-ordinators = column "Allotted To (Co-ordinator)" of the Stall-wise Sales Tracker; their SHGs, stalls and sales come from the same rows */
+function coList(){
+  if(CO_CACHE&&CO_CACHE.d===D&&CO_CACHE.sr===SR)return CO_CACHE.list;
+  const by={},list=[];
+  SR.forEach(r=>{const name=String(r.co||"").replace(/\s+/g," ").trim();if(!name)return;const g=distTitle(r.d);const k=lc(g)+"|"+lc(name);
+    let o=by[k];if(!o){o=by[k]={g,name,k,sr:[],blocks:{}};list.push(o)}o.sr.push(r);const b=String(r.b||"").trim();if(b)o.blocks[b]=(o.blocks[b]||0)+1});
+  /* registration participants → co-ordinator: same district + SHG name first, else the ground stall */
+  const shgO={},stO={};
+  list.forEach(o=>{const bl=Object.entries(o.blocks).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);o.block=bl.slice(0,2).join(", ")+(bl.length>2?` +${bl.length-2} more`:"");
+    o.shgs=[...new Set(o.sr.map(r=>r.shg).filter(Boolean))];o.stalls=[...new Set(o.sr.map(r=>String(r.gs||"").trim().toUpperCase()).filter(x=>/^[A-Z]+-\d+/.test(x)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+    o.sr.forEach(r=>{shgO[lc(o.g)+"|"+nShg(r.shg)]??=o;const gs=String(r.gs||"").trim().toUpperCase();if(gs)stO[gs]??=o});o.people=[];o.ps=[]});
+  D.people.forEach(p=>{const o=shgO[lc(p.g)+"|"+nShg(p.shg)]||stallsOf(p).map(s=>stO[s]).find(Boolean);if(!o)return;o.people.push(p);if(p.member)o.ps.push(p)});
+  /* phone and own stay from the registration sheet's co-ordinator list, matched by name */
+  list.forEach(o=>{const n=nName(o.name),t=lc(o.name).split(" ").filter(x=>x.length>2);
+    const c=(D.coords||[]).find(c=>lc(c[0])===lc(o.g)&&nName(c[2])===n)||(D.coords||[]).find(c=>lc(c[0])===lc(o.g)&&t.length>1&&t.filter(w=>lc(c[2]).includes(w)).length>=2);
+    o.phone=c?c[3]:"";o.stay=c?/^y/i.test(String(c[4]||"")):false;o.acc=c?c[5]||"":"";o.bed=c?c[6]||"":""});
+  list.sort((a,b)=>DIST.indexOf(a.g)-DIST.indexOf(b.g)||a.name.localeCompare(b.name));
+  CO_CACHE={d:D,sr:SR,list};return list;
+}
+const coSales=(o,day)=>{let v=0,pd=0;o.sr.forEach(r=>{for(let i=0;i<MIS_DAYS;i++){if(day&&i!==day-1)continue;if(r.ver[i]!=null)v+=r.ver[i];else if(r.lok[i]!=null)pd+=r.lok[i]}});return{v,pd}};
+/* check-in / check-out */
+function attOf(o,day,type){if(!COORD)return null;const a=COORD.att.find(x=>x[0]===day&&x[1]===type&&lc(x[2])===lc(o.name)&&lc(x[3])===lc(o.g));return a?a[4]:null}
+const tShort=t=>{const m=String(t||"").match(/(\d{1,2}:\d{2}\s*[ap]m)/i);return m?m[1].toUpperCase():String(t||"")};
+/* daily bus / accommodation report */
+function dailyOf(o,day){const m={};let t="";if(COORD)COORD.daily.forEach(x=>{if(x[0]===day&&lc(x[1])===lc(o.name)&&lc(x[2])===lc(o.g)){m[lc(x[3])]=[x[4],x[5],x[6]];t=x[7]}});return{m,t}}
+const needsDaily=p=>!!(p.bus||p.acc);
+/* LokOS attendance: tab "Attendence of Particpants on LokOS" (and "Attendance of Volunteer") of the Sales Tracker sheet.
+   Each row: stall + 12 day marks (1 present · A absent · - not in that day's list). A stall is pending on a day when any of its rows is A. */
+const stKey=s=>{s=String(s??"").trim().toUpperCase().replace(/^STALL\s*(NO\.?)?\s*/,"");return /^\d+$/.test(s)?String(+s):s};
+const rowKeys=r=>[stKey(r.gs),stKey(r.k)].filter(Boolean);
+function lkIndex(kind){const rows=(COORD&&COORD[kind])||[];const by={},days=new Set();rows.forEach(x=>{const k=stKey(x[0]);(by[k]??=[]).push(x);for(let i=0;i<MIS_DAYS;i++)if(/[1A]/i.test(x[2][i]||""))days.add(i+1)});return{by,days:[...days].sort((a,b)=>a-b)}}
+let LKI=null,VLI=null,LK_SRC=null;
+function lkReady(){if(LK_SRC!==COORD){LK_SRC=COORD;LKI=lkIndex("lok");VLI=lkIndex("vol")}}
+const lkDays=()=>{lkReady();return LKI.days};
+/* status of one sales row (= one SHG/stall) on a day: "P" present, "A" absent, "" no data */
+function lkSt(r,day,vol){lkReady();const I=vol?VLI:LKI;if(!I.days.includes(day))return"";const xs=rowKeys(r).flatMap(k=>I.by[k]||[]);if(!xs.length)return vol?"":"P";
+  return xs.some(x=>/a/i.test(x[2][day-1]||""))?"A":xs.some(x=>x[2][day-1]==="1")?"P":(vol?"":"P")}
+function lkRow(r,upto,vol){lkReady();const ds=(vol?VLI:LKI).days.filter(d=>!upto||d<=upto);let a=0,n=0;ds.forEach(d=>{const t=lkSt(r,d,vol);if(t){n++;if(t==="P")a++}});return{att:a,of:n}}
+function lkCo(o,upto){let a=0,n=0;o.sr.forEach(r=>{const x=lkRow(r,upto);a+=x.att;n+=x.of});return{att:a,of:n}}
+const lkPendCo=(o,day)=>o.sr.filter(r=>lkSt(r,day)==="A");
+const frac=(a,n,suf="")=>{if(!n)return`<span class="cofrac"><small>—</small></span>`;const p=a/n;return`<span class="cofrac ${p>=.999?"ok":p>=.6?"mid":"lo"}">${a}<small>/${n}${suf}</small></span>`};
+
+function coDayBtns(){
+  const t=coToday();if(!coDay)coDay=t;
+  document.getElementById("coDays").innerHTML=Array.from({length:MIS_DAYS},(_,i)=>i+1).map(k=>`<button type="button" class="${k===coDay?"on":""} ${k>=QR_FIRST&&k<=QR_LAST?"qd":""}" data-d="${k}" ${k>t?"disabled style='opacity:.45'":""} title="${k>=QR_FIRST&&k<=QR_LAST?"QR check-in day":""}">Day ${k}<small>${misSub(k)}</small></button>`).join("");
+}
+function coStats(o,day){
+  const inT=attOf(o,day,"IN"),outT=attOf(o,day,"OUT"),rep=dailyOf(o,day),need=o.ps.filter(needsDaily);
+  let b=0,a=0,r=0,nb=0,na=0;need.forEach(p=>{const x=rep.m[pKey(p)];if(p.bus){nb++;if(x&&x[0])b++}if(p.acc){na++;if(x&&x[1])a++;if(x&&x[2])r++}});
+  const lkp=lkDays().includes(day)?lkPendCo(o,day).length:null;
+  return{inT,outT,rep:!!rep.t,repT:rep.t,need:need.length,b,nb,a,na,r,lkp};
+}
+function coView(){
+  if(!D||!document.getElementById("coGrid"))return;
+  const list=coList(),day=coDay||coToday();coDayBtns();
+  const qrDay=day>=QR_FIRST&&day<=QR_LAST;
+  const all=list.map(o=>({o,s:coStats(o,day)}));
+  const sum=f=>all.reduce((x,y)=>x+f(y),0);
+  const inN=all.filter(x=>x.s.inT).length,outN=all.filter(x=>x.s.outT).length,repN=all.filter(x=>x.s.rep).length;
+  const tb=sum(x=>x.s.b),tnb=sum(x=>x.s.nb),ta=sum(x=>x.s.a),tna=sum(x=>x.s.na);
+  const lkUp=lkDays().includes(day), lkN=lkUp?list.reduce((a,o)=>a+lkPendCo(o,day).length,0):0;
+  const sv=list.reduce((x,o)=>x+coSales(o).v,0),svd=list.reduce((x,o)=>{const y=coSales(o,day);x.v+=y.v;x.pd+=y.pd;return x},{v:0,pd:0});
+  document.getElementById("coDayLbl").textContent=`· Day ${day}, ${dateOfDay(day)}`;
+  document.getElementById("coKpis").innerHTML=[
+    ["Co-ordinators",list.length,`${list.reduce((x,o)=>x+o.ps.length,0)} participants under them`,"#1E3A8A"],
+    ["Checked in",qrDay?`${inN}<small style="font-size:.5em;color:var(--mute)"> / ${list.length}</small>`:"—",qrDay?`Day ${day} · QR from 2:00 PM`:"QR check-in runs Day 5 – Day 12","#2E8B3E",qrDay?inN/Math.max(1,list.length):null],
+    ["Checked out",qrDay?`${outN}<small style="font-size:.5em;color:var(--mute)"> / ${list.length}</small>`:"—",qrDay?`Day ${day} · QR from 8:00 PM`:"QR check-out runs Day 5 – Day 12","#C08A00",qrDay?outN/Math.max(1,list.length):null],
+    ["Daily report done",`${repN}<small style="font-size:.5em;color:var(--mute)"> / ${list.length}</small>`,`bus ${tb}/${tnb} · stay ${ta}/${tna}`,"#B0156A",repN/Math.max(1,list.length)],
+    ["LokOS attendance pending",lkUp?lkN:"—",lkUp?`SHG stalls absent on Day ${day}`:`Day ${day} not in the LokOS attendance sheet yet`,"#B3261E"],
+    ["Sales on Day "+day,`${crL(svd.v)}`,svd.pd?`+ ${crL(svd.pd)} awaiting verification`:"verified","#0E8F86"],["Verified sales",`${crL(sv)}`,"all days","#2E8B3E"]]
+    .map(([t,v,s,c,pp])=>`<div class="card kpi" style="--c:${c}"><small>${t}</small><b class="num">${v}</b><span>${s}</span>${pp!=null?`<div class="bar"><i style="width:${Math.min(100,pp*100)}%"></i></div>`:""}</div>`).join("");
+  /* district table */
+  const gs=DIST.filter(g=>list.some(o=>o.g===g));
+  const dRow=(g,xs,tot)=>{const s=f=>xs.reduce((a,y)=>a+f(y),0),n=xs.length,lk=s(x=>x.s.lkp||0),sl=xs.reduce((a,x)=>a+coSales(x.o).v,0);
+    return `<tr ${tot?'class="tot"':`data-g="${esc(g)}"`}><td>${tot?"Total":`<span class="pill" style="--c:${COL[g]}">${esc(g)}</span>`}</td><td class="n">${n}</td><td class="n">${s(x=>x.o.ps.length)}</td><td class="n">${s(x=>x.o.stalls.length)}</td>
+      <td class="n">${qrDay?frac(xs.filter(x=>x.s.inT).length,n):"—"}</td><td class="n">${qrDay?frac(xs.filter(x=>x.s.outT).length,n):"—"}</td>
+      <td class="n">${frac(xs.filter(x=>x.s.rep).length,n)}</td><td class="n">${frac(s(x=>x.s.b),s(x=>x.s.nb))}</td><td class="n">${frac(s(x=>x.s.a),s(x=>x.s.na))}</td><td class="n">${s(x=>x.s.r)}</td>
+      <td class="n">${lkUp?(lk?`<span class="cofrac lo">${lk}</span>`:'<span class="cofrac ok">0</span>'):"—"}</td><td class="n">${crL(xs.reduce((a,x)=>a+coSales(x.o,day).v+coSales(x.o,day).pd,0))}</td><td class="n">${crL(sl)}</td></tr>`};
+  document.getElementById("coDist").innerHTML=`<tr><th>District</th><th class="n">Co-ord.</th><th class="n">Participants</th><th class="n">Stalls</th><th class="n">Checked in</th><th class="n">Checked out</th><th class="n">Report done</th><th class="n">🚌 Took bus</th><th class="n">🏨 Reached stay</th><th class="n">↩ Returned</th><th class="n">LokOS pending</th><th class="n">Sales Day ${day}</th><th class="n">Verified (all days)</th></tr>`
+    +gs.map(g=>dRow(g,all.filter(x=>x.o.g===g))).join("")+dRow("",all,true);
+  /* cards */
+  const q=lc(document.getElementById("coQ").value),f=document.getElementById("coD").value,st=document.getElementById("coS").value;
+  const show=all.filter(({o,s})=>(!f||o.g===f)&&(!q||lc([o.name,o.block,o.g,o.shgs.join(" "),o.stalls.join(" ")].join(" ")).includes(q))
+    &&(!st||(st==="noin"&&qrDay&&!s.inT)||(st==="noout"&&qrDay&&!s.outT)||(st==="norep"&&!s.rep&&s.need)||(st==="lok"&&s.lkp)||(st==="nosale"&&!(coSales(o,day).v+coSales(o,day).pd))));
+  document.getElementById("coCount").textContent=`${show.length} of ${list.length} co-ordinators · Day ${day}`;
+  const t=coToday();
+  document.getElementById("coGrid").innerHTML=show.length?show.map(({o,s})=>{const sl=coSales(o),lk=lkCo(o);
+    const strip=Array.from({length:QR_LAST-QR_FIRST+1},(_,i)=>i+QR_FIRST).map(k=>{const a=attOf(o,k,"IN"),b=attOf(o,k,"OUT");const c=k>t?"fu":a&&b?"io":a?"in":b?"io":(k<t||istHour()>=14?"no":"fu");
+      return `<i class="${c} ${k===day?"sel":""}" title="Day ${k} (${misSub(k)}): ${a?"in "+tShort(a):"not checked in"}${b?" · out "+tShort(b):""}">${k}</i>`}).join("");
+    return `<button type="button" class="cocard" style="--c:${COL[o.g]||"#888"}" data-co="${esc(o.k)}">
+      <div class="cohd"><span class="cav">${esc(initials(o.name))}</span><div><b>${esc(o.name)}</b><small>${esc(o.block||"—")} · ${esc(o.g)}</small></div></div>
+      <div class="cost"><div><b>${o.shgs.length}</b><small>SHGs</small></div><div><b>${o.stalls.length}</b><small>Stalls</small></div><div><b>${o.ps.length}</b><small>Members</small></div><div><b>${crL(coSales(o,day).v+coSales(o,day).pd)}</b><small>Day ${day} sales</small></div></div>
+      <div class="coatt">Check-in <span style="flex:none"></span>${strip}</div>
+      <div class="cobadge">${qrDay?(s.inT?`<span class="g">✓ In ${esc(tShort(s.inT))}</span>`:'<span class="r">Not checked in</span>')+(s.outT?`<span class="g">✓ Out ${esc(tShort(s.outT))}</span>`:""):""}
+        ${s.need?(s.rep?`<span class="g">✓ Report · bus ${s.b}/${s.nb} · stay ${s.a}/${s.na}</span>`:'<span class="y">Daily report pending</span>'):'<span>No bus / stay to report</span>'}
+        ${s.lkp?`<span class="r">LokOS pending: ${s.lkp} stall${s.lkp>1?"s":""}</span>`:""}${lk.of?`<span>LokOS present ${lk.att}/${lk.of} SHG-days</span>`:""}<span>Total ${crL(sl.v)}</span></div>
+    </button>`}).join(""):`<div class="coempty">${list.length?"No co-ordinator matches these filters.":"Co-ordinator list not loaded yet."}</div>`;
+}
+document.getElementById("coDays").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b||b.disabled)return;coDay=+b.dataset.d;coView()});
+["coQ","coD","coS"].forEach(id=>document.getElementById(id).addEventListener("input",coView));
+document.getElementById("coDist").addEventListener("click",e=>{const r=e.target.closest("tr[data-g]");if(!r)return;const s=document.getElementById("coD");s.value=s.value===r.dataset.g?"":r.dataset.g;coView();document.getElementById("coGrid").scrollIntoView({behavior:"smooth",block:"start"})});
+document.getElementById("coGrid").addEventListener("click",e=>{const b=e.target.closest("[data-co]");if(b)openCoord(b.dataset.co)});
+(function(){const s=document.getElementById("coD");s.innerHTML+=DIST.map(g=>`<option>${esc(g)}</option>`).join("")})();
+
+/* ---- co-ordinator pop-up ---- */
+const cdEdit={};          /* unsaved ticks: "coKey|day" → {pkey:[b,a,r]} */
+function openCoord(k,tab,nest){
+  const o=coList().find(x=>x.k===k);if(!o)return;
+  const t=coToday();let day=Math.min(coDay||t,t);const view=tab||"over";
+  const c=COL[o.g]||"#888",sl=coSales(o),lk=lkCo(o);
+  const tabs=`<div class="codays" style="margin-bottom:10px">${[["over","📋 Overview"],["rep","✍ Daily report"],["att","🕑 Attendance"]].map(([v,l])=>`<button type="button" class="${v===view?"on":""}" data-cotab="${v}">${l}</button>`).join("")}</div>`;
+  let h=tabs;
+  if(view==="over"){
+    /* SHG-wise, day-wise: sales of each day (verified, else LokOS figure awaiting verification) + LokOS attendance mark */
+    const days=Array.from({length:t},(_,i)=>i+1);
+    const cell=(r,d)=>{const i=d-1,v=r.ver[i],l=r.lok[i],st=lkSt(r,d),vs=lkSt(r,d,true);
+      const amtTxt=v!=null?`<b>${fmt(v)}</b>`:l!=null?`<i title="awaiting verification">${fmt(l)}</i>`:"<span class='na'>–</span>";
+      return `<td class="n ${d===day?"dsel":""} ${st==="A"?"dab":""}" title="Day ${d}: ${st==="A"?"LokOS attendance pending":st==="P"?"LokOS attendance done":"no LokOS attendance data"}${vs?" · volunteer "+(vs==="A"?"absent":"present"):""}">${amtTxt}${st==="A"?'<span class="dmk">A</span>':st==="P"?'<span class="dmk ok">✓</span>':""}</td>`};
+    const srs=[...o.sr].sort((a,b)=>String(a.gs).localeCompare(String(b.gs),undefined,{numeric:true}));
+    const tot=d=>o.sr.reduce((a,r)=>a+(r.ver[d-1]??r.lok[d-1]??0),0);
+    const stRows=srs.map(r=>{const x=lkRow(r),vx=lkRow(r,0,true),all=r.ver.reduce((a,v,i)=>a+(v??r.lok[i]??0),0);
+      return `<tr><td>${r.gs?`<span class="chip" data-stall="${esc(String(r.gs).toUpperCase())}" style="cursor:pointer">${esc(r.gs)}</span>`:""}<small class="note"> LokOS ${esc(r.k)}</small></td><td>${esc(r.shg)}<small class="note" style="display:block">${esc(r.b||"")}</small></td>${days.map(d=>cell(r,d)).join("")}<td class="n"><b>${fmt(all)}</b></td><td class="n">${frac(x.att,x.of)}</td><td class="n">${vx.of?frac(vx.att,vx.of):"—"}</td></tr>`}).join("");
+    const stHead=`<tr><th>Stall</th><th>SHG</th>${days.map(d=>`<th class="n ${d===day?"dsel":""}">D${d}<small style="display:block;font-weight:500">${misSub(d)}</small></th>`).join("")}<th class="n">Total ₹</th><th class="n">LokOS present</th><th class="n">Volunteer present</th></tr>`;
+    const stFoot=`<tr class="tot"><td colspan="2">Total</td>${days.map(d=>`<td class="n ${d===day?"dsel":""}"><b>${fmt(tot(d))}</b></td>`).join("")}<td class="n"><b>${fmt(days.reduce((a,d)=>a+tot(d),0))}</b></td><td class="n">${frac(lk.att,lk.of)}</td><td></td></tr>`;
+    const pend=lkPendCo(o,day);
+    const bs=[...new Set(o.ps.map(p=>p.bus).filter(Boolean))].sort((a,b)=>busNo(a)-busNo(b));
+    const vs={};o.ps.forEach(p=>{if(p.acc)vs[p.acc]=(vs[p.acc]||0)+1});
+    h+=`<div class="mini"><div><b>${o.shgs.length}</b><small>SHGs</small></div><div><b>${o.stalls.length}</b><small>Stalls</small></div><div><b>${o.ps.length}</b><small>Members</small></div><div><b>${crL(sl.v)}</b><small>Verified sales</small></div><div><b>${crL(sl.pd)}</b><small>Awaiting verification</small></div><div><b>${crL(coSales(o,day).v+coSales(o,day).pd)}</b><small>Sales on Day ${day}</small></div><div><b>${lk.of?Math.round(lk.att/lk.of*100)+"%":"—"}</b><small>LokOS attendance<br>(${lk.att}/${lk.of} SHG-days)</small></div></div>
+      ${lkDays().includes(day)?(pend.length?`<div class="warn"><i class="fa-solid fa-triangle-exclamation"></i><div><b>LokOS attendance pending on Day ${day}:</b> ${pend.map(r=>esc((r.gs||"")+" "+r.shg)).join(", ")}</div></div>`:`<p class="note" style="color:#1D6B33;font-weight:700">✓ LokOS attendance done for all SHGs on Day ${day}</p>`):""}
+      <p class="note" style="margin:6px 0">${esc(o.block||"")} · ${esc(o.g)}${o.phone?` · <a class="call" href="tel:${esc(telOf(o.phone))}"><i class="fa-solid fa-phone"></i> ${esc(o.phone)}</a>`:""}${o.stay?` · own stay: ${esc(o.acc||"needed")}${o.bed?" · bed "+esc(o.bed):""}`:""}</p>
+      ${bs.length?`<h4><i class="fa-solid fa-bus"></i> Buses of the participants</h4><div class="rt">${bs.map(busChip).join("")}</div>`:""}
+      ${Object.keys(vs).length?`<h4><i class="fa-solid fa-hotel"></i> Accommodation</h4><div class="rt">${Object.entries(vs).map(([v,n])=>`<span class="chip" data-venue="${esc(v)}" style="cursor:pointer"><i class="fa-solid ${vIc(v)}" style="color:${vCol(v)}"></i>${esc(v)} — <b>${n}</b></span>`).join("")}</div>`:""}
+      <h4><i class="fa-solid fa-store"></i> SHG-wise day-wise sales (₹) · LokOS attendance</h4><p class="note">Bold = verified · <i>italic</i> = LokOS figure awaiting verification · <span class="dmk">A</span> = LokOS attendance pending · <span class="dmk ok">✓</span> = done · Day ${day} highlighted</p><div class="scroll"><table class="tbl cosd">${stHead}${stRows}${stFoot}</table></div>
+      ${o.ps.length?`<h4><i class="fa-solid fa-users"></i> Participants (${o.ps.length})</h4>${stallGroups(o.ps)}`:""}`;
+  }else if(view==="att"){
+    h+=`<div class="scroll"><table class="tbl atttbl"><tr><th>Day</th><th>Date</th><th>Check-in</th><th>Check-out</th><th>Daily report</th><th class="n">Sales ₹</th><th class="n">LokOS pending</th></tr>${Array.from({length:MIS_DAYS},(_,i)=>i+1).map(k=>{const a=attOf(o,k,"IN"),b=attOf(o,k,"OUT"),r=dailyOf(o,k),q=k>=QR_FIRST&&k<=QR_LAST,fu=k>t;
+      const lkp=lkDays().includes(k)?lkPendCo(o,k).map(r=>r.gs||r.shg):null;
+      return `<tr><td>Day ${k}</td><td>${misSub(k)}</td><td class="${fu?"fu":a?"ok":q?"no":"fu"}">${a?"✓ "+esc(tShort(a)):q?(fu?"":"✗"):"no QR"}</td><td class="${fu?"fu":b?"ok":q?"no":"fu"}">${b?"✓ "+esc(tShort(b)):q?(fu?"":"✗"):"no QR"}</td><td class="${r.t?"ok":fu?"fu":"no"}">${r.t?"✓ "+esc(tShort(r.t)):fu?"":"—"}</td><td class="n">${fmt(o.sr.reduce((x,r)=>x+(r.ver[k-1]??r.lok[k-1]??0),0))}</td><td class="n">${lkp?(lkp.length?`<span style="color:#B3261E">${esc(lkp.join(", "))}</span>`:"✓ none"):"—"}</td></tr>`}).join("")}</table></div>
+      <p class="note">Check-in / check-out by QR from Day ${QR_FIRST} (${misSub(QR_FIRST)}) to Day ${QR_LAST} (${misSub(QR_LAST)}).</p>`;
+  }else{
+    const ek=o.k+"|"+day,saved=dailyOf(o,day),ed=cdEdit[ek]||{};
+    const need=o.ps.filter(needsDaily),rest=o.ps.length-need.length;
+    const cur=p=>{const k=pKey(p);return ed[k]||saved.m[k]||[0,0,0]};
+    h+=`<div class="codays" style="margin-bottom:6px" data-cdday>${Array.from({length:t},(_,i)=>i+1).filter(k=>k>=Math.max(1,t-6)).map(k=>`<button type="button" class="${k===day?"on":""}" data-cdd="${k}">Day ${k}<small>${misSub(k)}</small></button>`).join("")}</div>
+      <p class="note">${saved.t?`✓ Saved for Day ${day} at ${esc(tShort(saved.t))} — you can change and save again.`:`Not reported yet for Day ${day} (${dateOfDay(day)}).`} ${rest?`${rest} member${rest>1?"s have":" has"} no bus and no stay, so nothing to report for them.`:""}</p>
+      ${need.length?`<div class="cdbar"><button type="button" class="mbtn alt" data-cdall="0">🚌 Tick all bus</button><button type="button" class="mbtn alt" data-cdall="1">🏨 Tick all reached</button><button type="button" class="mbtn alt" data-cdall="2">↩ Tick all returned</button></div>
+      <div class="scroll"><table class="cdform"><tr><th>Participant</th><th>🚌 Took bus</th><th>🏨 Reached accommodation</th><th>↩ Returned to mela<br><small style="font-weight:500">(optional)</small></th></tr>
+      ${need.map(p=>{const v=cur(p),k=esc(pKey(p));return `<tr><td><b>${esc(p.member)}</b><small>${esc(p.shg||"")} · ${esc(p.stall||"—")}</small><small>${p.bus?"🚌 "+esc(p.bus):""}${p.acc?" · 🏨 "+esc(p.acc)+(p.bed?" "+esc(p.bed):""):""}</small></td>
+        <td>${p.bus?`<input type="checkbox" data-cdk="${k}" data-cdi="0" ${v[0]?"checked":""} aria-label="Took bus">`:'<span class="na">no bus</span>'}</td>
+        <td>${p.acc?`<input type="checkbox" data-cdk="${k}" data-cdi="1" ${v[1]?"checked":""} aria-label="Reached accommodation">`:'<span class="na">no stay</span>'}</td>
+        <td>${p.acc?`<input type="checkbox" data-cdk="${k}" data-cdi="2" ${v[2]?"checked":""} aria-label="Returned to mela">`:'<span class="na">—</span>'}</td></tr>`}).join("")}</table></div>
+      <div class="cdsave"><span id="cdInfo">${Object.keys(ed).length?Object.keys(ed).length+" change(s) not saved yet":"Tick and press Save"}</span><button type="button" class="cdbtn" id="cdSave" data-co="${esc(o.k)}" data-day="${day}">☁ Save Day ${day} report</button></div>`
+      :`<p class="note">None of this co-ordinator's participants has a bus or a stay allotted, so there is nothing to report.</p>`}`;
+  }
+  openModal(o.name,c,h,{icon:"fa-user-tie",sub:`Mela Co-ordinator · ${o.block||""} · ${o.g}`,nest,re:()=>openCoord(k,view,nest)});
+  const mb=document.getElementById("mb");
+  mb.querySelectorAll("[data-cotab]").forEach(b=>b.onclick=()=>openCoord(k,b.dataset.cotab,nest));
+  mb.querySelectorAll("[data-cdd]").forEach(b=>b.onclick=()=>{coDay=+b.dataset.cdd;openCoord(k,"rep",nest)});
+  const setInfo=()=>{const n=Object.keys(cdEdit[o.k+"|"+day]||{}).length,i=document.getElementById("cdInfo");if(i)i.textContent=n?n+" change(s) not saved yet":"Tick and press Save"};
+  mb.querySelectorAll("[data-cdk]").forEach(cb=>cb.onchange=()=>{const ek=o.k+"|"+day,p=o.ps.find(x=>pKey(x)===cb.dataset.cdk);const saved=dailyOf(o,day).m[cb.dataset.cdk]||[0,0,0];
+    const e=(cdEdit[ek]??={});const v=(e[cb.dataset.cdk]||[...saved]).slice();v[+cb.dataset.cdi]=cb.checked?1:0;e[cb.dataset.cdk]=v;if(p)setInfo()});
+  mb.querySelectorAll("[data-cdall]").forEach(b=>b.onclick=()=>{const i=b.dataset.cdall;const boxes=[...mb.querySelectorAll(`[data-cdi="${i}"]`)];const on=!boxes.every(x=>x.checked);boxes.forEach(x=>{if(x.checked!==on){x.checked=on;x.onchange()}})});
+  const sv=document.getElementById("cdSave");if(sv)sv.onclick=()=>saveDaily(o,day,sv);
+}
+async function saveDaily(o,day,btn){
+  const ek=o.k+"|"+day,saved=dailyOf(o,day).m,ed=cdEdit[ek]||{};
+  const items=o.ps.filter(needsDaily).map(p=>{const k=pKey(p),v=ed[k]||saved[k]||[0,0,0];return{key:k,stall:p.stall,shg:p.shg,member:p.member,b:!!v[0],a:!!v[1],r:!!v[2]}});
+  btn.disabled=true;btn.textContent="Saving…";
+  try{const j=await coordApi({action:"coordDaily",day,name:o.name,dist:o.g,items});
+    const time=j.time||new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
+    COORD.daily=COORD.daily.filter(x=>!(x[0]===day&&lc(x[1])===lc(o.name)&&lc(x[2])===lc(o.g)));
+    items.forEach(it=>COORD.daily.push([day,o.name,o.g,it.key,it.b?1:0,it.a?1:0,it.r?1:0,time]));
+    delete cdEdit[ek];toast(`✅ Day ${day} report saved for ${items.length} participant${items.length>1?"s":""}`);openCoord(o.k,"rep");coView();
+  }catch(e){toast("⚠️ "+e.message);btn.disabled=false;btn.textContent=`☁ Save Day ${day} report`}
+}
+async function coordApi(body){
+  if(TEST||SALES_TEST){await new Promise(r=>setTimeout(r,300));if(body.action==="coordIn"&&!String(body.t||"").startsWith("test"))throw new Error("This QR code is not valid — scan today's QR again");
+    return{ok:true,time:new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})}}
+  const r=await fetch(SALES_API_URL,{method:"POST",body:JSON.stringify(body)});const j=await r.json();if(j.error)throw new Error(j.error);return j}
+
+/* ---- QR check-in / check-out page (opened by scanning the MIS QR) ---- */
+const AQ=new URLSearchParams(location.search);
+const ATT={type:String(AQ.get("att")||"").toUpperCase(),day:+AQ.get("d")||0,t:AQ.get("t")||""};
+let attPage=null,attDist="",attSel=null;
+function attInit(){
+  if(ATT.type!=="IN"&&ATT.type!=="OUT")return;
+  document.body.classList.remove("landing");
+  attPage=document.createElement("div");attPage.className="attpg";attPage.setAttribute("role","dialog");attPage.setAttribute("aria-label","Co-ordinator check-in");
+  attPage.innerHTML=`<div class="atthd"><span class="coins sm"><img src="${LG_TRLM}" alt=""><img src="${LG_NRLM}" alt=""><img src="${LG_SARAS}" alt=""></span>
+    <h2>21<sup>st</sup> Regional SARAS Fair 2026</h2><p>Mela Co-ordinator attendance · Day ${ATT.day} · ${dateOfDay(ATT.day)}</p><span class="atype ${ATT.type==="OUT"?"out":""}">${ATT.type==="IN"?"✅ CHECK-IN":"🏁 CHECK-OUT"}</span></div>
+    <div class="attin" id="attIn"><div class="attmsg"><div class="big">⏳</div><p>Loading the co-ordinator list…</p></div></div>
+    <div class="attconf" id="attConf" hidden></div>`;
+  document.body.append(attPage);document.body.style.overflow="hidden";
+  {const q=new URLSearchParams(location.search);["att","d","t"].forEach(k=>q.delete(k));history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:""))}
+}
+function attRender(){
+  if(!attPage||!D)return;const box=document.getElementById("attIn");if(box.dataset.done)return;
+  const td=istDay();
+  if(ATT.day!==td){box.innerHTML=`<div class="attmsg"><div class="big">📅</div><h3>Old QR code</h3><p>This QR is for Day ${ATT.day} (${dateOfDay(ATT.day)}). Today is Day ${td}. Please scan today's QR at the MIS desk.</p><button class="cdbtn alt" data-attdash>Open Dashboard</button></div>`;return}
+  const list=coList(),q=lc((document.getElementById("attQ")||{}).value);
+  if(!document.getElementById("attQ")){box.innerHTML=`<input id="attQ" type="search" placeholder="🔎 Type your name or block…" aria-label="Search your name"><div class="attchips" id="attCh"></div><div id="attList"></div>`;
+    document.getElementById("attQ").oninput=attRender;
+    document.getElementById("attCh").onclick=e=>{const b=e.target.closest("button");if(!b)return;attDist=b.dataset.g;attRender()}}
+  document.getElementById("attCh").innerHTML=[["","All"],...DIST.filter(g=>list.some(o=>o.g===g)).map(g=>[g,g])].map(([g,l])=>`<button type="button" class="${g===attDist?"on":""}" data-g="${esc(g)}">${esc(l)}</button>`).join("");
+  const show=list.filter(o=>(!attDist||o.g===attDist)&&(!q||lc(o.name+" "+o.block).includes(q)));
+  const gs=DIST.filter(g=>show.some(o=>o.g===g));
+  document.getElementById("attList").innerHTML=show.length?gs.map(g=>`<div class="attg" style="--c:${COL[g]}">${esc(g)}</div>`+show.filter(o=>o.g===g).map(o=>{const t=attOf(o,ATT.day,ATT.type);
+    return `<button type="button" class="attrow ${t?"done":""}" data-ak="${esc(o.k)}"><span class="cav" style="background:${COL[g]}">${esc(initials(o.name))}</span><span><b>${esc(o.name)}</b><small>${esc(o.block||"")}</small></span><span class="st ${t?"ok":""}">${t?"✓ "+esc(tShort(t)):ATT.type==="IN"?"Tap to check in":"Tap to check out"}</span></button>`}).join("")).join("")
+    :`<p class="coempty">No name found. Check the spelling, or ask the MIS desk.</p>`;
+}
+function attAsk(k){
+  const o=coList().find(x=>x.k===k);if(!o)return;const t=attOf(o,ATT.day,ATT.type);const cf=document.getElementById("attConf");attSel=o;
+  cf.innerHTML=`<div><span class="cav" style="background:${COL[o.g]}">${esc(initials(o.name))}</span><h3>${esc(o.name)}</h3><p>${esc(o.block||"")} · ${esc(o.g)}</p>
+    ${t?`<p><b style="color:#1D6B33">Already ${ATT.type==="IN"?"checked in":"checked out"} at ${esc(tShort(t))}</b></p><button class="cdbtn alt" data-attno>Close</button>`
+    :`<p>Mark <b>${ATT.type==="IN"?"CHECK-IN":"CHECK-OUT"}</b> for Day ${ATT.day}?<br>Only tap your own name.</p><button class="cdbtn alt" data-attno>Cancel</button> <button class="cdbtn" data-attyes>✓ Yes, it's me</button>`}</div>`;
+  cf.hidden=false;
+}
+async function attMark(btn){
+  const o=attSel;if(!o)return;btn.disabled=true;btn.textContent="Saving…";
+  try{const j=await coordApi({action:"coordIn",day:ATT.day,type:ATT.type,t:ATT.t,name:o.name,dist:o.g,block:o.block});
+    (COORD??={att:[],daily:[],lok:[],vol:[]}).att.push([ATT.day,ATT.type,o.name,o.g,j.time||""]);
+    document.getElementById("attConf").hidden=true;const box=document.getElementById("attIn");box.dataset.done=1;
+    box.innerHTML=`<div class="attmsg"><div class="big">${ATT.type==="IN"?"✅":"🏁"}</div><h3>${ATT.type==="IN"?"Checked in":"Checked out"}!</h3><p><b>${esc(o.name)}</b> · ${esc(o.g)}<br>Day ${ATT.day} · ${dateOfDay(ATT.day)} · ${esc(tShort(j.time))}</p>
+      <button class="cdbtn" data-attmine="${esc(o.k)}">✍ My daily report</button><button class="cdbtn alt" data-attdash>Open Dashboard</button></div>`;
+  }catch(e){btn.disabled=false;btn.textContent="✓ Yes, it's me";toast("⚠️ "+e.message)}
+}
+function attClose(){if(!attPage)return;attPage.remove();attPage=null;document.body.style.overflow=""}
+document.addEventListener("click",e=>{
+  if(!attPage)return;const r=e.target.closest("[data-ak]");if(r){attAsk(r.dataset.ak);return}
+  if(e.target.closest("[data-attno]")){document.getElementById("attConf").hidden=true;return}
+  const y=e.target.closest("[data-attyes]");if(y){attMark(y);return}
+  const m=e.target.closest("[data-attmine]");if(m){const k=m.dataset.attmine;attClose();enterDash("coord");coDay=coToday();coView();openCoord(k,"rep");return}
+  if(e.target.closest("[data-attdash]")){attClose();enterDash("coord")}
+});
+attInit();
+
+/* ---- MIS: daily QR codes (pop-up from 2 PM and 8 PM) + LokOS pending stalls ---- */
+const QR_LIB="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+let _qrLib=null;const qrLib=()=>_qrLib??=new Promise((res,rej)=>{const s=document.createElement("script");s.src=QR_LIB;s.onload=res;s.onerror=()=>{_qrLib=null;rej(new Error("Could not load the QR tool. Check the internet connection."))};document.head.append(s)});
+const QRDL="rs21_qr_dl_v1";
+const qrDone=(d,t)=>!!(LS.get(QRDL,{})[d+t]);
+const qrUrl=(d,t,tok)=>location.origin+location.pathname+`?att=${t.toLowerCase()}&d=${d}&t=${encodeURIComponent(tok)}`;
+function qrCanvas(text,px){const q=qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount(),m=4,s=Math.max(4,Math.floor(px/(n+2*m)));const c=document.createElement("canvas");c.width=c.height=(n+2*m)*s;
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#2B1530";for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+m)*s,(r+m)*s,s,s);return c}
+let qrOv=null,qrTok={};
+function qrOverlay(){if(qrOv)return qrOv;qrOv=document.createElement("div");qrOv.className="qrov";qrOv.hidden=true;qrOv.innerHTML=`<div class="qrbox" role="dialog" aria-modal="true" aria-labelledby="qrT"><button class="x" data-qrx aria-label="Close">✕</button><div id="qrB"></div></div>`;
+  document.body.append(qrOv);qrOv.addEventListener("click",e=>{if(e.target===qrOv||e.target.closest("[data-qrx]"))qrOv.hidden=true});return qrOv}
+async function openQR(day,hot){
+  const ov=qrOverlay(),B=ov.querySelector("#qrB");ov.hidden=false;
+  const t=coToday();day=day||Math.min(QR_LAST,Math.max(QR_FIRST,t));
+  B.innerHTML=`<h3 id="qrT">📱 Co-ordinator attendance QR · Day ${day}</h3><p class="sub">${dateOfDay(day)} · print or show these at the MIS desk. Co-ordinators scan with the phone camera and tap their own name.</p>
+    <div class="codays" style="margin-bottom:10px">${Array.from({length:QR_LAST-QR_FIRST+1},(_,i)=>i+QR_FIRST).map(k=>`<button type="button" class="${k===day?"on":""}" data-qrd="${k}">Day ${k}<small>${misSub(k)}</small></button>`).join("")}</div>
+    <div id="qrC"><p class="sub">⏳ Getting today's codes…</p></div>`;
+  B.querySelectorAll("[data-qrd]").forEach(b=>b.onclick=()=>openQR(+b.dataset.qrd,hot));
+  try{
+    if(!qrTok[day]){const j=(TEST||SALES_TEST)?{in:"test-in-"+day,out:"test-out-"+day}:await misApi({action:"qr",pw:misPw,day});qrTok[day]=j}
+    await qrLib();const tk=qrTok[day];
+    document.getElementById("qrC").innerHTML=`<div class="qrcards">${[["IN","✅ CHECK-IN","from 2:00 PM","#2E8B3E",tk.in],["OUT","🏁 CHECK-OUT","from 8:00 PM","#C08A00",tk.out]].map(([ty,l,w,c,tok])=>`<div class="qrcard ${hot===ty?"hot":""}" style="--c:${c}"><h4>${l}</h4><p class="sub" style="margin:0">Day ${day} · ${misSub(day)} · ${w}</p><div data-qrimg="${ty}"></div>
+      <div class="dl ${qrDone(day,ty)?"":"no"}">${qrDone(day,ty)?"✓ PDF downloaded":"Not downloaded yet"}</div>
+      <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="mbtn go" data-qrpdf="${ty}">⬇ Download PDF</button><button class="mbtn alt" data-qrcopy="${esc(qrUrl(day,ty,tok))}">🔗 Copy link</button></div></div>`).join("")}</div>
+      <p class="sub" style="margin-top:10px">The pop-up opens by itself in MIS from 2:00 PM (check-in) and 8:00 PM (check-out) every day from Day ${QR_FIRST} to Day ${QR_LAST}, until that day's PDF is downloaded.</p>`;
+    ["IN","OUT"].forEach(ty=>document.querySelector(`[data-qrimg="${ty}"]`).append(qrCanvas(qrUrl(day,ty,ty==="IN"?tk.in:tk.out),460)));
+    document.querySelectorAll("[data-qrpdf]").forEach(b=>b.onclick=()=>xBusy(b,()=>qrPdf(day,b.dataset.qrpdf)));
+    document.querySelectorAll("[data-qrcopy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.qrcopy);toast("🔗 Link copied")}catch(e){prompt("Copy this link",b.dataset.qrcopy)}});
+  }catch(e){document.getElementById("qrC").innerHTML=`<p class="sub" style="color:#B3261E">⚠️ ${esc(e.message)}</p>`}
+}
+async function imgData(src){return new Promise(res=>{const i=new Image();i.onload=()=>{try{const c=document.createElement("canvas");c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext("2d").drawImage(i,0,0);res(c.toDataURL("image/jpeg",.9))}catch(e){res(null)}};i.onerror=()=>res(null);i.src=src})}
+async function qrPdf(day,ty){
+  await loadLib("jspdf");await qrLib();const tk=qrTok[day];const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});
+  const isIn=ty==="IN",col=isIn?[46,139,62]:[192,138,0];
+  doc.setFillColor(126,14,75);doc.rect(0,0,210,38,"F");doc.setFillColor(246,162,26);doc.rect(0,38,210,3,"F");
+  const logo=await imgData("assets/saras_logo.jpg");if(logo)doc.addImage(logo,"JPEG",12,6,26,26);
+  doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(20);doc.text("21st Regional SARAS Fair 2026",logo?44:105,17,logo?{}:{align:"center"});
+  doc.setFont("helvetica","normal");doc.setFontSize(11);doc.text("Hapania International Fair Ground, Agartala  |  18-29 December 2026",logo?44:105,26,logo?{}:{align:"center"});
+  doc.setTextColor(43,21,48);doc.setFont("helvetica","bold");doc.setFontSize(17);doc.text("MELA CO-ORDINATOR ATTENDANCE",105,56,{align:"center"});
+  doc.setFillColor(...col);doc.roundedRect(55,62,100,16,4,4,"F");doc.setTextColor(255,255,255);doc.setFontSize(22);doc.text(isIn?"CHECK-IN":"CHECK-OUT",105,73.5,{align:"center"});
+  doc.setTextColor(43,21,48);doc.setFontSize(15);doc.text(`Day ${day}  |  ${dateOfDay(day)}  |  ${isIn?"from 2:00 PM":"from 8:00 PM"}`,105,89,{align:"center"});
+  const c=qrCanvas(qrUrl(day,ty,isIn?tk.in:tk.out),900);doc.addImage(c.toDataURL("image/png"),"PNG",45,96,120,120);
+  doc.setDrawColor(...col);doc.setLineWidth(1.2);doc.roundedRect(43,94,124,124,4,4);
+  doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text("How to mark your attendance",105,230,{align:"center"});
+  doc.setFont("helvetica","normal");doc.setFontSize(12);
+  ["1.  Open the phone camera and point it at the QR code.","2.  Tap the link that appears.",`3.  Find your name (search or choose your district) and tap it.`,`4.  Press "Yes, it's me". Your ${isIn?"check-in":"check-out"} is saved with the time.`].forEach((l,i)=>doc.text(l,40,240+i*7.5));
+  doc.setFontSize(10);doc.setTextColor(179,38,30);doc.text(`Valid only on ${dateOfDay(day)}. Tap only your own name.`,105,276,{align:"center"});
+  doc.setTextColor(110,90,112);doc.text("Tripura Rural Livelihood Mission  |  Designed by: Debashish Datta",105,288,{align:"center"});
+  doc.save(`SARAS2026_Coordinator_${isIn?"CheckIn":"CheckOut"}_Day${day}.pdf`);
+  const m=LS.get(QRDL,{});m[day+ty]=Date.now();LS.set(QRDL,m);
+  const card=document.querySelector(`[data-qrpdf="${ty}"]`)?.closest(".qrcard");if(card){const d=card.querySelector(".dl");d.className="dl";d.textContent="✓ PDF downloaded"}
+  toast(`✅ ${isIn?"Check-in":"Check-out"} QR PDF for Day ${day} downloaded`);
+}
+/* opens by itself while the MIS panel is open: 2 PM → check-in QR, 8 PM → check-out QR, until downloaded */
+function qrAuto(){
+  if(!misPw||$m("#mis").hidden||$m("#misPanel").hidden)return;if(qrOv&&!qrOv.hidden)return;
+  const d=istDay(),h=istHour();if(d<QR_FIRST||d>QR_LAST)return;
+  const ty=h>=20&&!qrDone(d,"OUT")?"OUT":h>=14&&!qrDone(d,"IN")?"IN":null;if(!ty)return;
+  const k="rs21_qr_shown_"+d+ty+"_"+Math.floor(Date.now()/9e5);if(sessionStorage.getItem(k))return;try{sessionStorage.setItem(k,1)}catch(e){}
+  openQR(d,ty);toast(ty==="IN"?"⏰ 2:00 PM — download today's CHECK-IN QR":"⏰ 8:00 PM — download today's CHECK-OUT QR");
+}
+setInterval(qrAuto,60000);
+
+(function(){const head=document.querySelector("#misPanel .mis-head"),rl=document.getElementById("misReload");
+  const a=document.createElement("button");a.className="mib qrb";a.title="Co-ordinator attendance QR";a.setAttribute("aria-label","Co-ordinator attendance QR");a.textContent="📱";a.onclick=()=>openQR();
+  head.insertBefore(a,rl);})();
 /* ---------------- download any pop-up as PDF or Excel ---------------- */
 const EXPORT_LIBS={xlsx:"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",jspdf:"https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",autotable:"https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"};
 const _libs={};
