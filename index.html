@@ -2228,7 +2228,7 @@ async function loadSales(){
     const j=await r.json(); const s=j.sales||j; if(s.error) throw new Error(s.error);
     SR=applySavedOverlay((s.rows||[]).map(x=>({...x,d:distTitle(x.d),lok:(x.lok||[]).slice(0,MIS_DAYS),ver:(x.ver||[]).slice(0,MIS_DAYS),onl:(x.onl||[]).slice(0,MIS_DAYS)})));
     salesUpd=s.updated||"";FINAL={};(s.final||[]).forEach(f=>FINAL[f.day]=f);
-    if(j.coord&&!j.coord.error){COORD=j.coord;COORD.lok??=[];COORD.vol??=[]}
+    if(j.coord&&!j.coord.error){COORD=j.coord;COORD.pend??={days:[],stalls:{}}}
     toSalesView();coView();attRender();
   }catch(e){console.warn("SARAS sales sheet:",e)}
 }
@@ -2458,18 +2458,17 @@ const tShort=t=>{const m=String(t||"").match(/(\d{1,2}:\d{2}\s*[ap]m)/i);return 
 /* daily bus / accommodation report */
 function dailyOf(o,day){const m={};let t="";if(COORD)COORD.daily.forEach(x=>{if(x[0]===day&&lc(x[1])===lc(o.name)&&lc(x[2])===lc(o.g)){m[lc(x[3])]=[x[4],x[5],x[6]];t=x[7]}});return{m,t}}
 const needsDaily=p=>!!(p.bus||p.acc);
-/* LokOS attendance: tab "Attendence of Particpants on LokOS" (and "Attendance of Volunteer") of the Sales Tracker sheet.
-   Each row: stall + 12 day marks (1 present · A absent · - not in that day's list). A stall is pending on a day when any of its rows is A. */
+/* LokOS attendance: tab "LokOS Attendance Pending" of the Sales Tracker sheet — under each day, the stall numbers whose attendance is not done.
+   A day counts once its row-3 box is ticked or any stall is listed; every other stall is "done" that day. */
 const stKey=s=>{s=String(s??"").trim().toUpperCase().replace(/^STALL\s*(NO\.?)?\s*/,"");return /^\d+$/.test(s)?String(+s):s};
 const rowKeys=r=>[stKey(r.gs),stKey(r.k)].filter(Boolean);
-function lkIndex(kind){const rows=(COORD&&COORD[kind])||[];const by={},days=new Set();rows.forEach(x=>{const k=stKey(x[0]);(by[k]??=[]).push(x);for(let i=0;i<MIS_DAYS;i++)if(/[1A]/i.test(x[2][i]||""))days.add(i+1)});return{by,days:[...days].sort((a,b)=>a-b)}}
-let LKI=null,VLI=null,LK_SRC=null;
-function lkReady(){if(LK_SRC!==COORD){LK_SRC=COORD;LKI=lkIndex("lok");VLI=lkIndex("vol")}}
-const lkDays=()=>{lkReady();return LKI.days};
-/* status of one sales row (= one SHG/stall) on a day: "P" present, "A" absent, "" no data */
-function lkSt(r,day,vol){lkReady();const I=vol?VLI:LKI;if(!I.days.includes(day))return"";const xs=rowKeys(r).flatMap(k=>I.by[k]||[]);if(!xs.length)return vol?"":"P";
-  return xs.some(x=>/a/i.test(x[2][day-1]||""))?"A":xs.some(x=>x[2][day-1]==="1")?"P":(vol?"":"P")}
-function lkRow(r,upto,vol){lkReady();const ds=(vol?VLI:LKI).days.filter(d=>!upto||d<=upto);let a=0,n=0;ds.forEach(d=>{const t=lkSt(r,d,vol);if(t){n++;if(t==="P")a++}});return{att:a,of:n}}
+let LKP=null,LK_SRC=null;
+function lkReady(){if(LK_SRC!==COORD){LK_SRC=COORD;const P=(COORD&&COORD.pend)||{days:[],stalls:{}};LKP={days:(P.days||[]).map(Number).sort((a,b)=>a-b),set:{}};
+  Object.entries(P.stalls||{}).forEach(([d,l])=>LKP.set[+d]=new Set((l||[]).map(stKey)))}}
+const lkDays=()=>{lkReady();return LKP.days};
+/* status of one sales row (= one SHG/stall) on a day: "A" pending, "P" done, "" day not checked yet */
+function lkSt(r,day){lkReady();if(!LKP.days.includes(day))return"";const s=LKP.set[day];return s&&rowKeys(r).some(k=>s.has(k))?"A":"P"}
+function lkRow(r,upto){const ds=lkDays().filter(d=>!upto||d<=upto);let a=0;ds.forEach(d=>{if(lkSt(r,d)==="P")a++});return{att:a,of:ds.length}}
 function lkCo(o,upto){let a=0,n=0;o.sr.forEach(r=>{const x=lkRow(r,upto);a+=x.att;n+=x.of});return{att:a,of:n}}
 const lkPendCo=(o,day)=>o.sr.filter(r=>lkSt(r,day)==="A");
 const frac=(a,n,suf="")=>{if(!n)return`<span class="cofrac"><small>—</small></span>`;const p=a/n;return`<span class="cofrac ${p>=.999?"ok":p>=.6?"mid":"lo"}">${a}<small>/${n}${suf}</small></span>`};
@@ -2500,7 +2499,7 @@ function coView(){
     ["Checked in",qrDay?`${inN}<small style="font-size:.5em;color:var(--mute)"> / ${list.length}</small>`:"—",qrDay?`Day ${day} · QR from 2:00 PM`:"QR check-in runs Day 5 – Day 12","#2E8B3E",qrDay?inN/Math.max(1,list.length):null],
     ["Checked out",qrDay?`${outN}<small style="font-size:.5em;color:var(--mute)"> / ${list.length}</small>`:"—",qrDay?`Day ${day} · QR from 8:00 PM`:"QR check-out runs Day 5 – Day 12","#C08A00",qrDay?outN/Math.max(1,list.length):null],
     ["Daily report done",`${repN}<small style="font-size:.5em;color:var(--mute)"> / ${list.length}</small>`,`bus ${tb}/${tnb} · stay ${ta}/${tna}`,"#B0156A",repN/Math.max(1,list.length)],
-    ["LokOS attendance pending",lkUp?lkN:"—",lkUp?`SHG stalls absent on Day ${day}`:`Day ${day} not in the LokOS attendance sheet yet`,"#B3261E"],
+    ["LokOS attendance pending",lkUp?lkN:"—",lkUp?`stalls pending on Day ${day}`:`Day ${day} not ticked in the sheet yet`,"#B3261E"],
     ["Sales on Day "+day,`${crL(svd.v)}`,svd.pd?`+ ${crL(svd.pd)} awaiting verification`:"verified","#0E8F86"],["Verified sales",`${crL(sv)}`,"all days","#2E8B3E"]]
     .map(([t,v,s,c,pp])=>`<div class="card kpi" style="--c:${c}"><small>${t}</small><b class="num">${v}</b><span>${s}</span>${pp!=null?`<div class="bar"><i style="width:${Math.min(100,pp*100)}%"></i></div>`:""}</div>`).join("");
   /* district table */
@@ -2547,15 +2546,15 @@ function openCoord(k,tab,nest){
   if(view==="over"){
     /* SHG-wise, day-wise: sales of each day (verified, else LokOS figure awaiting verification) + LokOS attendance mark */
     const days=Array.from({length:t},(_,i)=>i+1);
-    const cell=(r,d)=>{const i=d-1,v=r.ver[i],l=r.lok[i],st=lkSt(r,d),vs=lkSt(r,d,true);
+    const cell=(r,d)=>{const i=d-1,v=r.ver[i],l=r.lok[i],st=lkSt(r,d);
       const amtTxt=v!=null?`<b>${fmt(v)}</b>`:l!=null?`<i title="awaiting verification">${fmt(l)}</i>`:"<span class='na'>–</span>";
-      return `<td class="n ${d===day?"dsel":""} ${st==="A"?"dab":""}" title="Day ${d}: ${st==="A"?"LokOS attendance pending":st==="P"?"LokOS attendance done":"no LokOS attendance data"}${vs?" · volunteer "+(vs==="A"?"absent":"present"):""}">${amtTxt}${st==="A"?'<span class="dmk">A</span>':st==="P"?'<span class="dmk ok">✓</span>':""}</td>`};
+      return `<td class="n ${d===day?"dsel":""} ${st==="A"?"dab":""}" title="Day ${d}: ${st==="A"?"LokOS attendance pending":st==="P"?"LokOS attendance done":"no LokOS attendance data"}">${amtTxt}${st==="A"?'<span class="dmk">A</span>':st==="P"?'<span class="dmk ok">✓</span>':""}</td>`};
     const srs=[...o.sr].sort((a,b)=>String(a.gs).localeCompare(String(b.gs),undefined,{numeric:true}));
     const tot=d=>o.sr.reduce((a,r)=>a+(r.ver[d-1]??r.lok[d-1]??0),0);
-    const stRows=srs.map(r=>{const x=lkRow(r),vx=lkRow(r,0,true),all=r.ver.reduce((a,v,i)=>a+(v??r.lok[i]??0),0);
-      return `<tr><td>${r.gs?`<span class="chip" data-stall="${esc(String(r.gs).toUpperCase())}" style="cursor:pointer">${esc(r.gs)}</span>`:""}<small class="note"> LokOS ${esc(r.k)}</small></td><td>${esc(r.shg)}<small class="note" style="display:block">${esc(r.b||"")}</small></td>${days.map(d=>cell(r,d)).join("")}<td class="n"><b>${fmt(all)}</b></td><td class="n">${frac(x.att,x.of)}</td><td class="n">${vx.of?frac(vx.att,vx.of):"—"}</td></tr>`}).join("");
-    const stHead=`<tr><th>Stall</th><th>SHG</th>${days.map(d=>`<th class="n ${d===day?"dsel":""}">D${d}<small style="display:block;font-weight:500">${misSub(d)}</small></th>`).join("")}<th class="n">Total ₹</th><th class="n">LokOS present</th><th class="n">Volunteer present</th></tr>`;
-    const stFoot=`<tr class="tot"><td colspan="2">Total</td>${days.map(d=>`<td class="n ${d===day?"dsel":""}"><b>${fmt(tot(d))}</b></td>`).join("")}<td class="n"><b>${fmt(days.reduce((a,d)=>a+tot(d),0))}</b></td><td class="n">${frac(lk.att,lk.of)}</td><td></td></tr>`;
+    const stRows=srs.map(r=>{const x=lkRow(r),all=r.ver.reduce((a,v,i)=>a+(v??r.lok[i]??0),0);
+      return `<tr><td>${r.gs?`<span class="chip" data-stall="${esc(String(r.gs).toUpperCase())}" style="cursor:pointer">${esc(r.gs)}</span>`:""}<small class="note"> LokOS ${esc(r.k)}</small></td><td>${esc(r.shg)}<small class="note" style="display:block">${esc(r.b||"")}</small></td>${days.map(d=>cell(r,d)).join("")}<td class="n"><b>${fmt(all)}</b></td><td class="n">${frac(x.att,x.of)}</td></tr>`}).join("");
+    const stHead=`<tr><th>Stall</th><th>SHG</th>${days.map(d=>`<th class="n ${d===day?"dsel":""}">D${d}<small style="display:block;font-weight:500">${misSub(d)}</small></th>`).join("")}<th class="n">Total ₹</th><th class="n">LokOS present</th></tr>`;
+    const stFoot=`<tr class="tot"><td colspan="2">Total</td>${days.map(d=>`<td class="n ${d===day?"dsel":""}"><b>${fmt(tot(d))}</b></td>`).join("")}<td class="n"><b>${fmt(days.reduce((a,d)=>a+tot(d),0))}</b></td><td class="n">${frac(lk.att,lk.of)}</td></tr>`;
     const pend=lkPendCo(o,day);
     const bs=[...new Set(o.ps.map(p=>p.bus).filter(Boolean))].sort((a,b)=>busNo(a)-busNo(b));
     const vs={};o.ps.forEach(p=>{if(p.acc)vs[p.acc]=(vs[p.acc]||0)+1});
@@ -2652,7 +2651,7 @@ function attAsk(k){
 async function attMark(btn){
   const o=attSel;if(!o)return;btn.disabled=true;btn.textContent="Saving…";
   try{const j=await coordApi({action:"coordIn",day:ATT.day,type:ATT.type,t:ATT.t,name:o.name,dist:o.g,block:o.block});
-    (COORD??={att:[],daily:[],lok:[],vol:[]}).att.push([ATT.day,ATT.type,o.name,o.g,j.time||""]);
+    (COORD??={att:[],daily:[],pend:{days:[],stalls:{}}}).att.push([ATT.day,ATT.type,o.name,o.g,j.time||""]);
     document.getElementById("attConf").hidden=true;const box=document.getElementById("attIn");box.dataset.done=1;
     box.innerHTML=`<div class="attmsg"><div class="big">${ATT.type==="IN"?"✅":"🏁"}</div><h3>${ATT.type==="IN"?"Checked in":"Checked out"}!</h3><p><b>${esc(o.name)}</b> · ${esc(o.g)}<br>Day ${ATT.day} · ${dateOfDay(ATT.day)} · ${esc(tShort(j.time))}</p>
       <button class="cdbtn" data-attmine="${esc(o.k)}">✍ My daily report</button><button class="cdbtn alt" data-attdash>Open Dashboard</button></div>`;
