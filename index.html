@@ -1062,6 +1062,23 @@ select,input[type=search]{min-height:42px;border:1.5px solid var(--line);border-
 .qrcard .dl.no{color:#B3261E}
 .lkarea{width:100%;min-height:120px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:600 15px Hind}
 .lkwarn{font-size:13px;color:#9A5B00;margin-top:6px}
+/* day-wise tracker: one capsule per co-ordinator, one part per SHG — green = done, not filled = pending */
+.cpbox{max-height:620px;overflow:auto;padding:3px}
+.cpd{margin-top:14px}.cpd:first-child{margin-top:4px}
+.cpd h4{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:0 0 8px}
+.cpd h4 small{font:600 13px Hind,sans-serif;color:var(--mute)}
+.cpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:8px}
+.cap{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:5px 16px;border:2px solid #1F8A45;border-radius:999px;background:#fff;color:#10331C;font-family:Hind,sans-serif;text-align:left;cursor:pointer;min-width:0}
+.cap .sg{position:absolute;inset:0;display:flex}
+.cap .sg i{flex:1;border-right:1px solid #BFE0C9}.cap .sg i:last-child{border-right:0}
+.cap .sg i.f{background:#7FD69B;border-right-color:#5DBF7D}
+.cap b,.cap span.ct{position:relative}
+.cap b{font-size:14px;line-height:1.15;overflow-wrap:anywhere;min-width:0}
+.cap span.ct{flex:none;font-size:15px;font-weight:800;line-height:1.05;text-align:right}
+.cap span.ct small{display:block;font-size:11px;font-weight:700;color:#A3211A}
+.cap.un{border-style:dashed;border-color:#999;color:#555}.cap.un span.ct small{color:#555}
+.cap:hover,.cap:focus-visible{box-shadow:0 0 0 3px #BFE5CB;outline:none}
+@media(max-width:560px){.cpg{grid-template-columns:1fr}}
 </style>
 <section class="blk" id="coord"><div class="wrap">
   <div class="sh"><h2>Mela Co-ordinator</h2><p>Every Mela Co-ordinator's allotted SHGs (Sales Tracker sheet), day-wise stall sales, bus and stay in one place, with the day's check-in / check-out (QR), the daily bus and accommodation report, and LokOS attendance of their stalls.</p></div>
@@ -1075,10 +1092,11 @@ select,input[type=search]{min-height:42px;border:1.5px solid var(--line);border-
   </div>
   <div class="card chart" style="margin-top:14px">
     <h3>Day-wise tracker</h3>
-    <p>Which co-ordinator's SHGs have sales entered, sales verified and LokOS attendance done, day by day. Uses the district and search filters below. Tap a name to open the pop-up.</p>
+    <p>Which co-ordinator's SHGs have sales entered, sales verified and LokOS attendance done, day by day. Uses the district and search filters below. Tap a capsule to open the pop-up.</p>
     <div class="codays" id="coTrkM" style="margin:8px 0"><button type="button" data-m="ent" class="on">📝 Sales entered</button><button type="button" data-m="ver">✅ Sales verified</button><button type="button" data-m="lok">🧾 LokOS attendance</button></div>
     <p class="note" id="coTrkNote"></p>
-    <div class="scroll" style="max-height:520px"><table class="codt cotrk" id="coTrkT"></table></div>
+    <div class="codays" id="coTrkD" role="group" aria-label="Day" style="margin:8px 0"></div>
+    <div class="cpbox" id="coTrkT"></div>
   </div>
   <div class="card chart" style="margin-top:14px">
     <h3>Co-ordinators</h3>
@@ -2539,21 +2557,23 @@ function coView(){
         ${(()=>{const c=coEnt(o,day);return `<span class="${c.e===c.n?"g":c.e?"y":"r"}">Sales entered ${c.e}/${c.n}</span><span class="${c.v===c.n?"g":c.v?"y":"r"}">Verified ${c.v}/${c.n}</span>`})()}${s.lkp?`<span class="r">LokOS pending: ${s.lkp} stall${s.lkp>1?"s":""}</span>`:lkDays().includes(day)?'<span class="g">✓ LokOS done</span>':""}${lk.of?`<span>LokOS present ${lk.att}/${lk.of} SHG-days</span>`:""}<span>Total ${crL(sl.v)}</span></div>
     </button>`}).join(""):`<div class="coempty">${list.length?"No co-ordinator matches these filters.":"Co-ordinator list not loaded yet."}</div>`;
 }
-/* Day-wise tracker: co-ordinators × days — sales entered, verified, LokOS attendance */
+/* Day-wise tracker: district-wise capsules for the selected day — sales entered, verified, LokOS attendance */
 let coTrkMode="ent";
 function coTrack(list,day){
-  const box=document.getElementById("coTrkT");if(!box)return;const t=coToday(),days=Array.from({length:t},(_,i)=>i+1),lk=lkDays();
-  const cls=(a,n)=>!n?"":a>=n?"ok":a?"mid":"lo";
-  const cell=(o,d)=>{if(coTrkMode==="lok"){if(!lk.includes(d))return`<td class="n tk na" title="Day ${d} not ticked in the sheet yet">·</td>`;const p=lkPendCo(o,d);return `<td class="n tk ${p.length?"lo":"ok"}" title="${p.length?esc("Pending: "+p.map(r=>r.gs||r.shg).join(", ")):"All stalls done"}">${p.length?p.length+" A":"✓"}</td>`}
-    const c=coEnt(o,d),a=coTrkMode==="ver"?c.v:c.e;return `<td class="n tk ${cls(a,c.n)} ${d===day?"dsel":""}" title="Day ${d}: sales entered ${c.e}/${c.n} SHGs, verified ${c.v}/${c.n}">${a}/${c.n}</td>`};
-  const gs=DIST.filter(g=>list.some(o=>o.g===g));
-  document.getElementById("coTrkT").innerHTML=`<tr><th>Co-ordinator</th>${days.map(d=>`<th class="n ${d===day?"dsel":""}">D${d}<small style="display:block;font-weight:500">${misSub(d)}</small></th>`).join("")}</tr>`
-    +gs.map(g=>`<tr class="tkg"><td colspan="${days.length+1}"><span class="pill" style="--c:${COL[g]}">${esc(g)}</span></td></tr>`+list.filter(o=>o.g===g).map(o=>`<tr data-trk="${esc(o.k)}"><td><b>${esc(o.name)}</b><small class="note" style="display:block">${o.sr.length} SHGs</small></td>${days.map(d=>cell(o,d)).join("")}</tr>`).join("")).join("");
+  const box=document.getElementById("coTrkT");if(!box)return;const t=coToday(),un=coTrkMode==="lok"&&!lkDays().includes(day);
+  const done=o=>{if(coTrkMode==="lok")return un?0:o.sr.length-lkPendCo(o,day).length;const c=coEnt(o,day);return coTrkMode==="ver"?c.v:c.e};
+  const word={ent:"sales entered",ver:"sales verified",lok:"LokOS attendance done"}[coTrkMode];
+  document.getElementById("coTrkD").innerHTML=Array.from({length:t},(_,i)=>i+1).map(d=>`<button type="button" data-d="${d}" class="${d===day?"on":""}" aria-pressed="${d===day}">Day ${d}<small>${misSub(d)}</small></button>`).join("");
+  const cap=o=>{const n=o.sr.length,a=done(o),p=n-a;
+    return `<button type="button" class="cap ${un?"un":""}" data-trk="${esc(o.k)}" title="${esc(o.name)} · Day ${day}: ${un?"LokOS attendance not ticked in the sheet yet":`${word} ${a} of ${n} SHGs, ${p} pending`}"><span class="sg" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i<a?"f":""}"></i>`).join("")}</span><b>${esc(o.name)}</b><span class="ct">${un?`${n}<small>SHGs</small>`:`${a}/${n}${p?`<small>${p} pending</small>`:""}`}</span></button>`};
+  box.innerHTML=DIST.filter(g=>list.some(o=>o.g===g)).map(g=>{const xs=list.filter(o=>o.g===g),n=xs.reduce((x,o)=>x+o.sr.length,0),a=xs.reduce((x,o)=>x+done(o),0);
+    return `<div class="cpd"><h4><span class="pill" style="--c:${COL[g]}">${esc(g)}</span><small>${un?`${n} SHGs`:`${a}/${n} SHGs done${n-a?` · ${n-a} pending`:""}`}</small></h4><div class="cpg">${xs.map(cap).join("")}</div></div>`}).join("")||'<div class="coempty">No co-ordinator matches these filters.</div>';
   document.querySelectorAll("#coTrkM button").forEach(b=>b.classList.toggle("on",b.dataset.m===coTrkMode));
-  document.getElementById("coTrkNote").textContent=coTrkMode==="lok"?"Number = stalls with LokOS attendance pending that day (A) · ✓ = all done · · = day not ticked in the sheet yet":`Number = SHGs with ${coTrkMode==="ver"?"verified":"LokOS"} sales for that day / SHGs allotted · green = all · yellow = some · red = none`;
+  document.getElementById("coTrkNote").textContent=un?`Day ${day}: LokOS attendance is not ticked in the sheet yet`:`Day ${day} · each part of a capsule = 1 SHG · green = ${word} · not filled = pending`;
 }
 document.getElementById("coTrkM").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b)return;coTrkMode=b.dataset.m;coView()});
-document.getElementById("coTrkT").addEventListener("click",e=>{const r=e.target.closest("tr[data-trk]");if(r)openCoord(r.dataset.trk)});
+document.getElementById("coTrkD").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b)return;coDay=+b.dataset.d;coView()});
+document.getElementById("coTrkT").addEventListener("click",e=>{const r=e.target.closest("[data-trk]");if(r)openCoord(r.dataset.trk)});
 document.getElementById("coDays").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b||b.disabled)return;coDay=+b.dataset.d;coView()});
 ["coQ","coD","coS"].forEach(id=>document.getElementById(id).addEventListener("input",coView));
 document.getElementById("coDist").addEventListener("click",e=>{const r=e.target.closest("tr[data-g]");if(!r)return;const s=document.getElementById("coD");s.value=s.value===r.dataset.g?"":r.dataset.g;coView();document.getElementById("coGrid").scrollIntoView({behavior:"smooth",block:"start"})});
