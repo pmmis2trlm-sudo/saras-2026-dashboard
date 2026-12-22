@@ -1011,6 +1011,7 @@ select,input[type=search]{min-height:42px;border:1.5px solid var(--line);border-
 .cdbtn:disabled{opacity:.5;cursor:default}
 .cosd td,.cosd th{padding:6px 7px;font-size:13px}.cosd td.n{white-space:nowrap}.cosd .dsel{background:#FFF1D6}.cosd td.dab{background:#FDE2E1}.cosd i{color:#9A5B00}
 .dmk{display:inline-block;margin-left:3px;font:800 10.5px Hind;padding:0 5px;border-radius:6px;background:#B3261E;color:#fff;font-style:normal}.dmk.ok{background:#2E8B3E}
+.cotrk td.tk{font-weight:800;text-align:center}.cotrk td.ok{background:#DDF5E4;color:#1D6B33}.cotrk td.mid{background:#FFF1D6;color:#9A5B00}.cotrk td.lo{background:#FDE2E1;color:#B3261E}.cotrk td.na{color:#BBB}.cotrk .dsel{outline:2px solid var(--magenta);outline-offset:-2px}.cotrk tr.tkg td{background:#FFF7EC;padding:6px 10px}.cotrk tr[data-trk]{cursor:pointer}.cotrk th:first-child,.cotrk td:first-child{position:sticky;left:0;background:#fff;z-index:1}.cotrk th:first-child{background:#FFF1D6}
 .atttbl td.ok{color:#1D6B33;font-weight:700}.atttbl td.no{color:#B3261E}.atttbl td.fu{color:#BBB}
 /* QR check-in page */
 .attpg{position:fixed;inset:0;z-index:300;background:linear-gradient(160deg,#FFF7EC,#FFE9F2);overflow:auto;padding:0 0 30px}
@@ -1073,11 +1074,18 @@ select,input[type=search]{min-height:42px;border:1.5px solid var(--line);border-
     <div class="scroll"><table class="codt" id="coDist"></table></div>
   </div>
   <div class="card chart" style="margin-top:14px">
+    <h3>Day-wise tracker</h3>
+    <p>Which co-ordinator's SHGs have sales entered, sales verified and LokOS attendance done, day by day. Uses the district and search filters below. Tap a name to open the pop-up.</p>
+    <div class="codays" id="coTrkM" style="margin:8px 0"><button type="button" data-m="ent" class="on">📝 Sales entered</button><button type="button" data-m="ver">✅ Sales verified</button><button type="button" data-m="lok">🧾 LokOS attendance</button></div>
+    <p class="note" id="coTrkNote"></p>
+    <div class="scroll" style="max-height:520px"><table class="codt cotrk" id="coTrkT"></table></div>
+  </div>
+  <div class="card chart" style="margin-top:14px">
     <h3>Co-ordinators</h3>
     <div class="cotools" style="margin-top:8px">
       <input id="coQ" type="search" placeholder="Search co-ordinator, block, SHG or stall…" aria-label="Search co-ordinators">
       <select id="coD" aria-label="District"><option value="">All districts</option></select>
-      <select id="coS" aria-label="Status"><option value="">All status</option><option value="noin">Not checked in</option><option value="noout">Not checked out</option><option value="norep">Daily report not done</option><option value="lok">LokOS attendance pending</option><option value="nosale">No sales on this day</option></select>
+      <select id="coS" aria-label="Status"><option value="">All status</option><option value="noin">Not checked in</option><option value="noout">Not checked out</option><option value="norep">Daily report not done</option><option value="lok">LokOS attendance pending</option><option value="nosale">No sales on this day</option><option value="noent">Sales not entered for all SHGs</option><option value="nover">Sales not verified for all SHGs</option></select>
     </div>
     <p class="fcount" id="coCount"></p>
     <div class="cogrid" id="coGrid"></div>
@@ -2451,6 +2459,7 @@ function coList(){
   list.sort((a,b)=>DIST.indexOf(a.g)-DIST.indexOf(b.g)||a.name.localeCompare(b.name));
   CO_CACHE={d:D,sr:SR,list};return list;
 }
+const coEnt=(o,day)=>{const i=day-1;let e=0,v=0;o.sr.forEach(r=>{if(r.ver[i]!=null){v++;e++}else if(r.lok[i]!=null)e++});return{e,v,n:o.sr.length}};
 const coSales=(o,day)=>{let v=0,pd=0;o.sr.forEach(r=>{for(let i=0;i<MIS_DAYS;i++){if(day&&i!==day-1)continue;if(r.ver[i]!=null)v+=r.ver[i];else if(r.lok[i]!=null)pd+=r.lok[i]}});return{v,pd}};
 /* check-in / check-out */
 function attOf(o,day,type){if(!COORD)return null;const a=COORD.att.find(x=>x[0]===day&&x[1]===type&&lc(x[2])===lc(o.name)&&lc(x[3])===lc(o.g));return a?a[4]:null}
@@ -2462,7 +2471,7 @@ const needsDaily=p=>!!(p.bus||p.acc);
    A day counts once its row-3 box is ticked or any stall is listed; every other stall is "done" that day. */
 const stKey=s=>{s=String(s??"").trim().toUpperCase().replace(/^STALL\s*(NO\.?)?\s*/,"");return /^\d+$/.test(s)?String(+s):s};
 const rowKeys=r=>[stKey(r.gs),stKey(r.k)].filter(Boolean);
-let LKP=null,LK_SRC=null;
+let LKP=null,LK_SRC=undefined;
 function lkReady(){if(LK_SRC!==COORD){LK_SRC=COORD;const P=(COORD&&COORD.pend)||{days:[],stalls:{}};LKP={days:(P.days||[]).map(Number).sort((a,b)=>a-b),set:{}};
   Object.entries(P.stalls||{}).forEach(([d,l])=>LKP.set[+d]=new Set((l||[]).map(stKey)))}}
 const lkDays=()=>{lkReady();return LKP.days};
@@ -2508,13 +2517,14 @@ function coView(){
     return `<tr ${tot?'class="tot"':`data-g="${esc(g)}"`}><td>${tot?"Total":`<span class="pill" style="--c:${COL[g]}">${esc(g)}</span>`}</td><td class="n">${n}</td><td class="n">${s(x=>x.o.ps.length)}</td><td class="n">${s(x=>x.o.stalls.length)}</td>
       <td class="n">${qrDay?frac(xs.filter(x=>x.s.inT).length,n):"—"}</td><td class="n">${qrDay?frac(xs.filter(x=>x.s.outT).length,n):"—"}</td>
       <td class="n">${frac(xs.filter(x=>x.s.rep).length,n)}</td><td class="n">${frac(s(x=>x.s.b),s(x=>x.s.nb))}</td><td class="n">${frac(s(x=>x.s.a),s(x=>x.s.na))}</td><td class="n">${s(x=>x.s.r)}</td>
-      <td class="n">${lkUp?(lk?`<span class="cofrac lo">${lk}</span>`:'<span class="cofrac ok">0</span>'):"—"}</td><td class="n">${crL(xs.reduce((a,x)=>a+coSales(x.o,day).v+coSales(x.o,day).pd,0))}</td><td class="n">${crL(sl)}</td></tr>`};
-  document.getElementById("coDist").innerHTML=`<tr><th>District</th><th class="n">Co-ord.</th><th class="n">Participants</th><th class="n">Stalls</th><th class="n">Checked in</th><th class="n">Checked out</th><th class="n">Report done</th><th class="n">🚌 Took bus</th><th class="n">🏨 Reached stay</th><th class="n">↩ Returned</th><th class="n">LokOS pending</th><th class="n">Sales Day ${day}</th><th class="n">Verified (all days)</th></tr>`
+      <td class="n">${frac(s(x=>coEnt(x.o,day).e),s(x=>x.o.sr.length))}</td><td class="n">${frac(s(x=>coEnt(x.o,day).v),s(x=>x.o.sr.length))}</td><td class="n">${lkUp?(lk?`<span class="cofrac lo">${lk}</span>`:'<span class="cofrac ok">0</span>'):"—"}</td><td class="n">${crL(xs.reduce((a,x)=>a+coSales(x.o,day).v+coSales(x.o,day).pd,0))}</td><td class="n">${crL(sl)}</td></tr>`};
+  document.getElementById("coDist").innerHTML=`<tr><th>District</th><th class="n">Co-ord.</th><th class="n">Participants</th><th class="n">Stalls</th><th class="n">Checked in</th><th class="n">Checked out</th><th class="n">Report done</th><th class="n">🚌 Took bus</th><th class="n">🏨 Reached stay</th><th class="n">↩ Returned</th><th class="n">Sales entered<br><small>SHGs</small></th><th class="n">Verified<br><small>SHGs</small></th><th class="n">LokOS pending</th><th class="n">Sales Day ${day}</th><th class="n">Verified (all days)</th></tr>`
     +gs.map(g=>dRow(g,all.filter(x=>x.o.g===g))).join("")+dRow("",all,true);
   /* cards */
   const q=lc(document.getElementById("coQ").value),f=document.getElementById("coD").value,st=document.getElementById("coS").value;
   const show=all.filter(({o,s})=>(!f||o.g===f)&&(!q||lc([o.name,o.block,o.g,o.shgs.join(" "),o.stalls.join(" ")].join(" ")).includes(q))
-    &&(!st||(st==="noin"&&qrDay&&!s.inT)||(st==="noout"&&qrDay&&!s.outT)||(st==="norep"&&!s.rep&&s.need)||(st==="lok"&&s.lkp)||(st==="nosale"&&!(coSales(o,day).v+coSales(o,day).pd))));
+    &&(!st||(st==="noin"&&qrDay&&!s.inT)||(st==="noout"&&qrDay&&!s.outT)||(st==="norep"&&!s.rep&&s.need)||(st==="lok"&&s.lkp)||(st==="nosale"&&!(coSales(o,day).v+coSales(o,day).pd))||(st==="noent"&&coEnt(o,day).e<o.sr.length)||(st==="nover"&&coEnt(o,day).v<o.sr.length)));
+  coTrack(all.filter(({o})=>(!f||o.g===f)&&(!q||lc([o.name,o.block,o.g,o.shgs.join(" "),o.stalls.join(" ")].join(" ")).includes(q))).map(x=>x.o),day);
   document.getElementById("coCount").textContent=`${show.length} of ${list.length} co-ordinators · Day ${day}`;
   const t=coToday();
   document.getElementById("coGrid").innerHTML=show.length?show.map(({o,s})=>{const sl=coSales(o),lk=lkCo(o);
@@ -2526,9 +2536,24 @@ function coView(){
       <div class="coatt">Check-in <span style="flex:none"></span>${strip}</div>
       <div class="cobadge">${qrDay?(s.inT?`<span class="g">✓ In ${esc(tShort(s.inT))}</span>`:'<span class="r">Not checked in</span>')+(s.outT?`<span class="g">✓ Out ${esc(tShort(s.outT))}</span>`:""):""}
         ${s.need?(s.rep?`<span class="g">✓ Report · bus ${s.b}/${s.nb} · stay ${s.a}/${s.na}</span>`:'<span class="y">Daily report pending</span>'):'<span>No bus / stay to report</span>'}
-        ${s.lkp?`<span class="r">LokOS pending: ${s.lkp} stall${s.lkp>1?"s":""}</span>`:""}${lk.of?`<span>LokOS present ${lk.att}/${lk.of} SHG-days</span>`:""}<span>Total ${crL(sl.v)}</span></div>
+        ${(()=>{const c=coEnt(o,day);return `<span class="${c.e===c.n?"g":c.e?"y":"r"}">Sales entered ${c.e}/${c.n}</span><span class="${c.v===c.n?"g":c.v?"y":"r"}">Verified ${c.v}/${c.n}</span>`})()}${s.lkp?`<span class="r">LokOS pending: ${s.lkp} stall${s.lkp>1?"s":""}</span>`:lkDays().includes(day)?'<span class="g">✓ LokOS done</span>':""}${lk.of?`<span>LokOS present ${lk.att}/${lk.of} SHG-days</span>`:""}<span>Total ${crL(sl.v)}</span></div>
     </button>`}).join(""):`<div class="coempty">${list.length?"No co-ordinator matches these filters.":"Co-ordinator list not loaded yet."}</div>`;
 }
+/* Day-wise tracker: co-ordinators × days — sales entered, verified, LokOS attendance */
+let coTrkMode="ent";
+function coTrack(list,day){
+  const box=document.getElementById("coTrkT");if(!box)return;const t=coToday(),days=Array.from({length:t},(_,i)=>i+1),lk=lkDays();
+  const cls=(a,n)=>!n?"":a>=n?"ok":a?"mid":"lo";
+  const cell=(o,d)=>{if(coTrkMode==="lok"){if(!lk.includes(d))return`<td class="n tk na" title="Day ${d} not ticked in the sheet yet">·</td>`;const p=lkPendCo(o,d);return `<td class="n tk ${p.length?"lo":"ok"}" title="${p.length?esc("Pending: "+p.map(r=>r.gs||r.shg).join(", ")):"All stalls done"}">${p.length?p.length+" A":"✓"}</td>`}
+    const c=coEnt(o,d),a=coTrkMode==="ver"?c.v:c.e;return `<td class="n tk ${cls(a,c.n)} ${d===day?"dsel":""}" title="Day ${d}: sales entered ${c.e}/${c.n} SHGs, verified ${c.v}/${c.n}">${a}/${c.n}</td>`};
+  const gs=DIST.filter(g=>list.some(o=>o.g===g));
+  document.getElementById("coTrkT").innerHTML=`<tr><th>Co-ordinator</th>${days.map(d=>`<th class="n ${d===day?"dsel":""}">D${d}<small style="display:block;font-weight:500">${misSub(d)}</small></th>`).join("")}</tr>`
+    +gs.map(g=>`<tr class="tkg"><td colspan="${days.length+1}"><span class="pill" style="--c:${COL[g]}">${esc(g)}</span></td></tr>`+list.filter(o=>o.g===g).map(o=>`<tr data-trk="${esc(o.k)}"><td><b>${esc(o.name)}</b><small class="note" style="display:block">${o.sr.length} SHGs</small></td>${days.map(d=>cell(o,d)).join("")}</tr>`).join("")).join("");
+  document.querySelectorAll("#coTrkM button").forEach(b=>b.classList.toggle("on",b.dataset.m===coTrkMode));
+  document.getElementById("coTrkNote").textContent=coTrkMode==="lok"?"Number = stalls with LokOS attendance pending that day (A) · ✓ = all done · · = day not ticked in the sheet yet":`Number = SHGs with ${coTrkMode==="ver"?"verified":"LokOS"} sales for that day / SHGs allotted · green = all · yellow = some · red = none`;
+}
+document.getElementById("coTrkM").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b)return;coTrkMode=b.dataset.m;coView()});
+document.getElementById("coTrkT").addEventListener("click",e=>{const r=e.target.closest("tr[data-trk]");if(r)openCoord(r.dataset.trk)});
 document.getElementById("coDays").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b||b.disabled)return;coDay=+b.dataset.d;coView()});
 ["coQ","coD","coS"].forEach(id=>document.getElementById(id).addEventListener("input",coView));
 document.getElementById("coDist").addEventListener("click",e=>{const r=e.target.closest("tr[data-g]");if(!r)return;const s=document.getElementById("coD");s.value=s.value===r.dataset.g?"":r.dataset.g;coView();document.getElementById("coGrid").scrollIntoView({behavior:"smooth",block:"start"})});
