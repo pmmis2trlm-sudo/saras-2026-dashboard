@@ -2477,7 +2477,8 @@ function coList(){
   list.sort((a,b)=>DIST.indexOf(a.g)-DIST.indexOf(b.g)||a.name.localeCompare(b.name));
   CO_CACHE={d:D,sr:SR,list};return list;
 }
-const coEnt=(o,day)=>{const i=day-1;let e=0,v=0;o.sr.forEach(r=>{if(r.ver[i]!=null){v++;e++}else if(r.lok[i]!=null)e++});return{e,v,n:o.sr.length}};
+/* a sales figure of 0 is not counted as entered or verified */
+const coEnt=(o,day)=>{const i=day-1;let e=0,v=0;o.sr.forEach(r=>{const a=+r.ver[i]>0;if(a)v++;if(a||+r.lok[i]>0)e++});return{e,v,n:o.sr.length}};
 const coSales=(o,day)=>{let v=0,pd=0;o.sr.forEach(r=>{for(let i=0;i<MIS_DAYS;i++){if(day&&i!==day-1)continue;if(r.ver[i]!=null)v+=r.ver[i];else if(r.lok[i]!=null)pd+=r.lok[i]}});return{v,pd}};
 /* check-in / check-out */
 function attOf(o,day,type){if(!COORD)return null;const a=COORD.att.find(x=>x[0]===day&&x[1]===type&&lc(x[2])===lc(o.name)&&lc(x[3])===lc(o.g));return a?a[4]:null}
@@ -2569,7 +2570,7 @@ function coTrack(list,day){
   box.innerHTML=DIST.filter(g=>list.some(o=>o.g===g)).map(g=>{const xs=list.filter(o=>o.g===g),n=xs.reduce((x,o)=>x+o.sr.length,0),a=xs.reduce((x,o)=>x+done(o),0);
     return `<div class="cpd"><h4><span class="pill" style="--c:${COL[g]}">${esc(g)}</span><small>${un?`${n} SHGs`:`${a}/${n} SHGs done${n-a?` · ${n-a} pending`:""}`}</small></h4><div class="cpg">${xs.map(cap).join("")}</div></div>`}).join("")||'<div class="coempty">No co-ordinator matches these filters.</div>';
   document.querySelectorAll("#coTrkM button").forEach(b=>b.classList.toggle("on",b.dataset.m===coTrkMode));
-  document.getElementById("coTrkNote").textContent=un?`Day ${day}: LokOS attendance is not ticked in the sheet yet`:`Day ${day} · each part of a capsule = 1 SHG · green = ${word} · not filled = pending`;
+  document.getElementById("coTrkNote").textContent=un?`Day ${day}: LokOS attendance is not ticked in the sheet yet`:`Day ${day} · each part of a capsule = 1 SHG · green = ${word} · not filled = pending${coTrkMode==="lok"?"":" (₹0 also counts as pending)"}`;
 }
 document.getElementById("coTrkM").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b)return;coTrkMode=b.dataset.m;coView()});
 document.getElementById("coTrkD").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b)return;coDay=+b.dataset.d;coView()});
