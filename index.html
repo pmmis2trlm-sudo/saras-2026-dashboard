@@ -18,7 +18,7 @@
 <meta name="description" content="Live dashboard of the 21st Regional SARAS Fair 2026, 18–29 December 2026, Hapania International Fair Ground, Agartala. Organised by Tripura Rural Livelihood Mission.">
 <link rel="icon" href="assets/saras_logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hind:wght@400;500;600;700&family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
@@ -370,7 +370,7 @@ body.landing .hero .hero-in{flex:1}
         <button type="button" class="btn gold lt hint" data-go="overview"><span class="lti">📊</span>Open Dashboard<span class="tapme" aria-hidden="true"><i>👇</i><em>Tap here</em></span></button>
         <button type="button" class="btn ghost lt misbtn" id="misBtn"><span class="misav"><span class="mimg"><img data-misb alt=""></span><i class="lk">🔒</i></span>MIS Entry</button>
         <button type="button" class="btn ghost lt hint h2" data-go="sales"><span class="lti">💰</span>Mela Sales<span class="tapme" aria-hidden="true"><i>👇</i><em>Tap here</em></span></button>
-        <button type="button" class="btn ghost lt" data-open="feedback"><span class="lti">💬</span>Feedback</button>
+        <button type="button" class="btn ghost lt hint h2" data-go="feedback"><span class="lti">💬</span>Feedback<span class="tapme" aria-hidden="true"><i>👇</i><em>Tap here</em></span></button>
         <button type="button" class="btn ghost lt hint h3" data-go="coord"><span class="lti">🧑‍💼</span>Mela Co-ordinator<span class="tapme" aria-hidden="true"><i>👇</i><em>Tap here</em></span></button>
         <button type="button" class="btn ghost lt" data-open="award"><span class="lti">🏆</span>Award Distribution</button>
       </div>
@@ -414,7 +414,7 @@ nav.pills a:hover,nav.pills a.on{background:var(--magenta);border-color:var(--ma
   <span class="dlive" id="dLive"></span>
 </div></div>
 <nav class="pills" aria-label="Sections"><div class="wrap">
-  <a href="#top" id="goHome">🏠 Home</a><a href="#overview">📊 Overview</a><a href="#didi">👩 District-wise Sales</a><a href="#sales">💰 Mela Sales</a><a href="#glance">📈 At a Glance</a><a href="#districts">🗺️ Districts</a><a href="#map">🏪 Stall Map</a><a href="#stay">🏨 Accommodation</a><a href="#buses">🚌 Bus Service</a><a href="#food">🍲 Food Serving</a><a href="#products">🛍️ Products</a><a href="#depts">🏛️ Departments</a><a href="#find">🔎 Find a Participant</a><a href="#coord">🧑‍💼 Mela Co-ordinator</a><a href="#mis" id="misNav">🔐 MIS Entry</a>
+  <a href="#top" id="goHome">🏠 Home</a><a href="#overview">📊 Overview</a><a href="#didi">👩 District-wise Sales</a><a href="#sales">💰 Mela Sales</a><a href="#glance">📈 At a Glance</a><a href="#districts">🗺️ Districts</a><a href="#map">🏪 Stall Map</a><a href="#stay">🏨 Accommodation</a><a href="#buses">🚌 Bus Service</a><a href="#food">🍲 Food Serving</a><a href="#products">🛍️ Products</a><a href="#depts">🏛️ Departments</a><a href="#find">🔎 Find a Participant</a><a href="#coord">🧑‍💼 Mela Co-ordinator</a><a href="#feedback">📝 Feedback</a><a href="#mis" id="misNav">🔐 MIS Entry</a>
 </div></nav>
 
 <!-- ================= SECTIONS (common) ================= -->
@@ -1110,6 +1110,111 @@ select,input[type=search]{min-height:42px;border:1.5px solid var(--line);border-
   </div>
 </div></section>
 
+<!-- ---------- PARTICIPANTS' FEEDBACK ---------- -->
+<style>
+.fbhd{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.fbhd img{width:64px;height:64px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--marigold);flex:none}
+.fbhd h2{font:800 30px/1.1 "Baloo 2";color:var(--magenta-d)}
+.fbhd p{color:var(--mute);font-size:14.5px}
+.fbhd .bn{font-family:"Hind Siliguri",Hind,sans-serif;font-weight:600;color:var(--blue-d)}
+.fb-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+.fb-prog{flex:1;min-width:230px}.fb-pn{font-size:14px;color:var(--mute)}
+.fb-pn b{font:800 32px "Baloo 2";color:var(--magenta-d)}.fb-pn span{margin-left:6px}
+.fb-bar{height:10px;border-radius:10px;background:#F6E9F0;overflow:hidden;margin-top:6px}
+.fb-bar i{display:block;height:100%;background:linear-gradient(90deg,#2E8B3E,#80B918);border-radius:10px;transition:width .8s}
+.fb-dchips{display:flex;flex-wrap:wrap;gap:6px}
+.fb-dc{border:0;border-radius:12px;padding:6px 10px;font:inherit;cursor:pointer;background:#FFF7EC;box-shadow:inset 0 0 0 1.5px var(--c);text-align:left;line-height:1.2}
+.fb-dc b{display:block;font-size:12.5px;color:var(--c)}.fb-dc span{font-size:12px;color:var(--ink);font-weight:700}
+.fb-dc.on{background:var(--c)}.fb-dc.on b,.fb-dc.on span{color:#fff}
+.fbgeo{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:12px 16px;border-radius:16px;border:1.5px solid #E3B57A;background:#FFF8EC;font-size:14px}
+.fbgeo .ic{font-size:26px}.fbgeo .tx{flex:1;min-width:220px}.fbgeo b{display:block;color:var(--magenta-d);font-size:15px}
+.fbgeo.ok{border-color:#2E8B3E;background:#ECF8EE}.fbgeo.ok b{color:#1D6B33}
+.fbgeo.bad{border-color:#B3261E;background:#FDECEB}.fbgeo.bad b{color:#B3261E}
+.fbnear{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:700;color:#1D6B33}
+.fbnear button{border:1.5px solid #2E8B3E;background:#fff;border-radius:999px;padding:5px 12px;font:800 14px Hind,sans-serif;color:#1D6B33;cursor:pointer;min-height:36px}.fbnear small{font-weight:600;color:var(--mute)}
+.fbcal{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px dashed #E3B57A;padding-top:8px;font-size:13px;color:var(--mute)}.fbcal span{display:flex;gap:6px;flex-wrap:wrap}
+.fbf{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px;padding:14px 16px;border-radius:18px;background:repeating-linear-gradient(135deg,#FFF8EC 0 14px,#FFF1D9 14px 28px);border:1.5px dashed #E3B57A}
+.fbf.on{background:linear-gradient(135deg,#E9F7EC,#fff);border:1.5px solid #2E8B3E}
+.fbf-ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,var(--magenta-d),var(--magenta));flex:none}
+.fbf.on .fbf-ic{background:linear-gradient(135deg,#2E8B3E,#1E6FD1)}
+.fbf-t{flex:1;min-width:220px}.fbf-t b{display:block;color:var(--magenta-d);font-size:15px}.fbf-t span{font-size:13px;color:var(--mute)}
+.fbf-b{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fbf-b select,.fb-tools input,.fb-tools select{border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;font:600 15px Hind,sans-serif;background:#fff;min-height:44px}
+.fb-tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.fb-tools input{flex:1;min-width:200px}
+.fb-grp{margin-top:14px}
+.fb-grp h5{display:flex;align-items:center;gap:8px;color:var(--c);font:800 17px "Baloo 2";margin-bottom:8px}
+.fb-grp h5 small{color:var(--mute);font:500 13px Hind,sans-serif}
+.fb-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+.fb-card{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px 10px;font:inherit;cursor:pointer;box-shadow:var(--shadow);transition:.15s;min-height:56px}
+.fb-card:hover{transform:translateY(-2px);border-color:var(--saffron)}
+.fb-card .gs{font:800 15px "Baloo 2";color:#fff;background:var(--magenta-d);border-radius:10px;padding:6px 7px;min-width:54px;text-align:center}
+.fb-card.done .gs{background:#2E8B3E}
+.fb-card .nm{flex:1;font-weight:700;font-size:14px;line-height:1.25;color:var(--ink);min-width:0}
+.fb-card .nm small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.fb-card .st{font-size:12px;font-weight:800;color:#9A5B00;white-space:nowrap}
+.fb-card .st.ok{color:#1D6B33}
+/* form */
+.fbx{position:fixed;inset:0;z-index:270;background:rgba(43,21,48,.65);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:8px}
+.fbx[hidden],.fbpin[hidden]{display:none}
+.fbx-box{background:#FFFAF2;border-radius:20px;width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.fbx-h{display:flex;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(90deg,var(--magenta-d),var(--magenta));color:#fff}
+.fbx-h img{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#fff;flex:none}
+.fbx-gs{font:800 22px "Baloo 2";background:#FFD23F;color:#4E0F24;border-radius:12px;padding:4px 10px}
+.fbx-tt{flex:1;min-width:0}.fbx-tt b{display:block;font-size:17px}.fbx-tt span{font-size:12.5px;color:#FFD9EC}
+.fbx-h .xb{background:rgba(255,255,255,.18);color:#fff;border:0;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:18px}
+.fbx-b{overflow-y:auto;padding:14px 16px;flex:1}
+.fbx-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;padding:10px 16px;border-top:1px solid var(--line);background:#fff}
+.fbx-f .info{flex:1;min-width:180px;font-size:13.5px;color:#B3261E;font-weight:700}
+.fbx-f .info.ok{color:#1D6B33}
+.fb-info{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.fb-info span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px}
+.fb-info b{color:var(--magenta-d)}
+.fb-title{font-family:"Hind Siliguri",Hind,sans-serif;font-weight:700;font-size:21px;color:#1D2A6B;border-bottom:2px solid #1D2A6B;padding-bottom:4px;margin:6px 0 10px}
+.fb-title small{font:500 12.5px Hind,sans-serif;color:var(--mute);margin-left:8px}
+.fbq{display:grid;grid-template-columns:1fr repeat(3,minmax(84px,118px));gap:6px;align-items:center;padding:8px;border-radius:12px;background:#fff;border:1px solid var(--line);margin-bottom:6px}
+.fbq .q{font-family:"Hind Siliguri",Hind,sans-serif;font-size:16.5px;font-weight:600;color:#1D2A6B;line-height:1.35}
+.fbq .q small{display:block;font:500 12px Hind,sans-serif;color:var(--mute)}
+.fbo{border:1.5px solid #D9C4A8;background:#FFFAF2;border-radius:10px;padding:8px 4px;font:inherit;cursor:pointer;text-align:center;line-height:1.15;min-height:48px}
+.fbo b{display:block;font-family:"Hind Siliguri",Hind,sans-serif;font-size:16.5px;color:var(--ink)}
+.fbo small{font-size:11px;color:var(--mute)}
+.fbo.on{background:#2E8B3E;border-color:#2E8B3E}.fbo.on b,.fbo.on small{color:#fff}
+.fbo.on.v2{background:#1E6FD1;border-color:#1E6FD1}.fbo.on.v1{background:#E8621A;border-color:#E8621A}
+.fbo:disabled{cursor:default}
+@media (max-width:640px){.fbq{grid-template-columns:repeat(3,1fr)}.fbq .q{grid-column:1/-1}}
+.fb-sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+@media (max-width:820px){.fb-sigs{grid-template-columns:1fr}}
+.fb-sig{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
+.fb-sig .cap2{font-family:"Hind Siliguri",Hind,sans-serif;font-weight:700;color:#1D2A6B;font-size:15px;text-decoration:underline}
+.fb-sig .cap2 small{display:block;font:500 11.5px Hind,sans-serif;text-decoration:none;color:var(--mute)}
+.fb-sig input{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:9px;font:inherit;font-size:14px;margin:6px 0;min-height:42px}
+.fb-pin{margin-top:10px;display:flex;gap:8px;align-items:center;font-size:13.5px;flex-wrap:wrap}
+.fb-pin input{border:1.5px solid var(--line);border-radius:9px;padding:9px;font:inherit;width:200px;min-height:42px}
+.fb-done{display:flex;gap:12px;align-items:center;background:#E9F7EC;border:1px solid #2E8B3E;border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px}
+.fb-done .big{font-size:28px}
+.fb-gate{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:14px;border:1.5px solid #E3B57A;background:#FFF8EC}
+.fb-gate.ok{border-color:#2E8B3E;background:#ECF8EE;color:#1D6B33}
+.fb-gate.bad{border-color:#B3261E;background:#FDECEB;color:#B3261E}
+.fb-gate b{font-weight:800}.fb-gate .tx{flex:1;min-width:200px}
+.fbpin{position:fixed;inset:0;z-index:290;background:rgba(43,21,48,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.fbpin>div{background:#FFFAF2;border-radius:18px;padding:20px;width:min(380px,100%);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.fbpin h4{color:var(--magenta-d);font-size:18px}.fbpin p{font-size:13px;color:var(--mute);margin:6px 0 10px}
+.fbpin input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;font:inherit;margin-bottom:10px;text-align:center;min-height:44px}
+.fbv{display:inline-block;border-radius:8px;padding:2px 8px;font-weight:700;font-size:12.5px;color:#fff}
+.fbv.v3{background:#2E8B3E}.fbv.v2{background:#1E6FD1}.fbv.v1{background:#E8621A}
+</style>
+<section class="blk" id="feedback"><div class="wrap">
+  <div class="fbhd"><img id="fbLogo" alt="21st Regional SARAS Fair logo"><div><h2>Participants' Feedback</h2>
+    <p><span class="bn">২১তম আঞ্চলিক সরস মেলায় অংশীদারিত্বের মূল্যায়ন</span> — go to the stall, tap its card (or a stall under “Stalls near you”) and fill the form with the SHG member. The phone's location must be on — the form opens only at that stall.</p></div></div>
+  <div class="fb-top" id="fbTop"></div>
+  <div class="fbgeo" id="fbGeo"></div>
+  <div id="fbFinal"></div>
+  <div class="fb-tools"><input id="fbQ" type="search" placeholder="Search stall, SHG, block…" aria-label="Search stalls"><select id="fbD" aria-label="District"></select>
+    <select id="fbS" aria-label="Status"><option value="">All status</option><option value="p">Pending</option><option value="s">Submitted</option></select>
+    <button type="button" class="mbtn alt" id="fbBlankAll" title="Printable forms for the district selected (or all stalls)">🖨 Blank forms (PDF)</button></div>
+  <div id="fbGrid"></div>
+</div></section>
+
 <!-- ---------- SALES ---------- -->
 <style>
 .salescard{padding:26px;text-align:center;background:linear-gradient(120deg,#FFF1D6,#FFE0EE);border:1px solid #F6C8DB}
@@ -1460,7 +1565,7 @@ const coYes=g=>D.coords.filter(c=>(!g||c[0]===g)&&/^y/i.test(String(c[4]||"").tr
 const coAcc=g=>D.coords.filter(c=>(!g||c[0]===g)&&String(c[5]||"").trim()).length;
 
 /* ---------------- render ---------------- */
-function render(){try{coView();attRender()}catch(e){console.warn("co-ordinator view:",e)}kpis();chartsDraw();districts();ground();stay();busView();foodView();catCards();products();depts();findInit();salesView();refreshOpenModal()}
+function render(){try{coView();attRender()}catch(e){console.warn("co-ordinator view:",e)}try{renderFeedback()}catch(e){console.warn("feedback view:",e)}kpis();chartsDraw();districts();ground();stay();busView();foodView();catCards();products();depts();findInit();salesView();refreshOpenModal()}
 
 function kpis(){
   const st=D.stalls, b=st.filter(s=>s.n>0).length;
@@ -1669,7 +1774,7 @@ function goHome(){document.body.classList.add("landing");history.pushState(null,
 addEventListener("popstate",()=>{const h=location.hash.slice(1);if(h&&document.getElementById(h)&&h!=="top")enterDash(h,true);else{document.body.classList.add("landing");window.scrollTo(0,0)}});
 document.getElementById("dashHome").addEventListener("click",goHome);
 /* share links: ?open=salesmap opens Mela Sales with the Ground Stall Sales Map, ?open=<section id> opens that page */
-const OPEN_MAP={coord:["coord"],coordinator:["coord"],salesmap:["sales","map"],tracker:["sales","trk"],sales:["sales"],districtsales:["didi"],stallmap:["map"],find:["find"],products:["products"]};
+const OPEN_MAP={feedback:["feedback"],coord:["coord"],coordinator:["coord"],salesmap:["sales","map"],tracker:["sales","trk"],sales:["sales"],districtsales:["didi"],stallmap:["map"],find:["find"],products:["products"]};
 let openPanel=null;
 (function(){const o=(new URLSearchParams(location.search).get("open")||"").toLowerCase();if(!o)return;
   const t=OPEN_MAP[o]||(document.getElementById(o)?[o]:null);if(!t){document.body.classList.add("landing");return}
@@ -2260,6 +2365,7 @@ async function loadSales(){
     salesUpd=s.updated||"";FINAL={};(s.final||[]).forEach(f=>FINAL[f.day]=f);
     if(j.coord&&!j.coord.error){COORD=j.coord;COORD.pend??={days:[],stalls:{}}}
     toSalesView();coView();attRender();
+    if(j.fb)fbSetData(j.fb);try{renderFeedback()}catch(e){console.warn("feedback view:",e)}
   }catch(e){console.warn("SARAS sales sheet:",e)}
 }
 function toSalesView(){
@@ -2297,12 +2403,12 @@ function misOpen(){$m("#mis").hidden=false;document.body.style.overflow="hidden"
   if(misPw){showMisPanel()}else{$m("#misLogin").hidden=false;$m("#misPanel").hidden=true;$m("#misErr").textContent="";$m("#misPwIn").value="";setTimeout(()=>$m("#misPwIn").focus(),50)}}
 function misHide(){$m("#mis").hidden=true;document.body.style.overflow=""}
 function misCloseAll(){autoDraft();if(misEdits.size)toast("📝 Your unsaved entries are kept as a draft");misEdits.clear();misHide()}
-function showMisPanel(){$m("#misLogin").hidden=true;$m("#misPanel").hidden=false;loadDraftIntoEdits();renderMis();setTimeout(()=>{try{qrAuto()}catch(e){}},700)}
+function showMisPanel(){$m("#misLogin").hidden=true;$m("#misPanel").hidden=false;loadDraftIntoEdits();renderMis();setTimeout(()=>{try{qrAuto()}catch(e){}},700);try{renderFeedback()}catch(e){}}
 $m("#misBtn").addEventListener("click",misOpen);
 $m("#misNav").addEventListener("click",e=>{e.preventDefault();misOpen()});
 $m("#misCancel").onclick=misHide;
 $m("#misClose").onclick=misCloseAll;
-$m("#misLogout").onclick=()=>{autoDraft();misPw=null;misEdits.clear();misHide();toast("🔒 Logged out of MIS (drafts kept)")};
+$m("#misLogout").onclick=()=>{autoDraft();misPw=null;misEdits.clear();misHide();try{renderFeedback()}catch(e){}toast("🔒 Logged out of MIS (drafts kept)")};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$m("#mis").hidden){if(misPw&&!$m("#misPanel").hidden)misCloseAll();else misHide()}});
 $m("#misForm").onsubmit=async e=>{e.preventDefault();const pw=$m("#misPwIn").value;if(!pw){$m("#misErr").textContent="Please enter the password.";return}
   $m("#misLoginBtn").disabled=true;$m("#misErr").textContent="Checking…";
@@ -2783,6 +2889,303 @@ setInterval(qrAuto,60000);
 (function(){const head=document.querySelector("#misPanel .mis-head"),rl=document.getElementById("misReload");
   const a=document.createElement("button");a.className="mib qrb";a.title="Co-ordinator attendance QR";a.setAttribute("aria-label","Co-ordinator attendance QR");a.textContent="📱";a.onclick=()=>openQR();
   head.insertBefore(a,rl);})();
+/* ================= PARTICIPANTS' FEEDBACK (same form as Food SARAS 1.0) ================= */
+const FBQ=[
+  {en:"Stall allotment",sh:"Stall allot.",bn:"সরস মেলায় স্টল বন্টন ব্যবস্থা কেমন ছিল:"},
+  {en:"Stay & food",sh:"Stay & food",bn:"আপনাদের থাকা খাওয়ার ব্যবস্থা কেমন ছিল:"},
+  {en:"Travel to & from",sh:"Travel",bn:"সরস মেলায় আসা যাওয়ার ব্যবস্থা কেমন ছিল:"},
+  {en:"Sales volume",sh:"Sales vol.",bn:"সরস মেলায় এই বছর দ্রব্যাদির বিক্রয় পরিমান কেমন ছিল:"},
+  {en:"Overall experience",sh:"Overall",bn:"সরস মেলায় এই বছর সামগ্রিক অভিজ্ঞতা কেমন ছিল:"}];
+const FBO=[{v:3,bn:"খুব ভালো",en:"Very Good"},{v:2,bn:"ভালো",en:"Good"},{v:1,bn:"মোটামুটি",en:"Average"}];
+const SIGNERS=[{k:"m",bn:"স্ব-সহায়ক দলের (SHG) সদস্যার স্বাক্ষর",en:"SHG member"},
+               {k:"c",bn:"তথ্য সংগ্রহকারীর স্বাক্ষর",en:"Data collector"},
+               {k:"rep",bn:"মেলায় নিয়োজিত জেলা প্রতিনিধির স্বাক্ষর",en:"District representative"}];
+const FB_TITLE_BN="২১তম আঞ্চলিক সরস মেলায় অংশীদারিত্বের মূল্যায়ন";
+const FB_DEF_VENUE={lat:23.78700,lng:91.26751,rad:700};      /* Hapania International Fair Ground (approx.) — the Apps Script value wins */
+const FB={pin:null,list:[],final:null,venue:{...FB_DEF_VENUE},cal:[],near:25,map:new Map(),filter:{q:"",d:"",s:""}};
+try{FB.pin=sessionStorage.getItem("rs21_fb_pin")}catch(e){}
+const FBORDER=[...DIST,"Out side States","TULM"];
+const fbDIdx=d=>{const i=FBORDER.indexOf(d);return i<0?99:i};
+const fbDLabel=d=>d==="Out side States"?"Outside States":d;
+const fbSum=a=>(a||[]).reduce((x,v)=>x+(+v||0),0);
+const fbScore=f=>fbSum(f&&f.q);
+const fbId=s=>"RS21-FB-"+(s.gs&&s.gs!=="—"?s.gs.replace(/[^A-Za-z0-9]/g,""):"R"+s.r);
+const $f=id=>document.getElementById(id);
+document.getElementById("fbLogo").src=LG_SARAS;
+
+function fbSetData(fb){
+  if(!fb)return;FB.list=Array.isArray(fb.list)?fb.list:[];FB.final=fb.final||null;if(fb.venue&&fb.venue.lat)FB.venue=fb.venue;FB.cal=Array.isArray(fb.cal)?fb.cal:[];FB.near=+fb.near||25;
+  FB.map=new Map(FB.list.map(x=>[+x.r,x]));if(fb.error)console.warn("Feedback:",fb.error);
+  if(GEO.lat)geoEval();
+}
+function fbStalls(){
+  return SR.filter(r=>r.shg).map(r=>({r:r.r,gs:String(r.gs||"").trim()||"—",shg:r.shg,b:r.b||"",d:r.d,cat:r.cat||"",ver:fbSum(r.ver),lok:fbSum(r.lok),onl:fbSum(r.onl)}))
+    .sort((a,b)=>fbDIdx(a.d)-fbDIdx(b.d)||a.gs.localeCompare(b.gs,undefined,{numeric:true}));
+}
+function fbMembers(s){if(!D||s.gs==="—")return[];const g=s.gs.toUpperCase();return D.people.filter(p=>p.member&&stallsOf(p).includes(g))}
+async function fbApi(body){
+  if(TEST||SALES_TEST){await new Promise(r=>setTimeout(r,350));
+    if(body.action==="fbPin"){if(!/^(test|RS21-FB-4729)$/.test(body.pin))throw new Error("Wrong passkey");return{ok:true}}
+    if(body.action==="fbSave"){const q=body.rec.q,ts=new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
+      return{ok:true,light:{r:body.rec.r,ts,q,nm:body.rec.nm},dist:GEO.dist}}
+    if(body.action==="fbFinal")return{ok:true,final:body.on?{on:true,ts:new Date().toLocaleString("en-IN")}:null};
+    if(body.action==="fbVenue")return{ok:true,venue:{lat:body.lat,lng:body.lng,rad:body.rad}};
+    if(body.action==="fbCal")return{ok:true,cal:body.clear?[]:[...FB.cal.filter(p=>nKey(p.no)!==nKey(body.point.no)),body.point]};
+    return{ok:true}}
+  if(!SALES_API_URL)throw new Error("SALES_API_URL is not set");
+  const r=await fetch(SALES_API_URL,{method:"POST",body:JSON.stringify(body)});
+  let j;try{j=await r.json()}catch(e){throw new Error("The live link did not answer — is the new Code.gs deployed?")}
+  if(j.error)throw new Error(j.error==="Unknown action"?"Please deploy the new Code.gs (feedback version)":j.error);return j;
+}
+const fbKey=()=>misPw||FB.pin;
+function pinDialog(head,msg){return new Promise(res=>{const w=$f("fbPin"),i=$f("fbPinIn");$f("fbPinH").textContent=head;$f("fbPinMsg").textContent=msg||"";i.value="";w.hidden=false;setTimeout(()=>i.focus(),50);
+  const done=v=>{w.hidden=true;res(v)};$f("fbPinOk").onclick=()=>done(i.value.trim()||null);$f("fbPinNo").onclick=()=>done(null);i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$f("fbPinOk").click()}}})}
+
+/* ---- location: feedback only from inside the mela ground ---- */
+const GEO={st:"idle",lat:0,lng:0,acc:0,dist:0,t:0,msg:""};
+function distM(a,b,c,d){const R=6371000,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return Math.round(2*R*Math.asin(Math.sqrt(h)))}
+const kmTxt=d=>d>=1000?(d/1000).toFixed(1)+" km":d+" m";
+/* stall-level: like the SARAS Award Desk — GPS is placed on the dashboard's own ground plan (3.3 plan units per foot) */
+const PLAN_M=3.3*3.281;
+const nKey=s=>{const t=String(s||"").toUpperCase().replace(/\s+/g,""),m=t.match(/^([A-Z]+)-?0*(\d+)$/);return m?m[1]+m[2]:t};
+function planCenters(){const m={};document.querySelectorAll("#ground .st").forEach(b=>{const w=parseFloat(b.style.width),h=parseFloat(b.style.height);m[nKey(b.dataset.no)]={x:parseFloat(b.style.left)+w/2,y:parseFloat(b.style.top)+h/2,no:b.dataset.no}});return m}
+function planAt(P,lat,lng){
+  if(!P||P.length<2)return null;const E=la=>111320*Math.cos(la*Math.PI/180);
+  const t0=(o,la,ln)=>[(ln-o.lng)*E(o.lat)*PLAN_M,-(la-o.lat)*111320*PLAN_M];
+  const n=P.length,G=P.map(p=>t0(P[0],p.lat,p.lng)),mean=v=>v.reduce((a,b)=>a+b,0)/n;
+  const gx=mean(G.map(p=>p[0])),gy=mean(G.map(p=>p[1])),mx=mean(P.map(p=>p.x)),my=mean(P.map(p=>p.y));let dot=0,cross=0;
+  P.forEach((p,i)=>{const a=G[i][0]-gx,b=G[i][1]-gy,c=p.x-mx,d=p.y-my;dot+=a*c+b*d;cross+=a*d-b*c});
+  const t=Math.atan2(cross,dot),uv=t0(P[0],lat,lng),a=uv[0]-gx,b=uv[1]-gy;return{x:mx+a*Math.cos(t)-b*Math.sin(t),y:my+a*Math.sin(t)+b*Math.cos(t)}
+}
+const calReady=()=>FB.cal.length>=2&&Object.keys(planCenters()).length>0;
+function geoEval(){const v=FB.venue;GEO.dist=distM(GEO.lat,GEO.lng,v.lat,v.lng);GEO.st=GEO.dist<=v.rad+Math.min(GEO.acc,100)?"ok":"far";
+  GEO.at=null;GEO.near=[];if(FB.cal.length>=2){const C=planCenters();GEO.at=planAt(FB.cal,GEO.lat,GEO.lng);
+    if(GEO.at)GEO.near=Object.values(C).map(c=>({no:c.no,d:Math.round(Math.hypot(c.x-GEO.at.x,c.y-GEO.at.y)/PLAN_M)})).sort((a,b)=>a.d-b.d).slice(0,6)}}
+const stallPt=s=>planCenters()[nKey(s.gs)]||null;
+/* may this phone fill the form of this stall? */
+function gateFor(s){
+  const g=geoHtml();if(GEO.st!=="ok"&&GEO.st!=="far")return{...g,ok:false};
+  if(GEO.st==="far")return{...g,ok:false};
+  const p=stallPt(s);
+  if(calReady()&&p&&GEO.at){const d=Math.round(Math.hypot(p.x-GEO.at.x,p.y-GEO.at.y)/PLAN_M),ok=d<=FB.near+Math.min(GEO.acc,20);
+    return ok?{ok,c:"ok",i:"📍",b:`You are at stall ${s.gs} — feedback is enabled`,t:`About ${d} m from the stall · GPS accuracy ±${GEO.acc} m`}
+      :{ok,c:"bad",i:"🚶",b:`You are about ${d} m from stall ${s.gs}`,t:`Go to the stall — the form opens within ${FB.near} m of it.${GEO.near.length?" Nearest to you now: "+GEO.near.slice(0,3).map(n=>n.no+" ("+n.d+" m)").join(", ")+".":""} GPS accuracy ±${GEO.acc} m.`}}
+  return{...g,ok:true};
+}
+function geoNow(force){
+  if(!force&&GEO.t&&Date.now()-GEO.t<60000&&(GEO.st==="ok"||GEO.st==="far"))return Promise.resolve(GEO);
+  if(!("geolocation" in navigator)){GEO.st="na";GEO.msg="This browser cannot share location — use Chrome on the phone";renderGeo();return Promise.resolve(GEO)}
+  GEO.st="wait";renderGeo();
+  return new Promise(res=>navigator.geolocation.getCurrentPosition(p=>{GEO.lat=p.coords.latitude;GEO.lng=p.coords.longitude;GEO.acc=Math.round(p.coords.accuracy||0);GEO.t=Date.now();geoEval();renderGeo();res(GEO)},
+    e=>{GEO.st=e.code===1?"deny":"na";GEO.msg=e.code===1?"Location is blocked for this page":e.code===3?"Location took too long — go to an open place and try again":"Location is not available — turn on GPS";GEO.t=0;renderGeo();res(GEO)},
+    {enableHighAccuracy:true,timeout:20000,maximumAge:15000}));
+}
+function geoHtml(compact){
+  const v=FB.venue;
+  if(GEO.st==="ok")return{c:"ok",i:"📍",b:"You are at the mela ground — feedback is enabled",t:`${kmTxt(GEO.dist)} from the venue point · GPS accuracy ±${GEO.acc} m`};
+  if(GEO.st==="far")return{c:"bad",i:"🚫",b:`You are ${kmTxt(GEO.dist)} away from the mela ground`,t:`Feedback can be given only at the stall, inside Hapania International Fair Ground (within ${kmTxt(v.rad)} of the venue point). GPS accuracy ±${GEO.acc} m.`};
+  if(GEO.st==="deny")return{c:"bad",i:"🔒",b:"Location is blocked",t:"Turn on Location (GPS) on the phone, then tap 🔒 / ⓘ in the address bar → Permissions → Location → Allow, and tap Check again."};
+  if(GEO.st==="na")return{c:"bad",i:"⚠️",b:GEO.msg||"Location is not available",t:"Turn on Location (GPS) on the phone and tap Check again."};
+  if(GEO.st==="wait")return{c:"",i:"⏳",b:"Getting your location…",t:"Allow location when the phone asks."};
+  return{c:"",i:"📍",b:"Location must be on to give feedback",t:"Feedback can be given only from the stall inside the mela ground. Tap Check my location — allow it when the phone asks."};
+}
+function renderGeo(){
+  const g=geoHtml(),el=$f("fbGeo");if(el){el.className="fbgeo "+g.c;
+    const nearH=GEO.st==="ok"&&GEO.near&&GEO.near.length?`<div class="fbnear">📍 Stalls near you: ${GEO.near.map(n=>`<button type="button" data-near="${esc(n.no)}">${esc(n.no)} <small>${n.d} m</small></button>`).join("")}</div>`:"";
+    const calH=misPw?`<div class="fbcal">MIS · stall-level check: <b>${FB.cal.length}</b> point${FB.cal.length===1?"":"s"} recorded${FB.cal.length?" ("+esc(FB.cal.map(c=>c.no).join(", "))+")":""}${FB.cal.length<2?" — record at least 2 (3–4 spread across the ground is better)":calFitTxt()}
+      <span><button type="button" class="mbtn alt" id="fbCalBtn">📌 Record point at a stall</button>${FB.cal.length?`<button type="button" class="mbtn alt" id="fbCalClr">🗑 Clear points</button>`:""}<button type="button" class="mbtn alt" id="fbVenueBtn" title="Save this phone's location as the mela ground centre">🎯 Set venue centre here</button></span></div>`:"";
+    el.innerHTML=`<span class="ic">${g.i}</span><div class="tx"><b>${esc(g.b)}</b>${esc(g.t)}${!calReady()&&GEO.st==="ok"?" · Stall-level check is not set up yet, so any stall in the ground can be filled.":""}</div><button type="button" class="mbtn ${GEO.st==="ok"?"alt":"go"}" id="fbGeoBtn">${GEO.st==="idle"?"📍 Check my location":"🔄 Check again"}</button>${nearH}${calH}`;
+    $f("fbGeoBtn").onclick=()=>geoNow(true);const vb=$f("fbVenueBtn");if(vb)vb.onclick=()=>xBusy(vb,setVenue);
+    const cb=$f("fbCalBtn");if(cb)cb.onclick=()=>xBusy(cb,recordPoint);const cc=$f("fbCalClr");if(cc)cc.onclick=()=>xBusy(cc,clearPoints);
+    el.querySelectorAll("[data-near]").forEach(b=>b.onclick=()=>{const s=fbStalls().find(x=>nKey(x.gs)===nKey(b.dataset.near));if(s)openFb(s.r);else toast("No SHG in stall "+b.dataset.near)})}
+  const gt=$f("fbGate");if(gt&&FX&&FX.edit){const g=gateFor(FX.s);gt.className="fb-gate "+g.c;gt.innerHTML=`<span style="font-size:22px">${g.i}</span><div class="tx"><b>${esc(g.b)}</b><br>${esc(g.t)}</div><button type="button" class="mbtn alt" data-geo>🔄 Check again</button>`;
+    gt.querySelector("[data-geo]").onclick=()=>geoNow(true);fxLock()}
+}
+function calFitTxt(){if(FB.cal.length<3)return "";const err=FB.cal.map(c=>{const o=FB.cal.filter(x=>x!==c),p=planAt(o,c.lat,c.lng);return p?Math.round(Math.hypot(p.x-c.x,p.y-c.y)/PLAN_M):0});
+  const mx=Math.max(...err);return ` · check: points agree within ${mx} m${mx>25?" ⚠️ one point looks wrong — clear and record again":""}`}
+async function recordPoint(){
+  if(!misPw)throw new Error("MIS login needed");
+  const no=(prompt("Stand at the front of a stall and type its number (e.g. D-01, S-08, FS-5). Record 3–4 stalls far apart: two ends of the ground and the middle.")||"").trim();if(!no)return;
+  const C=planCenters(),c=C[nKey(no)];if(!c){toast("⚠️ Stall "+no+" is not on the ground map");return}
+  await geoNow(true);if(!GEO.lat){toast("⚠️ No location — turn on GPS");return}
+  if(GEO.acc>25&&!confirm(`GPS accuracy is ±${GEO.acc} m (25 m or better is needed for a good point). Wait a few seconds in the open and try again — or save anyway?`))return;
+  const j=await fbApi({action:"fbCal",pin:misPw,point:{lat:GEO.lat,lng:GEO.lng,acc:GEO.acc,x:c.x,y:c.y,no:c.no}});FB.cal=j.cal||[...FB.cal.filter(p=>nKey(p.no)!==nKey(c.no)),{lat:GEO.lat,lng:GEO.lng,x:c.x,y:c.y,no:c.no,acc:GEO.acc}];
+  geoEval();renderGeo();toast(`📌 Point saved at ${c.no} · ${FB.cal.length} point${FB.cal.length>1?"s":""}`);
+}
+async function clearPoints(){if(!confirm("Delete all recorded location points? The stall-level check stops until new points are recorded."))return;
+  const j=await fbApi({action:"fbCal",pin:misPw,clear:true});FB.cal=j.cal||[];geoEval();renderGeo();toast("🗑 Points cleared")}
+async function setVenue(){
+  if(!misPw)throw new Error("MIS login needed");
+  const rad=+(prompt("Radius of the mela ground in metres (100–3000). Stand near the centre of the ground before pressing OK.",String(FB.venue.rad||700))||0);
+  if(!rad)return;await geoNow(true);if(!GEO.lat){toast("⚠️ No location — turn on GPS");return}
+  if(GEO.acc>150&&!confirm(`GPS accuracy is only ±${GEO.acc} m. Save this point anyway?`))return;
+  const j=await fbApi({action:"fbVenue",pin:misPw,lat:GEO.lat,lng:GEO.lng,rad});FB.venue=j.venue;geoEval();renderGeo();toast(`📌 Venue point saved · radius ${kmTxt(FB.venue.rad)}`);
+}
+
+/* ---- the section ---- */
+function renderFeedback(){
+  if(!$f("fbGrid")||!D)return;
+  const st=fbStalls(),n=st.length,done=st.filter(s=>FB.map.has(s.r)).length,byD={};
+  st.forEach(s=>{const o=byD[s.d]??={n:0,d:0};o.n++;if(FB.map.has(s.r))o.d++});
+  $f("fbTop").innerHTML=`<div class="fb-prog"><div class="fb-pn"><b>${done}</b> / ${n}<span>stall feedback forms submitted</span></div><div class="fb-bar"><i style="width:${n?done/n*100:0}%"></i></div></div>
+    <div class="fb-dchips">${FBORDER.filter(d=>byD[d]).map(d=>`<button type="button" class="fb-dc${FB.filter.d===d?" on":""}" style="--c:${COL[d]||"#7E0E4B"}" data-d="${esc(d)}"><b>${esc(fbDLabel(d))}</b><span>${byD[d].d}/${byD[d].n}</span></button>`).join("")}</div>`;
+  const ds=$f("fbD");ds.innerHTML=`<option value="">All districts</option>`+FBORDER.filter(d=>byD[d]).map(d=>`<option value="${esc(d)}">${esc(fbDLabel(d))}</option>`).join("");ds.value=FB.filter.d;
+  renderGeo();renderFbFinal();renderFbGrid();
+}
+function renderFbGrid(){
+  const q=FB.filter.q.toLowerCase();
+  const list=fbStalls().filter(s=>(!FB.filter.d||s.d===FB.filter.d)&&(!FB.filter.s||(FB.filter.s==="s")===FB.map.has(s.r))&&(!q||(s.gs+" "+s.shg+" "+s.b+" "+s.d).toLowerCase().includes(q)));
+  const g=new Map();list.forEach(s=>{if(!g.has(s.d))g.set(s.d,[]);g.get(s.d).push(s)});
+  $f("fbGrid").innerHTML=list.length?[...g].map(([d,a])=>`<div class="fb-grp"><h5 style="--c:${COL[d]||"#7E0E4B"}">${esc(fbDLabel(d))} <small>${a.filter(s=>FB.map.has(s.r)).length} of ${a.length} submitted</small></h5>
+    <div class="fb-cards">${a.map(s=>{const f=FB.map.get(s.r);return `<button type="button" class="fb-card${f?" done":""}" data-r="${s.r}"><span class="gs">${esc(s.gs)}</span><span class="nm">${esc(s.shg)}<small>${esc(s.b)}</small></span><span class="st${f?" ok":""}">${f?"✓ "+fbScore(f)+"/15":"Pending"}</span></button>`}).join("")}</div></div>`).join("")
+    :`<p class="note" style="padding:20px;text-align:center">${SR.length?"No stall matches.":"Loading the stall list…"}</p>`;
+}
+function renderFbFinal(){
+  const el=$f("fbFinal"),fin=FB.final&&FB.final.on,st=fbStalls(),done=st.filter(s=>FB.map.has(s.r)).length;
+  el.innerHTML=fin?`<div class="fbf on"><div class="fbf-ic">🏁</div><div class="fbf-t"><b>Final Feedback Submission done · ${esc(FB.final.ts||"")}</b><span>The form is closed. The Feedback Ranking is open for everyone.</span></div>
+      <div class="fbf-b"><button type="button" class="mbtn go" id="fbRank">🏆 Feedback Ranking</button>${misPw?`<button type="button" class="mbtn alt" id="fbUnfin">↩ Undo</button>`:""}</div></div>`
+    :`<div class="fbf"><div class="fbf-ic">🔒</div><div class="fbf-t"><b>Feedback Ranking</b><span>${done} of ${st.length} stalls have given feedback. The ranking opens for everyone after the MIS makes the Final Feedback Submission.</span></div>
+      <div class="fbf-b">${misPw?`<button type="button" class="mbtn alt" id="fbRank">🏆 Preview ranking</button><button type="button" class="mbtn go" id="fbFin">🏁 Final Feedback Submission</button>`:""}</div></div>`;
+  const b=id=>$f(id);if(b("fbRank"))b("fbRank").onclick=openRanking;if(b("fbFin"))b("fbFin").onclick=()=>setFbFinal(true);if(b("fbUnfin"))b("fbUnfin").onclick=()=>setFbFinal(false);
+}
+async function setFbFinal(on){
+  const st=fbStalls(),done=st.filter(s=>FB.map.has(s.r)).length;
+  if(!confirm(on?`${done} of ${st.length} stalls have feedback. Close the feedback form for everyone and open the ranking?`:"Open the feedback form again?"))return;
+  try{const j=await fbApi({action:"fbFinal",pin:misPw,on});FB.final=j.final;renderFeedback();toast(on?"🏁 Final Feedback Submission done":"↩ Feedback form open again")}catch(e){toast("⚠️ "+e.message)}
+}
+
+/* ---- the form (one per SHG / stall) ---- */
+let FX=null;
+function fxInfo(t,ok){const i=$f("fbxInfo");i.textContent=t||"";i.classList.toggle("ok",!!ok)}
+function openFb(r){
+  const s=fbStalls().find(x=>x.r===r);if(!s)return;const f=FB.map.get(r);
+  FX={s,f,ans:f?[...f.q]:[0,0,0,0,0],edit:!f};
+  $f("fbxGs").textContent=s.gs;$f("fbxT").textContent=s.shg;$f("fbxS").textContent=`${fbDLabel(s.d)} · ${s.b}${s.cat?" · "+s.cat:""} · Feedback ID ${fbId(s)}`;
+  $f("fbx").hidden=false;document.body.style.overflow="hidden";fxInfo("");renderFx();if(FX.edit)geoNow();
+}
+function closeFx(){$f("fbx").hidden=true;document.body.style.overflow="";FX=null}
+const fbClosed=()=>FB.final&&FB.final.on&&!misPw;
+function renderFx(){
+  const {s,f,edit}=FX,mem=fbMembers(s),nm=(f&&f.nm)||{m:"",c:"",rep:""};
+  let h="";
+  if(f&&!edit)h+=`<div class="fb-done"><span class="big">✅</span><div><b>Feedback submitted</b> · ${esc(f.ts||"")} · score <b>${fbScore(f)}/15</b> (${Math.round(fbScore(f)/15*100)}%)<br><span style="color:var(--mute)">Download the PDF, print it and get it signed${fbClosed()?"":" · tap Edit to correct it (at the stall)"}.</span></div></div>`;
+  if(edit)h+=`<div class="fb-gate" id="fbGate"></div>`;
+  h+=`<div class="fb-info"><span>Stall <b>${esc(s.gs)}</b></span><span>SHG <b>${esc(s.shg)}</b></span><span>Block <b>${esc(s.b)}</b></span><span>${s.d==="Out side States"?"State group":"District"} <b>${esc(fbDLabel(s.d))}</b></span>
+     <span>Verified sales <b>${rupee(s.ver)}</b></span><span>Online <b>${rupee(s.onl)}</b></span>${mem.length?`<span>Members <b>${esc(mem.map(m=>m.member).join(", "))}</b></span>`:""}</div>`;
+  h+=`<div class="fb-title">${FB_TITLE_BN}<small>Participation feedback · tick one answer in each row</small></div>`;
+  h+=FBQ.map((q,i)=>`<div class="fbq"><div class="q">${i+1}. ${esc(q.bn)}<small>${esc(q.en)}</small></div>${FBO.map(o=>`<button type="button" class="fbo v${o.v}${FX.ans[i]===o.v?" on":""}" data-q="${i}" data-v="${o.v}"${edit?"":" disabled"}><b>${o.bn}</b><small>${o.en}</small></button>`).join("")}</div>`).join("");
+  h+=`<div class="fb-sigs">${SIGNERS.map(g=>`<div class="fb-sig"><div class="cap2">${g.bn}<small>${g.en} — name (signs on the printed PDF)</small></div>
+      ${edit?`<input id="fbNm_${g.k}" ${g.k==="m"?'list="fbMemList"':""} placeholder="${g.en} name" value="${esc(nm[g.k]||"")}">`:`<div style="margin:6px 0;font-weight:700">${esc(nm[g.k]||"—")}</div>`}</div>`).join("")}</div>
+      <datalist id="fbMemList">${mem.map(m=>`<option value="${esc(m.member)}">`).join("")}</datalist>`;
+  if(edit&&!fbKey())h+=`<div class="fb-pin">🔑 Feedback passkey <input type="password" id="fbPinF" autocomplete="off" placeholder="Passkey from TRLM"></div>`;
+  $f("fbxB").innerHTML=h;
+  $f("fbxSave").hidden=!edit;$f("fbxPdf").hidden=edit||!f;$f("fbxEdit").hidden=edit||!f||fbClosed();
+  if(edit){$f("fbxB").querySelectorAll(".fbo").forEach(b=>b.onclick=()=>{if(!gateFor(FX.s).ok)return;const i=+b.dataset.q;FX.ans[i]=+b.dataset.v;b.parentElement.querySelectorAll(".fbo").forEach(x=>x.classList.toggle("on",x===b));fxInfo("")});renderGeo()}
+}
+/* nothing can be filled in until the phone is at the mela ground */
+function fxLock(){if(!FX||!FX.edit)return;const gg=gateFor(FX.s),off=!gg.ok||fbClosed();
+  $f("fbxB").querySelectorAll(".fbo,.fb-sig input,#fbPinF").forEach(x=>x.disabled=off);$f("fbxSave").disabled=off;
+  if(fbClosed())fxInfo("Feedback is closed (Final Feedback Submission done)");else fxInfo(off?"Feedback opens only at this stall — location must be on":"")}
+async function fbSubmit(){
+  const {s}=FX;
+  const miss=FX.ans.map((v,i)=>v?0:i+1).filter(Boolean);if(miss.length)return fxInfo("Please answer question "+miss.join(", "));
+  const nm={};SIGNERS.forEach(g=>nm[g.k]=($f("fbNm_"+g.k).value||"").trim());
+  if(!nm.m)return fxInfo("Enter the SHG member's name");
+  let key=fbKey();if(!key){key=($f("fbPinF")&&$f("fbPinF").value||"").trim();if(!key)return fxInfo("Enter the Feedback passkey")}
+  fxInfo("Checking location…",true);await geoNow(true);
+  if(!gateFor(s).ok){renderGeo();fxLock();return}
+  fxInfo("Saving…",true);
+  const j=await fbApi({action:"fbSave",pin:key,geo:{lat:GEO.lat,lng:GEO.lng,acc:GEO.acc},stallPt:stallPt(s),rec:{r:s.r,q:FX.ans,nm}});
+  if(!misPw&&FB.pin!==key){FB.pin=key;try{sessionStorage.setItem("rs21_fb_pin",key)}catch(e){}}
+  FB.map.set(s.r,j.light);FB.list=[...FB.map.values()];
+  FX.f=j.light;FX.edit=false;renderFx();$f("fbxB").scrollTop=0;renderFeedback();fxInfo("✅ Feedback saved to the Google Sheet",true);toast("✅ Feedback saved · "+s.gs);
+}
+
+/* ---- PDF: one A4 page per stall, drawn on a canvas so Bengali prints correctly ---- */
+const FBF='"Hind Siliguri","Noto Sans Bengali","Nirmala UI","Vrinda",sans-serif';
+async function fbFonts(){try{await Promise.all([document.fonts.load(`700 30px "Hind Siliguri"`,"অংশ"),document.fonts.load(`500 22px "Hind Siliguri"`,"অংশ")])}catch(e){}}
+const fbImg=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
+function wrapTxt(x,t,maxW){const w=String(t).split(" "),out=[];let l="";w.forEach(p=>{const tt=l?l+" "+p:p;if(x.measureText(tt).width>maxW&&l){out.push(l);l=p}else l=tt});if(l)out.push(l);return out}
+async function fbPage(s,f,logo){
+  const W=1240,H=1754,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  x.fillStyle="#fff";x.fillRect(0,0,W,H);
+  const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,"#7E0E4B");g.addColorStop(1,"#B0156A");x.fillStyle=g;x.fillRect(0,0,W,170);x.fillStyle="#F6A21A";x.fillRect(0,170,W,8);
+  if(logo){x.save();x.beginPath();x.arc(105,85,62,0,7);x.closePath();x.fillStyle="#fff";x.fill();x.clip();x.drawImage(logo,43,23,124,124);x.restore()}
+  x.fillStyle="#fff";x.font=`800 44px "Baloo 2",Arial,sans-serif`;x.fillText("21st Regional SARAS Fair 2026",190,78);
+  x.font=`500 22px Hind,Arial,sans-serif`;x.fillText("Hapania International Fair Ground, Agartala  ·  18–29 December 2026  ·  TRLM",190,118);
+  x.fillStyle="#FFD23F";x.font=`700 22px Hind,Arial,sans-serif`;x.textAlign="right";x.fillText("Participation Feedback · "+fbId(s),W-40,150);x.textAlign="left";
+  let y=240;x.fillStyle="#1D2A6B";x.font=`700 38px ${FBF}`;x.fillText(FB_TITLE_BN,50,y);x.fillRect(50,y+14,W-100,3);
+  y+=60;const mem=fbMembers(s);
+  const info=[["Stall",s.gs],["SHG",s.shg],["Block",s.b],[s.d==="Out side States"?"State group":"District",fbDLabel(s.d)],["Members",mem.map(m=>m.member).join(", ")||"—"]];
+  x.font=`500 23px Hind,${FBF}`;info.forEach(([k,v])=>{x.fillStyle="#6E5A70";x.fillText(k,60,y);x.fillStyle="#2B1530";x.font=`700 23px Hind,${FBF}`;wrapTxt(x,v,W-300).slice(0,2).forEach((l,i)=>x.fillText(l,240,y+i*30));x.font=`500 23px Hind,${FBF}`;y+=v&&x.measureText(v).width>W-300?66:38});
+  y+=20;const cw=[640,170,170,170],cx=[50,690,860,1030];
+  x.fillStyle="#F4EAF8";x.fillRect(50,y,W-100,56);x.fillStyle="#1D2A6B";x.font=`700 24px ${FBF}`;x.fillText("প্রশ্ন / Question",66,y+37);
+  FBO.forEach((o,i)=>{x.textAlign="center";x.fillText(o.bn,cx[i+1]+cw[i+1]/2,y+30);x.font=`500 16px Hind,sans-serif`;x.fillText(o.en,cx[i+1]+cw[i+1]/2,y+50);x.font=`700 24px ${FBF}`;x.textAlign="left"});
+  y+=56;
+  FBQ.forEach((q,i)=>{const rh=96;x.strokeStyle="#D9C4A8";x.lineWidth=1.5;x.strokeRect(50,y,W-100,rh);cx.slice(1).forEach(v=>{x.beginPath();x.moveTo(v,y);x.lineTo(v,y+rh);x.stroke()});
+    x.fillStyle="#1D2A6B";x.font=`600 25px ${FBF}`;wrapTxt(x,(i+1)+". "+q.bn,cw[0]-30).slice(0,2).forEach((l,k)=>x.fillText(l,66,y+38+k*30));x.fillStyle="#6E5A70";x.font=`500 17px Hind,sans-serif`;x.fillText(q.en,66,y+rh-12);
+    FBO.forEach((o,k)=>{const bx=cx[k+1]+cw[k+1]/2-18,by=y+rh/2-18;x.strokeStyle="#2B1530";x.lineWidth=2.5;x.strokeRect(bx,by,36,36);
+      if(f&&f.q[i]===o.v){x.fillStyle=o.v===3?"#2E8B3E":o.v===2?"#1E6FD1":"#E8621A";x.fillRect(bx+3,by+3,30,30);x.strokeStyle="#fff";x.lineWidth=5;x.beginPath();x.moveTo(bx+8,by+19);x.lineTo(bx+15,by+27);x.lineTo(bx+29,by+9);x.stroke()}});
+    y+=rh});
+  y+=36;x.fillStyle="#2B1530";x.font=`700 24px Hind,sans-serif`;
+  x.fillText(f?`Feedback score: ${fbScore(f)} / 15  (${Math.round(fbScore(f)/15*100)}%)     ·     খুব ভালো = 3, ভালো = 2, মোটামুটি = 1`:"খুব ভালো = 3   ·   ভালো = 2   ·   মোটামুটি = 1   (tick one box in each row)",50,y);
+  y+=60;const sw=(W-100-40)/3;
+  SIGNERS.forEach((g2,k)=>{const sx=50+k*(sw+20);x.strokeStyle="#D9C4A8";x.lineWidth=1.5;x.strokeRect(sx,y,sw,300);
+    x.fillStyle="#1D2A6B";x.font=`700 22px ${FBF}`;wrapTxt(x,g2.bn,sw-30).forEach((l,i)=>x.fillText(l,sx+15,y+38+i*28));
+    x.fillStyle="#6E5A70";x.font=`500 17px Hind,sans-serif`;x.fillText(g2.en,sx+15,y+104);
+    x.strokeStyle="#2B1530";x.lineWidth=1.5;x.beginPath();x.moveTo(sx+15,y+220);x.lineTo(sx+sw-15,y+220);x.stroke();x.fillText("Signature",sx+15,y+244);
+    x.fillStyle="#2B1530";x.font=`700 22px Hind,${FBF}`;x.fillText("Name: "+((f&&f.nm&&f.nm[g2.k])||""),sx+15,y+282)});
+  y+=340;x.fillStyle="#6E5A70";x.font=`500 19px Hind,sans-serif`;
+  if(f)x.fillText(`Submitted on the dashboard: ${f.ts||""} · at the mela ground (location checked)`,50,y);
+  x.fillText("Tripura Rural Livelihood Mission · R.D. Department, Govt. of Tripura · Designed by: Debashish Datta",50,H-40);
+  return c.toDataURL("image/jpeg",.85);
+}
+async function fbPdf(list,blank,name){
+  await loadLib("jspdf");await fbFonts();const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),logo=await fbImg(LG_SARAS);
+  for(let i=0;i<list.length;i++){if(i)doc.addPage();doc.addImage(await fbPage(list[i],blank?null:FB.map.get(list[i].r),logo),"JPEG",0,0,210,297)}
+  doc.save(name);toast("📕 PDF downloaded");
+}
+async function fbBlankAll(){const d=FB.filter.d,list=fbStalls().filter(s=>!d||s.d===d);if(!list.length)return;
+  if(list.length>60&&!confirm(`${list.length} pages — this can take a minute. Continue? (Pick a district to make it smaller.)`))return;
+  await fbPdf(list,true,`RS21_Feedback_Forms_${d?fbDLabel(d).replace(/\s+/g,"_"):"All_Stalls"}.pdf`)}
+
+/* ---- ranking ---- */
+function openRanking(){
+  const st=fbStalls(),sub=st.filter(s=>FB.map.has(s.r)).map(s=>({...s,f:FB.map.get(s.r),sc:fbScore(FB.map.get(s.r))})).sort((a,b)=>b.sc-a.sc||b.ver-a.ver);
+  if(!sub.length){toast("No feedback submitted yet");return}
+  const avg=fbSum(sub.map(s=>s.sc))/sub.length,qa=FBQ.map((_,i)=>fbSum(sub.map(s=>s.f.q[i]))/sub.length);
+  const dm={};sub.forEach(s=>{const o=dm[s.d]??={n:0,t:0};o.n++;o.t+=s.sc});const tot={};st.forEach(s=>tot[s.d]=(tot[s.d]||0)+1);
+  const html=`<div class="mini"><div><b>${sub.length} / ${st.length}</b><small>Stalls gave feedback</small></div><div><b>${avg.toFixed(1)} / 15</b><small>Average score (${Math.round(avg/15*100)}%)</small></div>${FBQ.map((q,i)=>`<div><b>${qa[i].toFixed(2)}</b><small>${esc(q.en)} (of 3)</small></div>`).join("")}</div>
+    <h4>🗺 District-wise feedback</h4><div class="scroll"><table class="tbl"><tr><th>District</th><th class="n">Submitted</th><th class="n">Average score</th></tr>${Object.entries(dm).sort((a,b)=>b[1].t/b[1].n-a[1].t/a[1].n).map(([d,o])=>`<tr><td>${esc(fbDLabel(d))}</td><td class="n">${o.n}/${tot[d]}</td><td class="n"><b>${(o.t/o.n).toFixed(1)}</b> / 15</td></tr>`).join("")}</table></div>
+    <h4>🏆 SHG-wise feedback ranking</h4><div class="scroll"><table class="tbl"><tr><th class="n">#</th><th>Stall</th><th>SHG</th><th>District</th>${FBQ.map(q=>`<th class="n">${esc(q.sh)}</th>`).join("")}<th class="n">Score</th></tr>
+    ${sub.map((s,i)=>`<tr><td class="n">${i+1}</td><td>${esc(s.gs)}</td><td>${esc(s.shg)}<small class="note" style="display:block">${esc(s.b)}</small></td><td>${esc(fbDLabel(s.d))}</td>${s.f.q.map(v=>`<td class="n"><span class="fbv v${v}">${v}</span></td>`).join("")}<td class="n"><b>${s.sc}</b>/15</td></tr>`).join("")}</table></div>`;
+  openModal("Feedback Ranking","#7E0E4B",html,{icon:"fa-ranking-star",sub:`21st Regional SARAS Fair 2026 · participants' feedback · ${sub.length} stalls`});
+}
+
+/* ---- wiring ---- */
+(function(){
+  const box=document.createElement("div");box.innerHTML=`<div class="fbx" id="fbx" hidden role="dialog" aria-modal="true" aria-labelledby="fbxT"><div class="fbx-box">
+    <div class="fbx-h"><img src="${LG_SARAS}" alt="21st Regional SARAS Fair logo"><div class="fbx-gs" id="fbxGs"></div><div class="fbx-tt"><b id="fbxT"></b><span id="fbxS"></span></div><button type="button" class="xb" id="fbxClose" aria-label="Close">✕</button></div>
+    <div class="fbx-b" id="fbxB"></div>
+    <div class="fbx-f"><span class="info" id="fbxInfo"></span><button type="button" class="mbtn alt" id="fbxBlank">🖨 Blank form</button><button type="button" class="mbtn alt" id="fbxEdit" hidden>✏️ Edit</button>
+      <button type="button" class="mbtn" id="fbxPdf" hidden>📕 Download PDF</button><button type="button" class="mbtn go" id="fbxSave">📨 Submit feedback</button></div></div></div>
+  <div class="fbpin" id="fbPin" hidden><div><h4 id="fbPinH">Feedback passkey</h4><p id="fbPinMsg"></p><input type="password" id="fbPinIn" autocomplete="off" placeholder="Enter passkey">
+    <div style="display:flex;gap:8px;justify-content:center"><button type="button" class="mbtn alt" id="fbPinNo">Cancel</button><button type="button" class="mbtn go" id="fbPinOk">OK</button></div></div></div>`;
+  document.body.append(...box.children);
+  $f("fbQ").oninput=e=>{FB.filter.q=e.target.value;renderFbGrid()};
+  $f("fbD").onchange=e=>{FB.filter.d=e.target.value;renderFeedback()};
+  $f("fbS").onchange=e=>{FB.filter.s=e.target.value;renderFbGrid()};
+  $f("fbTop").onclick=e=>{const b=e.target.closest(".fb-dc");if(!b)return;FB.filter.d=FB.filter.d===b.dataset.d?"":b.dataset.d;renderFeedback()};
+  $f("fbGrid").onclick=e=>{const b=e.target.closest(".fb-card");if(b)openFb(+b.dataset.r)};
+  $f("fbBlankAll").onclick=e=>xBusy(e.currentTarget,fbBlankAll);
+  $f("fbxClose").onclick=closeFx;$f("fbx").addEventListener("click",e=>{if(e.target.id==="fbx")closeFx()});
+  $f("fbxSave").onclick=e=>xBusy(e.currentTarget,async()=>{try{await fbSubmit()}catch(er){fxInfo("⚠️ "+er.message);throw er}});
+  $f("fbxBlank").onclick=e=>xBusy(e.currentTarget,()=>fbPdf([FX.s],true,`RS21_Feedback_Form_${FX.s.gs}.pdf`));
+  $f("fbxPdf").onclick=e=>xBusy(e.currentTarget,()=>fbPdf([FX.s],false,`RS21_Feedback_${FX.s.gs}_${FX.s.shg.replace(/[^A-Za-z0-9]+/g,"_")}.pdf`));
+  $f("fbxEdit").onclick=()=>{if(fbClosed())return;FX.edit=true;renderFx();geoNow()};
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$f("fbx").hidden&&$f("fbPin").hidden)closeFx()});
+})();
+
 /* ---------------- download any pop-up as PDF or Excel ---------------- */
 const EXPORT_LIBS={xlsx:"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",jspdf:"https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",autotable:"https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"};
 const _libs={};
