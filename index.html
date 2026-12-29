@@ -223,6 +223,28 @@ body.landing .hero .hero-in{flex:1}
 .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:30px}
 .confetti i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:conf 3.6s linear infinite}
 @keyframes conf{to{transform:translateY(105vh) rotate(720deg)}}
+/* award results */
+.lmbox.aw{width:min(1180px,100%)}
+.lmbox.aw .lmlogo{width:120px;height:120px}
+.awgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:14px;margin:20px 0 6px;text-align:left;position:relative;z-index:1}
+.awcard{background:#fff;border-radius:22px;padding:14px 16px 10px;box-shadow:0 10px 26px rgba(126,14,75,.13);border:1.5px solid #F6D3E3;animation:awin .6s both;animation-delay:var(--d)}
+@keyframes awin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.awcard h3{display:flex;gap:8px;align-items:center;font:800 19px/1.2 "Baloo 2";color:var(--magenta-d);margin-bottom:6px}
+.awcard h3 span{font-size:24px}
+.awcard ol{list-style:none;margin:0;padding:0}
+.awcard li{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:14px;margin-bottom:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,#fff),#fff 70%)}
+.awcard li.p1{background:linear-gradient(90deg,#FFF1C2,#fff 75%);box-shadow:inset 0 0 0 1.5px #F6C445}
+.awmed{flex:none;width:38px;text-align:center;font-size:28px;line-height:1}
+.awcard li.p4 .awmed{font:800 15px "Baloo 2";color:var(--mute)}
+.awdidi{flex:none;width:58px;height:66px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}
+.awcard li.p1 .awdidi{width:70px;height:80px}
+.awbadge{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--magenta-d),var(--magenta));color:#fff;font:800 13.5px "Baloo 2";box-shadow:0 0 0 3px #fff,0 0 0 5px var(--marigold)}
+.awn{min-width:0}.awn b{display:block;font-size:16px;line-height:1.25;color:var(--ink)}
+.awn small{display:block;font-size:13.5px;color:var(--mute)}
+.awn em{font-style:normal;font-size:11.5px;font-weight:800;color:var(--c);text-transform:uppercase;letter-spacing:.04em}
+.awcard li.p1 .awn b{font-size:17.5px}
+.awmemo{font-size:13px!important;color:var(--mute)!important;max-width:760px!important}
+@media (max-width:560px){.awcard{padding:12px 10px 8px}.awdidi{width:46px;height:54px}.awcard li.p1 .awdidi{width:54px;height:62px}.awbadge{width:46px;height:46px;font-size:11.5px}.awmed{width:30px;font-size:24px}}
 @media (max-width:1100px){.lcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:880px){
   .hero .hero-in{grid-template-columns:1fr}
@@ -1797,13 +1819,32 @@ const lModal=document.getElementById("lModal");
 function bigLogo(){return `<div class="lmlogo"><div class="flip-in"><img src="assets/saras_logo.jpg" alt="21st Regional SARAS Fair logo"><img class="back" src="assets/bn_logo.png" alt=""></div></div>`}
 function untilHtml(){const t=new Date("2026-12-29T00:00:00+05:30")-Date.now();if(t<=0)return"";const d=Math.floor(t/864e5),h=Math.floor(t%864e5/36e5),m=Math.floor(t%36e5/6e4);
   return `<div class="count2"><div><b>${d}</b><small>days</small></div><div><b>${h}</b><small>hours</small></div><div><b>${m}</b><small>minutes</small></div></div>`}
+/* 21st Regional SARAS 2026 awards — Memorandum No. F.2(131)/RD/TRLM/SARASFAIR/2026/25250-59, 28 Dec 2026 */
+const AWARDS=[
+  {t:"Best State",ic:"🌏",w:[{n:"Mukti Swanirbhar Dal",s:"Cooch Behar, West Bengal",b:"WB"},{n:"Suraj SHG",s:"Sahibganj, Jharkhand",b:"JH"},{n:"Geetanjali MSHG Bhanderaj",s:"Dausa, Rajasthan",b:"RJ"}]},
+  {t:"Best Coordination District Award",ic:"🤝",w:[{n:"South Tripura",g:"South Tripura"},{n:"Unakoti",g:"Unakoti"},{n:"North Tripura",g:"North Tripura"},{n:"Gomati",g:"Gomati"}]},
+  {t:"Best District",ic:"🗺️",w:[{n:"Sepahijala",g:"Sepahijala"},{n:"West Tripura",g:"West Tripura"},{n:"North Tripura",g:"North Tripura"}]},
+  {t:"Best Block",ic:"🏘️",w:[{n:"Mohanpur",s:"West Tripura",g:"West Tripura"},{n:"Rupaichari",s:"South Tripura",g:"South Tripura"},{n:"Mohanbhog",s:"Sepahijala",g:"Sepahijala"}]},
+  {t:"Best SHG",ic:"👩‍👩‍👧",w:[{n:"Antara SHG",s:"Mohanpur, West Tripura",g:"West Tripura"},{n:"Joy Ram Mahila Dal",s:"Rupaichari, South Tripura",g:"South Tripura"},{n:"Najrul SHG",s:"Mohanbhog, Sepahijala",g:"Sepahijala"}]},
+  {t:"Best Product",ic:"🎁",w:[{n:"Hand Watch",s:"North Tripura",g:"North Tripura"},{n:"Water Hyacinth Saree (Trinaa)",s:"Sepahijala",g:"Sepahijala"},{n:"Triparna Sambhrani Dhoop",s:"Gomati",g:"Gomati"}]},
+  {t:"Best Stall",ic:"🏪",w:[{n:"Sheali SHG / Aski SHG",s:"Ambassa, Dhalai",g:"Dhalai"},{n:"Laxmi SHG",s:"Kadamtala, North Tripura",g:"North Tripura"},{n:"Manab Kalyan SHG",s:"Kumarghat, Unakoti",g:"Unakoti"}]},
+  {t:"Special Awards (Departments / Institutions)",ic:"🏛️",w:[{n:"Agartala Municipal Corporation",b:"AMC"},{n:"Tripura State Electricity Corporation Limited",b:"TSECL"},{n:"Tripura State Co-operative Bank Limited",b:"TSCBL"}]}];
+const AW_MEDAL=["🥇","🥈","🥉","4th"],AW_POS=["1st","2nd","3rd","4th"];
+function awCard(a,ci){
+  return `<section class="awcard" style="--d:${ci*.08}s"><h3><span>${a.ic}</span>${ci+1}. ${esc(a.t)}</h3><ol>${a.w.map((w,i)=>`<li class="p${i+1}" style="--c:${w.g?COL[w.g]:"#7E0E4B"}">
+      <span class="awmed" aria-label="${AW_POS[i]} position">${AW_MEDAL[i]}</span>
+      ${w.g?`<img class="awdidi" src="${DIDI[w.g]}" alt="${esc(w.g)} Didi mascot" title="${esc(w.g)} Didi">`:`<span class="awbadge">${esc(w.b||"")}</span>`}
+      <span class="awn"><b>${esc(w.n)}</b>${w.s?`<small>${esc(w.s)}</small>`:""}<em>${AW_POS[i]} position</em></span></li>`).join("")}</ol></section>`;
+}
 function openBig(kind){
-  let h="";
+  let h="";lModal.querySelector(".lmbox").classList.toggle("aw",kind==="award");
   if(kind==="feedback") h=`${bigLogo()}<h2 id="lmT">Participants' Feedback</h2><span class="lmdate">Opens on 29 December 2026</span>
     <p>Feedback from the SHG Didis and all participants of the 21st Regional SARAS Fair will be enabled here on the closing day of the mela.</p>${untilHtml()}`;
   else if(kind==="award") h=`<div class="confetti">${Array.from({length:26},(_,i)=>`<i style="left:${(i*3.9)%100}%;background:${["#F6A21A","#B0156A","#0E8F86","#1E3A8A","#E8621A"][i%5]};animation-delay:${(i*.37)%3.6}s"></i>`).join("")}</div>
-    ${bigLogo()}<span class="awtrophy">🏆</span><h2 id="lmT">Award Distribution</h2><span class="lmdate">Winners disclosed on 29 December 2026</span>
-    <p>Awards for the best stalls, highest sales and best district participation will be announced at the closing ceremony.</p>${untilHtml()}
+    ${bigLogo()}<span class="awtrophy">🏆</span><h2 id="lmT">Award Distribution</h2><span class="lmdate">Closing programme · 29 December 2026 · 4:00 PM</span>
+    <p>Category-wise award results of the 21<sup>st</sup> Regional SARAS 2026, as recommended by the Award Distribution Committee. Hapania International Fair Ground, Agartala.</p>
+    <div class="awgrid">${AWARDS.map(awCard).join("")}</div>
+    <p class="awmemo">Memorandum No. F.2(131)/RD/TRLM/SARASFAIR/2026/25250-59, dated 28 December 2026 · Tripura Rural Livelihood Mission</p>
     <div class="awrow">${DIDI_ORDER.map(g=>`<img src="${DIDI[g]}" alt="${esc(g)} Didi" title="${esc(g)} Didi">`).join("")}</div>`;
   else h=`${bigLogo()}<h2 id="lmT">Mela Co-ordinator Section</h2><span class="lmdate">Coming soon</span><p>The Mela Co-ordinator section is being prepared and will be available here shortly.</p>`;
   document.getElementById("lmBody").innerHTML=h;lModal.hidden=false;document.body.style.overflow="hidden";document.getElementById("lmX").focus();
