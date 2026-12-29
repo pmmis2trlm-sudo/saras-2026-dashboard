@@ -1236,7 +1236,7 @@ select,input[type=search]{min-height:42px;border:1.5px solid var(--line);border-
 </style>
 <section class="blk" id="feedback"><div class="wrap">
   <div class="fbhd"><span class="fblogos"><img src="assets/trlm_logo.jpg" alt="TRLM logo"><img id="fbLogo" alt="SARAS logo"><img src="assets/saras_logo.jpg" alt="21st Regional SARAS Fair logo"></span><div><h2>Participants' Feedback</h2>
-    <p><span class="bn">২১তম আঞ্চলিক সরস মেলায় অংশীদারিত্বের মূল্যায়ন</span> — go to the stall, tap its card (or a stall under “Stalls near you”) and fill the form with the SHG member. The phone's location must be on — the form opens only at that stall.</p></div></div>
+    <p><span class="bn">২১তম আঞ্চলিক সরস মেলায় অংশীদারিত্বের মূল্যায়ন</span> — go to the stall, tap its card and fill the form with the SHG member. The phone's location must be on — feedback can be given only from inside the mela ground.</p></div></div>
   <div class="fb-top" id="fbTop"></div>
   <div class="fbgeo" id="fbGeo"></div>
   <div id="fbFinal"></div>
@@ -2997,6 +2997,7 @@ function distM(a,b,c,d){const R=6371000,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);c
 const kmTxt=d=>d>=1000?(d/1000).toFixed(1)+" km":d+" m";
 /* stall-level: like the SARAS Award Desk — GPS is placed on the dashboard's own ground plan (3.3 plan units per foot) */
 const PLAN_M=3.3*3.281;
+const FB_STALL_LOCK=false;   /* only the mela ground is checked (venue point set by MIS); no stall-level restriction */
 const nKey=s=>{const t=String(s||"").toUpperCase().replace(/\s+/g,""),m=t.match(/^([A-Z]+)-?0*(\d+)$/);return m?m[1]+m[2]:t};
 function planCenters(){const m={};document.querySelectorAll("#ground .st").forEach(b=>{const w=parseFloat(b.style.width),h=parseFloat(b.style.height);m[nKey(b.dataset.no)]={x:parseFloat(b.style.left)+w/2,y:parseFloat(b.style.top)+h/2,no:b.dataset.no}});return m}
 function planAt(P,lat,lng){
@@ -3031,7 +3032,7 @@ function meDotDraw(){
   if(GEO.st==="wait"||GEO.st==="idle"){st.textContent="⏳ Getting your location…";return}
   if(GEO.st==="deny"||GEO.st==="na"){st.textContent="🔒 Location is off — allow it for this page and turn on GPS";return}
   if(GEO.st==="far"){st.textContent=`🚫 You are ${kmTxt(GEO.dist)} from the mela ground`;return}
-  if(!fitSet().length){st.textContent=`📍 You are at the mela ground (±${GEO.acc} m). The map dot appears once the ground is learned (${Math.min(3,FB.learn.length+FB.cal.length)} of 3 places from feedback at stalls).`;return}
+  if(!fitSet().length){st.textContent=`📍 You are at the mela ground (±${GEO.acc} m from GPS)`;return}
   const a=GEO.at;if(!a||a.x<-300||a.x>1800||a.y<-300||a.y>1500){st.textContent="📍 You seem to be outside the stall area";return}
   const r=Math.max(12,GEO.acc*PLAN_M);
   g.insertAdjacentHTML("beforeend",`<div class="mering" style="left:${a.x-r}px;top:${a.y-r}px;width:${2*r}px;height:${2*r}px"></div><div class="medot" style="left:${a.x-9}px;top:${a.y-9}px" title="You are here"></div>`);
@@ -3052,8 +3053,8 @@ function showOnMap(no){mapTarget=no||"";if(typeof closeFx==="function"&&FX)close
 function gateFor(s){
   const g=geoHtml();if(GEO.st!=="ok"&&GEO.st!=="far")return{...g,ok:false};
   if(GEO.st==="far")return{...g,ok:false};
-  const p=stallPt(s);
-  if(calReady()&&p&&GEO.at){const d=Math.round(Math.hypot(p.x-GEO.at.x,p.y-GEO.at.y)/PLAN_M),ok=d<=FB.near+Math.min(GEO.acc,20);
+  const p=FB_STALL_LOCK?stallPt(s):null;
+  if(FB_STALL_LOCK&&calReady()&&p&&GEO.at){const d=Math.round(Math.hypot(p.x-GEO.at.x,p.y-GEO.at.y)/PLAN_M),ok=d<=FB.near+Math.min(GEO.acc,20);
     return ok?{ok,c:"ok",i:"📍",b:`You are at stall ${s.gs} — feedback is enabled`,t:`About ${d} m from the stall · GPS accuracy ±${GEO.acc} m`}
       :{ok,c:"bad",i:"🚶",b:`You are about ${d} m from stall ${s.gs}`,t:`Go to the stall — the form opens within ${FB.near} m of it.${GEO.near.length?" Nearest to you now: "+GEO.near.slice(0,3).map(n=>n.no+" ("+n.d+" m)").join(", ")+".":""} GPS accuracy ±${GEO.acc} m.`}}
   return{...g,ok:true};
@@ -3069,7 +3070,7 @@ function geoNow(force){
 function geoHtml(compact){
   const v=FB.venue;
   if(GEO.st==="ok")return{c:"ok",i:"📍",b:"You are at the mela ground — feedback is enabled",t:`${kmTxt(GEO.dist)} from the venue point · GPS accuracy ±${GEO.acc} m`};
-  if(GEO.st==="far")return{c:"bad",i:"🚫",b:`You are ${kmTxt(GEO.dist)} away from the mela ground`,t:`Feedback can be given only at the stall, inside Hapania International Fair Ground (within ${kmTxt(v.rad)} of the venue point). GPS accuracy ±${GEO.acc} m.`};
+  if(GEO.st==="far")return{c:"bad",i:"🚫",b:`You are ${kmTxt(GEO.dist)} away from the mela ground`,t:`Feedback can be given only inside the mela ground, Hapania International Fair Ground (within ${kmTxt(v.rad)} of the venue point). GPS accuracy ±${GEO.acc} m.`};
   if(GEO.st==="deny")return{c:"bad",i:"🔒",b:"Location is blocked",t:"Turn on Location (GPS) on the phone, then tap 🔒 / ⓘ in the address bar → Permissions → Location → Allow, and tap Check again."};
   if(GEO.st==="na")return{c:"bad",i:"⚠️",b:GEO.msg||"Location is not available",t:"Turn on Location (GPS) on the phone and tap Check again."};
   if(GEO.st==="wait")return{c:"",i:"⏳",b:"Getting your location…",t:"Allow location when the phone asks."};
@@ -3077,15 +3078,15 @@ function geoHtml(compact){
 }
 function renderGeo(){
   const g=geoHtml(),el=$f("fbGeo");if(el){el.className="fbgeo "+g.c;
-    const nearH=GEO.st==="ok"&&GEO.near&&GEO.near.length?`<div class="fbnear">📍 Stalls near you: ${GEO.near.map(n=>`<button type="button" data-near="${esc(n.no)}">${esc(n.no)} <small>${n.d} m</small></button>`).join("")}<button type="button" data-tomap>🗺 Map</button></div>`:"";
-    const calH=misPw?`<div class="fbcal">MIS · stall-level check: ${calReady()?`<b style="color:#1D6B33">ON</b> — ${fitSet().length} places agree (${esc(fitSet().map(c=>c.no).join(", "))})`:`<b>learning</b> — ${FB.learn.length} place${FB.learn.length===1?"":"s"} learned from feedback, ${FB.cal.length} recorded by MIS; it switches on by itself at 3 that agree`}${calFitTxt()} · optional:
+    const nearH=FB_STALL_LOCK&&GEO.st==="ok"&&GEO.near&&GEO.near.length?`<div class="fbnear">📍 Stalls near you: ${GEO.near.map(n=>`<button type="button" data-near="${esc(n.no)}">${esc(n.no)} <small>${n.d} m</small></button>`).join("")}<button type="button" data-tomap>🗺 Map</button></div>`:"";
+    const calH=misPw&&!FB_STALL_LOCK?`<div class="fbcal">MIS · mela ground point: ${kmTxt(FB.venue.rad)} around the venue centre <span><button type="button" class="mbtn alt" id="fbVenueBtn" title="Save this phone's location as the mela ground centre">🎯 Set venue centre here</button></span></div>`:misPw?`<div class="fbcal">MIS · stall-level check: ${calReady()?`<b style="color:#1D6B33">ON</b> — ${fitSet().length} places agree (${esc(fitSet().map(c=>c.no).join(", "))})`:`<b>learning</b> — ${FB.learn.length} place${FB.learn.length===1?"":"s"} learned from feedback, ${FB.cal.length} recorded by MIS; it switches on by itself at 3 that agree`}${calFitTxt()} · optional:
       <span><button type="button" class="mbtn alt" id="fbCalBtn">📌 Record point at a stall</button>${FB.cal.length?`<button type="button" class="mbtn alt" id="fbCalClr">🗑 Clear points</button>`:""}<button type="button" class="mbtn alt" id="fbVenueBtn" title="Save this phone's location as the mela ground centre">🎯 Set venue centre here</button></span></div>`:"";
-    el.innerHTML=`<span class="ic">${g.i}</span><div class="tx"><b>${esc(g.b)}</b>${esc(g.t)}${!calReady()&&GEO.st==="ok"?` · The stall-level check is still learning the ground (${Math.min(3,FB.learn.length+FB.cal.length)} of 3 places) — until then any stall inside the ground can be filled.`:""}</div><button type="button" class="mbtn ${GEO.st==="ok"?"alt":"go"}" id="fbGeoBtn">${GEO.st==="idle"?"📍 Check my location":"🔄 Check again"}</button>${nearH}${calH}`;
+    el.innerHTML=`<span class="ic">${g.i}</span><div class="tx"><b>${esc(g.b)}</b>${esc(g.t)}</div><button type="button" class="mbtn ${GEO.st==="ok"?"alt":"go"}" id="fbGeoBtn">${GEO.st==="idle"?"📍 Check my location":"🔄 Check again"}</button>${nearH}${calH}`;
     $f("fbGeoBtn").onclick=()=>geoNow(true);const vb=$f("fbVenueBtn");if(vb)vb.onclick=()=>xBusy(vb,setVenue);
     const cb=$f("fbCalBtn");if(cb)cb.onclick=()=>xBusy(cb,recordPoint);const cc=$f("fbCalClr");if(cc)cc.onclick=()=>xBusy(cc,clearPoints);
     const tm=el.querySelector("[data-tomap]");if(tm)tm.onclick=()=>showOnMap("");el.querySelectorAll("[data-near]").forEach(b=>b.onclick=()=>{const s=fbStalls().find(x=>nKey(x.gs)===nKey(b.dataset.near));if(s)openFb(s.r);else toast("No SHG in stall "+b.dataset.near)})}
   const gt=$f("fbGate");if(gt&&FX&&FX.edit){const g=gateFor(FX.s);gt.className="fb-gate "+g.c;gt.innerHTML=`<span style="font-size:22px">${g.i}</span><div class="tx"><b>${esc(g.b)}</b><br>${esc(g.t)}</div><button type="button" class="mbtn alt" data-geo>🔄 Check again</button>`;
-    gt.querySelector("[data-geo]").onclick=()=>geoNow(true);if(FX.s.gs!=="—"){gt.insertAdjacentHTML("beforeend",`<button type="button" class="mbtn alt" data-map>🗺 Show on map</button>`);gt.querySelector("[data-map]").onclick=()=>showOnMap(FX.s.gs)}fxLock()}
+    gt.querySelector("[data-geo]").onclick=()=>geoNow(true);if(FB_STALL_LOCK&&FX.s.gs!=="—"){gt.insertAdjacentHTML("beforeend",`<button type="button" class="mbtn alt" data-map>🗺 Show on map</button>`);gt.querySelector("[data-map]").onclick=()=>showOnMap(FX.s.gs)}fxLock()}
 }
 function calFitTxt(){if(FB.cal.length<3)return "";const err=FB.cal.map(c=>{const o=FB.cal.filter(x=>x!==c),p=planAt(o,c.lat,c.lng);return p?Math.round(Math.hypot(p.x-c.x,p.y-c.y)/PLAN_M):0});
   const mx=Math.max(...err);return ` · check: points agree within ${mx} m${mx>25?" ⚠️ one point looks wrong — clear and record again":""}`}
@@ -3171,7 +3172,7 @@ function renderFx(){
 /* nothing can be filled in until the phone is at the mela ground */
 function fxLock(){if(!FX||!FX.edit)return;const gg=gateFor(FX.s),off=!gg.ok||fbClosed();
   $f("fbxB").querySelectorAll(".fbo,.fb-sig input,#fbPinF").forEach(x=>x.disabled=off);$f("fbxSave").disabled=off;
-  if(fbClosed())fxInfo("Feedback is closed (Final Feedback Submission done)");else fxInfo(off?"Feedback opens only at this stall — location must be on":"")}
+  if(fbClosed())fxInfo("Feedback is closed (Final Feedback Submission done)");else fxInfo(off?"Feedback opens only inside the mela ground — location must be on":"")}
 async function fbSubmit(){
   const {s}=FX;
   const miss=FX.ans.map((v,i)=>v?0:i+1).filter(Boolean);if(miss.length)return fxInfo("Please answer question "+miss.join(", "));
