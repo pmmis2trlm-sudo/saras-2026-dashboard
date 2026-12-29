@@ -763,7 +763,6 @@ select,input[type=search]{min-height:42px;border:1.5px solid var(--line);border-
         <select id="mShow" aria-label="Show status"><option value="all">Booked + vacant</option><option value="bk">Booked only</option><option value="vac">Vacant only</option><option value="sales">Sales heat (★ top 10)</option></select>
         <input id="mQ" type="search" placeholder="Find stall, e.g. Q-5" aria-label="Find a stall">
         <span class="key"><span><i style="background:#B0156A"></i>Booked</span><span><i style="border:2px solid #B0156A;background:#fff"></i>Vacant</span></span>
-        <button type="button" class="mbtn alt" id="mMe">📍 Show my location</button><span class="mloc" id="mLoc" role="status"></span>
       </div>
       <div class="card mapcard" id="mapcard"><div class="mapsz" id="mapsz"><div id="ground" role="img" aria-label="Fair ground plan with stall blocks A to V and the food court"></div></div></div>
     </div>
@@ -1236,7 +1235,7 @@ select,input[type=search]{min-height:42px;border:1.5px solid var(--line);border-
 </style>
 <section class="blk" id="feedback"><div class="wrap">
   <div class="fbhd"><span class="fblogos"><img src="assets/trlm_logo.jpg" alt="TRLM logo"><img id="fbLogo" alt="SARAS logo"><img src="assets/saras_logo.jpg" alt="21st Regional SARAS Fair logo"></span><div><h2>Participants' Feedback</h2>
-    <p><span class="bn">২১তম আঞ্চলিক সরস মেলায় অংশীদারিত্বের মূল্যায়ন</span> — go to the stall, tap its card and fill the form with the SHG member. The phone's location must be on — feedback can be given only from inside the mela ground.</p></div></div>
+    <p><span class="bn">২১তম আঞ্চলিক সরস মেলায় অংশীদারিত্বের মূল্যায়ন</span> — go to the stall, tap its card and fill the form with the SHG member, using the feedback passkey.</p></div></div>
   <div class="fb-top" id="fbTop"></div>
   <div class="fbgeo" id="fbGeo"></div>
   <div id="fbFinal"></div>
@@ -2997,7 +2996,8 @@ function distM(a,b,c,d){const R=6371000,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);c
 const kmTxt=d=>d>=1000?(d/1000).toFixed(1)+" km":d+" m";
 /* stall-level: like the SARAS Award Desk — GPS is placed on the dashboard's own ground plan (3.3 plan units per foot) */
 const PLAN_M=3.3*3.281;
-const FB_STALL_LOCK=false;   /* only the mela ground is checked (venue point set by MIS); no stall-level restriction */
+const FB_STALL_LOCK=false;
+const FB_GEO_ON=false;      /* location check switched off (29 Dec 2026): feedback needs only the passkey */   /* only the mela ground is checked (venue point set by MIS); no stall-level restriction */
 const nKey=s=>{const t=String(s||"").toUpperCase().replace(/\s+/g,""),m=t.match(/^([A-Z]+)-?0*(\d+)$/);return m?m[1]+m[2]:t};
 function planCenters(){const m={};document.querySelectorAll("#ground .st").forEach(b=>{const w=parseFloat(b.style.width),h=parseFloat(b.style.height);m[nKey(b.dataset.no)]={x:parseFloat(b.style.left)+w/2,y:parseFloat(b.style.top)+h/2,no:b.dataset.no}});return m}
 function planAt(P,lat,lng){
@@ -3051,6 +3051,7 @@ function showOnMap(no){mapTarget=no||"";if(typeof closeFx==="function"&&FX)close
   setTimeout(()=>{const b=[...document.querySelectorAll("#ground .st")].find(x=>nKey(x.dataset.no)===nKey(no));if(b)b.scrollIntoView({behavior:"smooth",block:"center",inline:"center"})},350)}
 /* may this phone fill the form of this stall? */
 function gateFor(s){
+  if(!FB_GEO_ON)return{ok:true,c:"ok",i:"",b:"",t:""};
   const g=geoHtml();if(GEO.st!=="ok"&&GEO.st!=="far")return{...g,ok:false};
   if(GEO.st==="far")return{...g,ok:false};
   const p=FB_STALL_LOCK?stallPt(s):null;
@@ -3077,6 +3078,7 @@ function geoHtml(compact){
   return{c:"",i:"📍",b:"Location must be on to give feedback",t:"Feedback can be given only from the stall inside the mela ground. Tap Check my location — allow it when the phone asks."};
 }
 function renderGeo(){
+  if(!FB_GEO_ON){const el=$f("fbGeo");if(el){el.hidden=true;el.style.display="none"}if(FX&&FX.edit)fxLock();return}
   const g=geoHtml(),el=$f("fbGeo");if(el){el.className="fbgeo "+g.c;
     const nearH=FB_STALL_LOCK&&GEO.st==="ok"&&GEO.near&&GEO.near.length?`<div class="fbnear">📍 Stalls near you: ${GEO.near.map(n=>`<button type="button" data-near="${esc(n.no)}">${esc(n.no)} <small>${n.d} m</small></button>`).join("")}<button type="button" data-tomap>🗺 Map</button></div>`:"";
     const calH=misPw&&!FB_STALL_LOCK?`<div class="fbcal">MIS · mela ground point: ${kmTxt(FB.venue.rad)} around the venue centre <span><button type="button" class="mbtn alt" id="fbVenueBtn" title="Save this phone's location as the mela ground centre">🎯 Set venue centre here</button></span></div>`:misPw?`<div class="fbcal">MIS · stall-level check: ${calReady()?`<b style="color:#1D6B33">ON</b> — ${fitSet().length} places agree (${esc(fitSet().map(c=>c.no).join(", "))})`:`<b>learning</b> — ${FB.learn.length} place${FB.learn.length===1?"":"s"} learned from feedback, ${FB.cal.length} recorded by MIS; it switches on by itself at 3 that agree`}${calFitTxt()} · optional:
@@ -3148,7 +3150,7 @@ function openFb(r){
   const s=fbStalls().find(x=>x.r===r);if(!s)return;const f=FB.map.get(r);
   FX={s,f,ans:f?[...f.q]:[0,0,0,0,0],edit:!f};
   $f("fbxGs").textContent=s.gs;$f("fbxT").textContent=s.shg;$f("fbxS").textContent=`${fbDLabel(s.d)} · ${s.b}${s.cat?" · "+s.cat:""} · Feedback ID ${fbId(s)}`;
-  $f("fbx").hidden=false;document.body.style.overflow="hidden";fxInfo("");renderFx();if(FX.edit)geoNow();
+  $f("fbx").hidden=false;document.body.style.overflow="hidden";fxInfo("");renderFx();if(FX.edit&&FB_GEO_ON)geoNow();
 }
 function closeFx(){$f("fbx").hidden=true;document.body.style.overflow="";FX=null}
 const fbClosed=()=>FB.final&&FB.final.on&&!misPw;
@@ -3156,7 +3158,7 @@ function renderFx(){
   const {s,f,edit}=FX,mem=fbMembers(s),nm=(f&&f.nm)||{m:"",c:"",rep:""};
   let h="";
   if(f&&!edit)h+=`<div class="fb-done"><span class="big">✅</span><div><b>Feedback submitted</b> · ${esc(f.ts||"")} · score <b>${fbScore(f)}/15</b> (${Math.round(fbScore(f)/15*100)}%)<br><span style="color:var(--mute)">Download the PDF, print it and get it signed${fbClosed()?"":" · tap Edit to correct it (at the stall)"}.</span></div></div>`;
-  if(edit)h+=`<div class="fb-gate" id="fbGate"></div>`;
+  if(edit&&FB_GEO_ON)h+=`<div class="fb-gate" id="fbGate"></div>`;
   h+=`<div class="fb-info"><span>Stall <b>${esc(s.gs)}</b></span><span>SHG <b>${esc(s.shg)}</b></span><span>Block <b>${esc(s.b)}</b></span><span>${s.d==="Out side States"?"State group":"District"} <b>${esc(fbDLabel(s.d))}</b></span>
      <span>Verified sales <b>${rupee(s.ver)}</b></span><span>Online <b>${rupee(s.onl)}</b></span>${mem.length?`<span>Members <b>${esc(mem.map(m=>m.member).join(", "))}</b></span>`:""}</div>`;
   h+=`<div class="fb-title">${FB_TITLE_BN}<small>Participation feedback · tick one answer in each row</small></div>`;
@@ -3167,25 +3169,25 @@ function renderFx(){
   if(edit&&!fbKey())h+=`<div class="fb-pin">🔑 Feedback passkey <input type="password" id="fbPinF" autocomplete="off" placeholder="Passkey from TRLM"></div>`;
   $f("fbxB").innerHTML=h;
   $f("fbxSave").hidden=!edit;$f("fbxPdf").hidden=edit||!f;$f("fbxEdit").hidden=edit||!f||fbClosed();
-  if(edit){$f("fbxB").querySelectorAll(".fbo").forEach(b=>b.onclick=()=>{if(!gateFor(FX.s).ok)return;const i=+b.dataset.q;FX.ans[i]=+b.dataset.v;b.parentElement.querySelectorAll(".fbo").forEach(x=>x.classList.toggle("on",x===b));fxInfo("")});renderGeo()}
+  if(edit){fxLock();$f("fbxB").querySelectorAll(".fbo").forEach(b=>b.onclick=()=>{if(!gateFor(FX.s).ok)return;const i=+b.dataset.q;FX.ans[i]=+b.dataset.v;b.parentElement.querySelectorAll(".fbo").forEach(x=>x.classList.toggle("on",x===b));fxInfo("")});renderGeo()}
 }
 /* nothing can be filled in until the phone is at the mela ground */
 function fxLock(){if(!FX||!FX.edit)return;const gg=gateFor(FX.s),off=!gg.ok||fbClosed();
   $f("fbxB").querySelectorAll(".fbo,.fb-sig input,#fbPinF").forEach(x=>x.disabled=off);$f("fbxSave").disabled=off;
-  if(fbClosed())fxInfo("Feedback is closed (Final Feedback Submission done)");else fxInfo(off?"Feedback opens only inside the mela ground — location must be on":"")}
+  if(fbClosed())fxInfo("Feedback is closed (Final Feedback Submission done)");else fxInfo(off&&FB_GEO_ON?"Feedback opens only inside the mela ground — location must be on":"")}
 async function fbSubmit(){
   const {s}=FX;
   const miss=FX.ans.map((v,i)=>v?0:i+1).filter(Boolean);if(miss.length)return fxInfo("Please answer question "+miss.join(", "));
   const nm={};SIGNERS.forEach(g=>nm[g.k]=($f("fbNm_"+g.k).value||"").trim());
   if(!nm.m)return fxInfo("Enter the SHG member's name");
   let key=fbKey();if(!key){key=($f("fbPinF")&&$f("fbPinF").value||"").trim();if(!key)return fxInfo("Enter the Feedback passkey")}
-  fxInfo("Checking location…",true);await geoNow(true);
+  if(FB_GEO_ON){fxInfo("Checking location…",true);await geoNow(true);}
   if(!gateFor(s).ok){renderGeo();fxLock();return}
   fxInfo("Saving…",true);
-  const j=await fbApi({action:"fbSave",pin:key,geo:{lat:GEO.lat,lng:GEO.lng,acc:GEO.acc},stallPt:stallPt(s),rec:{r:s.r,q:FX.ans,nm}});
+  const j=await fbApi({action:"fbSave",pin:key,...(FB_GEO_ON?{geo:{lat:GEO.lat,lng:GEO.lng,acc:GEO.acc},stallPt:stallPt(s)}:{}),rec:{r:s.r,q:FX.ans,nm}});
   if(!misPw&&FB.pin!==key){FB.pin=key;try{sessionStorage.setItem("rs21_fb_pin",key)}catch(e){}}
   FB.map.set(s.r,j.light);FB.list=[...FB.map.values()];
-  {const sp=stallPt(s);if(sp&&GEO.acc<=25){FB.learn=[...FB.learn.filter(p=>nKey(p.no)!==nKey(s.gs)&&Math.hypot(p.x-sp.x,p.y-sp.y)/PLAN_M>8),{lat:GEO.lat,lng:GEO.lng,x:sp.x,y:sp.y,no:s.gs,acc:GEO.acc}].slice(-30);geoEval()}}
+  {const sp=FB_GEO_ON?stallPt(s):null;if(sp&&GEO.acc<=25){FB.learn=[...FB.learn.filter(p=>nKey(p.no)!==nKey(s.gs)&&Math.hypot(p.x-sp.x,p.y-sp.y)/PLAN_M>8),{lat:GEO.lat,lng:GEO.lng,x:sp.x,y:sp.y,no:s.gs,acc:GEO.acc}].slice(-30);geoEval()}}
   FX.f=j.light;FX.edit=false;renderFx();$f("fbxB").scrollTop=0;renderFeedback();fxInfo("✅ Feedback saved to the Google Sheet",true);toast("✅ Feedback saved · "+s.gs);
 }
 
@@ -3271,7 +3273,7 @@ function openRanking(){
   $f("fbxSave").onclick=e=>xBusy(e.currentTarget,async()=>{try{await fbSubmit()}catch(er){fxInfo("⚠️ "+er.message);throw er}});
   $f("fbxBlank").onclick=e=>xBusy(e.currentTarget,()=>fbPdf([FX.s],true,`RS21_Feedback_Form_${FX.s.gs}.pdf`));
   $f("fbxPdf").onclick=e=>xBusy(e.currentTarget,()=>fbPdf([FX.s],false,`RS21_Feedback_${FX.s.gs}_${FX.s.shg.replace(/[^A-Za-z0-9]+/g,"_")}.pdf`));
-  $f("fbxEdit").onclick=()=>{if(fbClosed())return;FX.edit=true;renderFx();geoNow()};
+  $f("fbxEdit").onclick=()=>{if(fbClosed())return;FX.edit=true;renderFx();if(FB_GEO_ON)geoNow()};
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$f("fbx").hidden&&$f("fbPin").hidden)closeFx()});
 })();
 
