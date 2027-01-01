@@ -3131,11 +3131,12 @@ function renderFbGrid(){
 }
 function renderFbFinal(){
   const el=$f("fbFinal"),fin=FB.final&&FB.final.on,st=fbStalls(),done=st.filter(s=>FB.map.has(s.r)).length;
-  el.innerHTML=fin?`<div class="fbf on"><div class="fbf-ic">🏁</div><div class="fbf-t"><b>Final Feedback Submission done · ${esc(FB.final.ts||"")}</b><span>The form is closed. The Feedback Ranking is open for everyone.</span></div>
-      <div class="fbf-b"><button type="button" class="mbtn go" id="fbRank">🏆 Feedback Ranking</button>${misPw?`<button type="button" class="mbtn alt" id="fbUnfin">↩ Undo</button>`:""}</div></div>`
-    :`<div class="fbf"><div class="fbf-ic">🔒</div><div class="fbf-t"><b>Feedback Ranking</b><span>${done} of ${st.length} stalls have given feedback. The ranking opens for everyone after the MIS makes the Final Feedback Submission.</span></div>
-      <div class="fbf-b">${misPw?`<button type="button" class="mbtn alt" id="fbRank">🏆 Preview ranking</button><button type="button" class="mbtn go" id="fbFin">🏁 Final Feedback Submission</button>`:""}</div></div>`;
-  const b=id=>$f(id);if(b("fbRank"))b("fbRank").onclick=openRanking;if(b("fbFin"))b("fbFin").onclick=()=>setFbFinal(true);if(b("fbUnfin"))b("fbUnfin").onclick=()=>setFbFinal(false);
+  const dsel=`<select id="fbRepD" class="fbRepD" title="District for the report"><option value="">All districts</option>${FBORDER.filter(g=>st.some(s=>s.d===g)).map(g=>`<option value="${esc(g)}">${esc(fbDLabel(g))}</option>`).join("")}</select>`;
+  el.innerHTML=fin?`<div class="fbf on"><div class="fbf-ic">🏁</div><div class="fbf-t"><b>Final Feedback Submission done · ${esc(FB.final.ts||"")}</b><span>The form is closed. The Final Report (one PDF page per stall, district-wise) and the Feedback Ranking are open for everyone.</span></div>
+      <div class="fbf-b">${dsel}<button type="button" class="mbtn go" id="fbRep">📕 Final Report PDF</button><button type="button" class="mbtn" id="fbRank">🏆 Feedback Ranking</button>${misPw?`<button type="button" class="mbtn alt" id="fbUnfin">↩ Undo</button>`:""}</div></div>`
+    :`<div class="fbf"><div class="fbf-ic">🔒</div><div class="fbf-t"><b>Final Report &amp; Feedback Ranking</b><span>${done} of ${st.length} stalls have given feedback. The Final Report PDF and the ranking open for everyone after the MIS makes the Final Feedback Submission.</span></div>
+      <div class="fbf-b">${misPw?`${dsel}<button type="button" class="mbtn alt" id="fbRep">📕 Preview PDF</button><button type="button" class="mbtn alt" id="fbRank">🏆 Preview ranking</button><button type="button" class="mbtn go" id="fbFin">🏁 Final Feedback Submission</button>`:""}</div></div>`;
+  const b=id=>$f(id);if(b("fbRep"))b("fbRep").onclick=()=>xBusy(b("fbRep"),()=>fbFinalReport(b("fbRepD").value));if(b("fbRank"))b("fbRank").onclick=openRanking;if(b("fbFin"))b("fbFin").onclick=()=>setFbFinal(true);if(b("fbUnfin"))b("fbUnfin").onclick=()=>setFbFinal(false);
 }
 async function setFbFinal(on){
   const st=fbStalls(),done=st.filter(s=>FB.map.has(s.r)).length;
@@ -3226,7 +3227,7 @@ async function fbPage(s,f,logo,logo2){
     x.strokeStyle="#2B1530";x.lineWidth=1.5;x.beginPath();x.moveTo(sx+15,y+220);x.lineTo(sx+sw-15,y+220);x.stroke();x.fillText("Signature",sx+15,y+244);
     x.fillStyle="#2B1530";x.font=`700 22px Hind,${FBF}`;x.fillText("Name: "+((f&&f.nm&&f.nm[g2.k])||""),sx+15,y+282)});
   y+=340;x.fillStyle="#6E5A70";x.font=`500 19px Hind,sans-serif`;
-  if(f)x.fillText(`Submitted on the dashboard: ${f.ts||""} · at the mela ground (location checked)`,50,y);
+  if(f)x.fillText(`Submitted on the dashboard: ${f.ts||""}`,50,y);
   x.fillText("Tripura Rural Livelihood Mission · R.D. Department, Govt. of Tripura · Designed by: Debashish Datta",50,H-40);
   return c.toDataURL("image/jpeg",.85);
 }
@@ -3234,6 +3235,49 @@ async function fbPdf(list,blank,name){
   await loadLib("jspdf");await fbFonts();const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),logo=await fbImg(LG_TRLM),logo2=await fbImg("assets/saras_logo.jpg");
   for(let i=0;i<list.length;i++){if(i)doc.addPage();doc.addImage(await fbPage(list[i],blank?null:FB.map.get(list[i].r),logo,logo2),"JPEG",0,0,210,297)}
   doc.save(name);toast("📕 PDF downloaded");
+}
+/* ---- Final Report: cover page (summary) + one page per stall ---- */
+function fbCover(list,d,logo,logo2){
+  const W=1240,H=1754,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  x.fillStyle="#fff";x.fillRect(0,0,W,H);
+  const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,"#7E0E4B");g.addColorStop(1,"#B0156A");x.fillStyle=g;x.fillRect(0,0,W,170);x.fillStyle="#F6A21A";x.fillRect(0,170,W,8);
+  const disc=(im,cx)=>{if(!im)return;x.save();x.beginPath();x.arc(cx,85,62,0,7);x.closePath();x.fillStyle="#fff";x.fill();x.clip();x.drawImage(im,cx-58,27,116,116);x.restore()};disc(logo,105);disc(logo2,W-105);
+  x.fillStyle="#fff";x.font=`800 44px "Baloo 2",Arial,sans-serif`;x.fillText("21st Regional SARAS Fair 2026",190,78);
+  x.font=`500 22px Hind,Arial,sans-serif`;x.fillText("Hapania International Fair Ground, Agartala  ·  18–29 December 2026",190,116);
+  x.fillStyle="#FFD23F";x.font=`700 22px Hind,Arial,sans-serif`;x.fillText("Participants' Feedback · Final Report · "+(d?fbDLabel(d):"All districts"),190,152);
+  const withF=list.filter(s=>FB.map.has(s.r)),avg=withF.length?fbSum(withF.map(s=>fbScore(FB.map.get(s.r))))/withF.length:0;
+  const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+  let y=230;x.fillStyle="#1D2A6B";x.font=`700 36px ${FBF}`;x.fillText(FB_TITLE_BN,50,y);x.fillRect(50,y+14,W-100,3);
+  y+=50;const cards=[[String(list.length),"Stalls in this report"],[`${withF.length} / ${list.length}`,"Feedback submitted"],[withF.length?`${avg.toFixed(1)} / 15`:"—",withF.length?`Average score (${Math.round(avg/15*100)}%)`:"Average score"],[inr(fbSum(list.map(s=>s.ver))),"MIS-verified sales"]];
+  const cw=(W-100-3*20)/4;cards.forEach(([v,l],i)=>{const cx=50+i*(cw+20);x.fillStyle="#FBF1F6";x.fillRect(cx,y,cw,120);x.fillStyle="#B0156A";x.fillRect(cx,y,6,120);
+    x.fillStyle="#7E0E4B";x.font=`800 ${v.length>11?30:38}px "Baloo 2",Arial,sans-serif`;x.fillText(v,cx+22,y+62);x.fillStyle="#6E5A70";x.font=`600 20px Hind,Arial,sans-serif`;x.fillText(l,cx+22,y+98)});
+  y+=170;
+  const table=(title,head,rows,cols,aligns)=>{x.fillStyle="#1D2A6B";x.font=`700 28px Hind,Arial,sans-serif`;x.fillText(title,50,y);y+=18;
+    const rh=44;let cx=50;x.fillStyle="#7E0E4B";x.fillRect(50,y,W-100,rh);x.fillStyle="#fff";x.font=`700 19px Hind,Arial,sans-serif`;
+    const put=(t,i,xx,yy)=>{x.textAlign=aligns[i];x.fillText(t,aligns[i]==="left"?xx+14:aligns[i]==="right"?xx+cols[i]-14:xx+cols[i]/2,yy);x.textAlign="left"};
+    head.forEach((h,i)=>{put(h,i,cx,y+29);cx+=cols[i]});y+=rh;
+    rows.forEach((r,k)=>{cx=50;x.fillStyle=r.tot?"#FDEBD3":k%2?"#FBF5F8":"#fff";x.fillRect(50,y,W-100,rh-4);x.fillStyle="#2B1530";x.font=`${r.tot?700:500} 20px Hind,Arial,sans-serif`;
+      r.v.forEach((t,i)=>{put(String(t),i,cx,y+27);cx+=cols[i]});y+=rh-4});y+=40};
+  const groups=FBORDER.filter(g2=>list.some(s=>s.d===g2)),row=a=>{const f=a.filter(s=>FB.map.has(s.r));
+    return[a.length,inr(fbSum(a.map(s=>s.ver))),`${f.length} / ${a.length}`,f.length?(fbSum(f.map(s=>fbScore(FB.map.get(s.r))))/f.length).toFixed(1)+" / 15":"—"]};
+  const drows=groups.map(g2=>({v:[fbDLabel(g2),...row(list.filter(s=>s.d===g2))]}));if(groups.length>1)drows.push({tot:1,v:["Total",...row(list)]});
+  table(d?"Summary":"District-wise summary",["District / group","Stalls","Verified sales","Feedback","Avg score"],drows,[360,140,260,180,200],["left","center","right","center","center"]);
+  const qrows=FBQ.map((q,i)=>{const v=withF.map(s=>FB.map.get(s.r).q[i]),gd=v.filter(t=>t>=2).length;
+    return{v:[`${i+1}. ${q.en}`,v.filter(t=>t===3).length,v.filter(t=>t===2).length,v.filter(t=>t===1).length,v.length?Math.round(gd/v.length*100)+"%":"—"]}});
+  table("Question-wise feedback (number of stalls)",["Question","Very Good","Good","Average","Good or better"],qrows,[400,180,160,180,220],["left","center","center","center","center"]);
+  x.fillStyle="#6E5A70";x.font=`italic 500 20px Hind,Arial,sans-serif`;
+  wrapTxt(x,`The following pages show every stall in district order${withF.length<list.length?`; ${list.length-withF.length} stall(s) without submitted feedback carry an empty form`:""}. Very Good (খুব ভালো) = 3, Good (ভালো) = 2, Average (মোটামুটি) = 1. Generated ${new Date().toLocaleString("en-IN")}.`,W-100).forEach(l=>{x.fillText(l,50,y);y+=28});
+  x.font=`500 19px Hind,sans-serif`;x.fillText("Tripura Rural Livelihood Mission · R.D. Department, Govt. of Tripura · Designed by: Debashish Datta",50,H-40);
+  return c.toDataURL("image/jpeg",.88);
+}
+async function fbFinalReport(d){
+  const list=fbStalls().filter(s=>!d||s.d===d);if(!list.length)return toast("No stall in this district");
+  if(list.length>60&&!confirm(`${list.length+1} pages — this can take a minute or two. Continue? (Pick a district to make it smaller.)`))return;
+  await loadLib("jspdf");await fbFonts();const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),logo=await fbImg(LG_TRLM),logo2=await fbImg("assets/saras_logo.jpg");
+  doc.addImage(fbCover(list,d,logo,logo2),"JPEG",0,0,210,297);
+  for(let i=0;i<list.length;i++){doc.addPage();doc.addImage(await fbPage(list[i],FB.map.get(list[i].r)||null,logo,logo2),"JPEG",0,0,210,297);
+    if(i%15===14){toast(`📄 ${i+1} of ${list.length} stall pages…`);await new Promise(r=>setTimeout(r,0))}}
+  doc.save(`RS21_Feedback_Final_Report_${d?fbDLabel(d).replace(/\s+/g,"_"):"All_Districts"}.pdf`);toast("📕 Final Report downloaded");
 }
 async function fbBlankAll(){const d=FB.filter.d,list=fbStalls().filter(s=>!d||s.d===d);if(!list.length)return;
   if(list.length>60&&!confirm(`${list.length} pages — this can take a minute. Continue? (Pick a district to make it smaller.)`))return;
